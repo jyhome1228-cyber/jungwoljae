@@ -1,8 +1,9 @@
 import {interpretDaily} from './interpretation-rules.mjs';
 import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs';
+import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
-export const REPORT_VERSION='2.0.10';
+export const REPORT_VERSION='2.0.26';
 const labels={overall:'총운',money:'재물운',work:'직업운',love:'애정운',study:'학업운',life:'생활운'};
 const normalize=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
 const sentences=s=>normalize(s).match(/[^.!?。！？]+[.!?。！？]?/g)?.map(normalize).filter(Boolean)||[];
@@ -27,7 +28,9 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   // Keep one concrete action per area; the structured full advice remains available.
   const actionable=sentences(advice);
   const selectedAdvice=section.modifier==='neutral'?actionable[0]:actionable[actionable.length-1];
-  const paragraphs=[narrative,[situation,selectedAdvice].filter(Boolean).join(' ')].filter(Boolean);
+  // Keep a single actionable sentence rather than stacking instructions.
+  const scene=sceneFor(section.id,section.themeId);
+  const paragraphs=[narrative,[unique(scene),selectedAdvice].filter(Boolean).join(' ')].filter(Boolean);
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });
  const overall=sections.find(s=>s.id==='overall');
