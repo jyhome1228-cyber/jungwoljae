@@ -23,7 +23,7 @@ function render(data,r){
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
 }
 async function run(){
- if(busy)return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('saju','request',attempt);record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='사주를 준비하고 있습니다.';
+ if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('saju','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='사주를 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_saju_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
@@ -31,7 +31,7 @@ async function run(){
  const pillars=r.usedPillars.map(k=>k+': '+data.natal[k]).join(' · ');
  record={type:'saju',title:'나의 사주',summary:r.sections[0].title,reportText:pillars+'\n\n'+natalToText(r)+'\n\n출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('saju-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- phase='render';render(data,r);root.dataset.finalState='ready';void recordStage('saju','rendered',attempt);root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';
+ if(root.dataset.bootExpired==='true')return;phase='render';render(data,r);root.dataset.finalState='ready';void recordStage('saju','rendered',attempt);root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';
  }catch(e){void recordStage('saju','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'사주를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
