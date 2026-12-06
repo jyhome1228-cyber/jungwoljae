@@ -1,5 +1,6 @@
 import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
-export const ANNUAL_VERSION='2.0.15';
+import {annualDepth} from './annual-depth.mjs';
+export const ANNUAL_VERSION='2.0.26.5';
 const topics={
   "비견": [
     "자신의 기준을 세우는 시기",
@@ -91,6 +92,9 @@ export function generateAnnualReport({natal,year,months=[]}){
  if(!validPillar(natal?.day))throw new RangeError('invalid day pillar');
  if(!Array.isArray(months)||months.length>12)throw new RangeError('invalid months');
  const pillar=annualPillar(year),annual=periodReading(natal,pillar,'annual');
+ const depth=annualDepth(annual.god);
+ annual.overview.push(depth[0]);annual.work+=' '+depth[1];annual.money+=' '+depth[2];annual.relationship+=' '+depth[3];
+ annual.planning=depth[4];
  const seen=new Set();let previousEnd='';
  const ordered=[...months].sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
  const monthly=ordered.map(m=>{
@@ -103,8 +107,9 @@ export function generateAnnualReport({natal,year,months=[]}){
  const periods=[annual,...monthly];
  const evidence=[{id:'natal.day',value:natal.day},...periods.flatMap(p=>[{id:p.id+'.pillar',value:p.pillar},{id:p.id+'.tenGod',value:p.god},{id:p.id+'.relations',value:p.relations}])];
  const limitations=['연간 간지는 입춘 이후의 명리학적 연도 표기입니다. 실제 입춘 시각과 대운은 계산하지 않았습니다.','일주와 대상 기간 간지의 상징 관계를 풀이하며 실제 사건이나 미래 성과를 예측하지 않습니다.'];
+ limitations.push('상·하반기 점검 계획은 연간 주제를 활용한 일반적인 계획이며 해당 시기의 운세 계산이 아닙니다.');
  if(monthly.length<12)limitations.push('월별 간지와 절기 자료가 충분하지 않아 확인된 입력 기간만 표시합니다.');
  if(monthly.length)limitations.push('월별 기간과 간지는 외부 입력 자료입니다. 출처 표기는 자료의 독립적인 검증을 의미하지 않습니다.');
  return {version:ANNUAL_VERSION,year,annual,monthly,evidence,limitations,notice:'전통 명리의 상징을 활용한 참고 콘텐츠입니다.'};
 }
-export function annualToText(r){const p=x=>[x.title,...x.overview,x.work,x.money,x.relationship].join('\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),...r.limitations,r.notice].join('\n\n');}
+export function annualToText(r){const p=x=>[x.title,...x.overview,x.work,x.money,x.relationship,...(x.planning?['상·하반기 점검 계획 (월운 예측 아님)',x.planning]:[])].join('\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),...r.limitations,r.notice].join('\n\n');}
