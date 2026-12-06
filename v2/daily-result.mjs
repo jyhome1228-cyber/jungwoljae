@@ -8,7 +8,7 @@ import {buildReadingRecord,saveReading} from './member-records.mjs';
 const root=document.querySelector('[data-fortune-result]');
 const status=root.querySelector('[data-status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]');
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
-let input=null,reportText='',busy=false,record=null,recordId=null;
+let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=null,activeService=null;
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
@@ -24,7 +24,7 @@ function render(core,preparation){
  fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
- if(busy)return;busy=true;record=null;reportText='';output.hidden=true;actions.hidden=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
+ if(busy)return;busy=true;activeAttempt=null;activeService=null;record=null;reportText='';output.hidden=true;actions.hidden=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
  try{
   input=read();if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired-input');
   service=input.mode==='tomorrow'?'tomorrow':'today';void recordStage(service,'request',attempt);
@@ -38,7 +38,7 @@ async function run(){
   reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  phase='render';render(core,tomorrow?.preparation);state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  phase='render';render(core,tomorrow?.preparation);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';if(saveButton){saveButton.disabled=false;saveButton.textContent='정월록에 저장';}
   void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
  }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
@@ -50,8 +50,8 @@ const saveButton=root.querySelector('[data-save-reading]');
 saveButton?.addEventListener('click',async()=>{
  if(!record||!recordId||saveButton.disabled)return;
  saveButton.disabled=true;status.textContent='기록을 저장하고 있습니다.';
- try{const id=await saveReading(record,recordId);status.textContent='정월록에 저장했습니다. ';const a=node('a','저장한 기록 보기');a.href='./archive.html?reading='+encodeURIComponent(id);status.append(a);saveButton.textContent='저장 완료';}
- catch(e){saveButton.disabled=false;if(e.message==='login-required'){status.textContent='기록을 저장하려면 로그인해 주세요. ';const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./fortune-result.html');status.append(a);}else status.textContent='기록을 저장하지 못했습니다. 연결 상태를 확인해 주세요.';}
+ try{const id=await saveReading(record,recordId);if(activeAttempt)void recordStage(activeService,'saved',activeAttempt);status.textContent='정월록에 저장했습니다. ';const a=node('a','저장한 기록 보기');a.href='./archive.html?reading='+encodeURIComponent(id);status.append(a);saveButton.textContent='저장 완료';}
+ catch(e){if(activeAttempt)void recordStage(activeService,'save-failed',activeAttempt,e.message==='login-required'?'login':'storage');saveButton.disabled=false;if(e.message==='login-required'){status.textContent='기록을 저장하려면 로그인해 주세요. ';const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./fortune-result.html');status.append(a);}else status.textContent='기록을 저장하지 못했습니다. 연결 상태를 확인해 주세요.';}
 });
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
 run();
