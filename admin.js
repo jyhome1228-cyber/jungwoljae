@@ -273,12 +273,12 @@ async function loadV2Telemetry(){
   const snap=await getDocs(query(ref,where('createdAt','>=',start),where('createdAt','<',end),orderBy('createdAt','desc'),limit(5000)));
   if(!adminAuthorized||auth.currentUser?.uid!==uid)return;
   const rows=snap.docs.map(d=>d.data());
-  const labels={today:'오늘의 운세',tomorrow:'내일의 운세',guide:'정월도감'};
+  const labels={today:'오늘의 운세',tomorrow:'내일의 운세',guide:'정월도감',saju:'나의 사주',compatibility:'궁합','work-money':'일과 재물',annual:'신년운세'};
   for(const [service,label] of Object.entries(labels)){
-   const counts={request:0,calculated:0,partial:0,failed:0,rendered:0};
-   const errors={};for(const row of rows){if(row.service!==service||!Object.hasOwn(counts,row.stage))continue;counts[row.stage]++;if(row.stage==='failed')errors[row.errorCode]=(errors[row.errorCode]||0)+1;}
+   const counts={request:0,calculated:0,partial:0,failed:0,rendered:0,saved:0,'save-failed':0};
+   const errors={};for(const row of rows){if(row.service!==service||!Object.hasOwn(counts,row.stage))continue;counts[row.stage]++;if(['failed','save-failed'].includes(row.stage))errors[row.errorCode]=(errors[row.errorCode]||0)+1;}
    const tr=document.createElement('tr');
-   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,Object.entries(errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
+   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.saved,counts['save-failed'],Object.entries(errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
     const td=document.createElement('td');td.textContent=String(value);tr.append(td);
    }
    panel.append(tr);
