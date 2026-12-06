@@ -35,7 +35,7 @@ if(form){
  finally{button.disabled=false;}
  });
  const dateNode=document.querySelector('[data-jw2-date]');
- function showDate(){dateNode.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date(seoulDate(mode==='tomorrow'?1:0)+'T12:00:00+09:00'));}
+ function showDate(){if(!dateNode)return;dateNode.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date(seoulDate(mode==='tomorrow'?1:0)+'T12:00:00+09:00'));}
  showDate();syncDate();syncTime();window.addEventListener('pageshow',()=>{submit.disabled=false;showDate();});
- form.addEventListener('submit',e=>{e.preventDefault();if(submit.disabled)return;try{if(!el('consent').checked){el('consent').focus();throw new Error('정보 사용에 동의해 주세요.');}const p=dailyPayload(raw(),mode);sessionStorage.setItem('jungwoljae_fortune_input',JSON.stringify(p));submit.disabled=true;location.assign('./fortune-result.html');}catch(error){message(error.message||'입력 정보를 확인해 주세요.',true);submit.disabled=false;}});
+ form.addEventListener('submit',e=>{e.preventDefault();if(submit.disabled)return;try{if(!el('consent').checked){el('consent').focus();throw new Error('정보 사용에 동의해 주세요.');}const natal=mode==='saju';const p=natal?{...normalizeProfile(raw()),createdAt:Date.now()}:dailyPayload(raw(),mode);sessionStorage.setItem(natal?'jungwoljae_saju_input':'jungwoljae_fortune_input',JSON.stringify(p));submit.disabled=true;location.assign(natal?'./saju-result.html':'./fortune-result.html');}catch(error){message(error.message||'입력 정보를 확인해 주세요.',true);submit.disabled=false;}});
 }
