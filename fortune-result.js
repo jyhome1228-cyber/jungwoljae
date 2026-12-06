@@ -1,3 +1,4 @@
+import { branchRelations, tenGod as calculateTenGod, validPillar, solarDateParts, seoulDate } from './v2/calculation-rules.mjs';
 const root=document.querySelector('[data-fortune-result]');
 if(!root)throw new Error('fortune result root missing');
 
@@ -58,33 +59,16 @@ const fallbackPack={
   water:{headline:'한 번 더 살피면 답이 보이는 날',work:'자료를 비교하고 빠진 정보를 채운 뒤 결정하면 정확도가 올라갑니다.',money:'결제 전 최근 지출 흐름을 한 번 확인하면 돈의 흐름이 선명해집니다.',love:'한 번의 답장보다 최근 며칠의 연락 흐름과 행동을 함께 보세요.',life:'일정 사이에 여백을 두고 생각을 정리할 시간을 남겨두세요.'}
 };
 
-const yukhap=[['자','축'],['인','해'],['묘','술'],['진','유'],['사','신'],['오','미']];
-const chung=[['자','오'],['축','미'],['인','신'],['묘','유'],['진','술'],['사','해']];
-const hae=[['자','미'],['축','오'],['인','사'],['묘','진'],['신','해'],['유','술']];
-const pa=[['자','유'],['축','진'],['인','해'],['묘','오'],['사','신'],['미','술']];
-const samhap=[['신','자','진'],['해','묘','미'],['인','오','술'],['사','유','축']];
-const hyeongGroups=[['인','사','신'],['축','미','술']];
-
-const pairHas=(arr,a,b)=>arr.some(pair=>pair.includes(a)&&pair.includes(b));
-const isHyeong=(a,b)=>(a===b&&['진','오','유','해'].includes(a))||pairHas([['자','묘']],a,b)||hyeongGroups.some(group=>group.includes(a)&&group.includes(b));
 const pillarString=value=>typeof value==='string'?value:(value?.korean||value?.name||'');
 const parts=pillar=>({pillar:pillar||'',stem:[...(pillar||'')][0]||'',branch:[...(pillar||'')][1]||''});
 
-function seoulDate(offset=0){
-  const dtf=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
-  const fields=dtf.formatToParts(new Date());
-  const get=type=>fields.find(part=>part.type===type)?.value||'';
-  const date=new Date(`${get('year')}-${get('month')}-${get('day')}T12:00:00+09:00`);
-  date.setDate(date.getDate()+offset);
-  return dtf.format(date);
-}
 
 function jdn(y,m,d){
   const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;
   return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
 }
 function localSolarDayPillar(dateString){
-  const [y,m,d]=String(dateString).split('-').map(Number);
+  const [y,m,d]=solarDateParts(dateString);
   const index=((jdn(y,m,d)+49)%60+60)%60;
   const pillar=stemList[index%10]+branchList[index%12];
   return {pillar,stem:pillar[0],branch:pillar[1],fallback:true};
@@ -127,7 +111,7 @@ async function calculatePillars(dateString,{time='12:00',lunar=false,leap=false,
       day:pillarString(object?.day),
       hour:pillarString(object?.hour)
     };
-    if(full.day&&[...full.day].length>=2)return {...full,fallback:false,full:Boolean(full.year&&full.month)};
+    if(validPillar(full.day))return {...full,fallback:false,full:validPillar(full.year)&&validPillar(full.month),hour:validPillar(full.hour)?full.hour:''};
   }
   if(lunar)throw new Error('lunar-calculator-unavailable');
   const dayOnly=localSolarDayPillar(dateString);
@@ -135,15 +119,17 @@ async function calculatePillars(dateString,{time='12:00',lunar=false,leap=false,
 }
 
 function branchRel(a,b){
-  if(!a||!b)return {label:'평이',score:0,copy:'큰 충돌보다 내 선택과 순서가 더 중요한 흐름입니다.'};
-  if(pairHas(yukhap,a,b))return {label:'육합',score:3,copy:'사람과 일이 자연스럽게 맞물리는 접점이 생기기 쉬운 흐름입니다.'};
-  if(samhap.some(group=>group.includes(a)&&group.includes(b)))return {label:'삼합',score:2,copy:'사람과 정보의 연결을 활용할수록 흐름이 부드럽게 이어집니다.'};
-  if(pairHas(chung,a,b))return {label:'충',score:-3,copy:'예상과 다른 변수나 방향 전환이 생길 수 있어 유연하게 조정하는 것이 중요합니다.'};
-  if(isHyeong(a,b))return {label:'형',score:-2,copy:'반복되던 불편이나 익숙한 문제를 다른 방식으로 끊어내기 좋은 흐름입니다.'};
-  if(pairHas(hae,a,b))return {label:'해',score:-2,copy:'말과 태도의 작은 차이가 크게 느껴질 수 있어 직접 확인하는 편이 좋습니다.'};
-  if(pairHas(pa,a,b))return {label:'파',score:-1,copy:'작은 어긋남이나 미뤄둔 일을 정리하면 하루가 훨씬 가벼워집니다.'};
-  if(a===b)return {label:'동일',score:1,copy:'평소 내 성향과 습관이 평소보다 더 강하게 드러나는 흐름입니다.'};
-  return {label:'평이',score:0,copy:'외부 상황보다 내가 먼저 정한 기준과 순서가 하루를 좌우합니다.'};
+  if(!a||!b)return {label:'평이',score:0,copy:'큰 충돌보다 내 선택과 순서가 더 중요한 흐름입니다.',relations:[]};
+  const relations=branchRelations(a,b);
+  if(relations.includes('자형'))return {label:'형',score:-2,copy:'익숙한 반응을 돌아보고 반복되는 불편을 살펴보세요.',relations};
+  if(relations.includes('동일'))return {label:'동일',score:1,copy:'평소의 성향과 습관을 돌아보기 좋은 흐름입니다.',relations};
+  if(relations.includes('육합'))return {label:'육합',score:3,copy:'사람과 일이 자연스럽게 맞물리는 접점이 생기기 쉬운 흐름입니다.',relations};
+  if(relations.includes('반합'))return {label:'삼합',score:2,copy:'사람과 정보의 연결을 활용할수록 흐름이 부드럽게 이어집니다.',relations};
+  if(relations.includes('충'))return {label:'충',score:-3,copy:'예상과 다른 변수나 방향 전환이 생길 수 있어 유연하게 조정하는 것이 중요합니다.',relations};
+  if(relations.includes('형'))return {label:'형',score:-2,copy:'반복되던 불편이나 익숙한 문제를 다른 방식으로 끊어내기 좋은 흐름입니다.',relations};
+  if(relations.includes('해'))return {label:'해',score:-2,copy:'말과 태도의 작은 차이가 크게 느껴질 수 있어 직접 확인하는 편이 좋습니다.',relations};
+  if(relations.includes('파'))return {label:'파',score:-1,copy:'작은 어긋남이나 미뤄둔 일을 정리하면 하루가 훨씬 가벼워집니다.',relations};
+  return {label:'평이',score:0,copy:'외부 상황보다 내가 먼저 정한 기준과 순서가 하루를 좌우합니다.',relations};
 }
 function relationPlain(label){
   if(label==='육합'||label==='삼합')return '연결이 잘 되는 편';
@@ -166,17 +152,7 @@ function relationSentence(label,area){
     :'외부 상황보다 내가 먼저 정한 기준과 순서가 더 중요합니다.';
 }
 
-function tenGod(dayStem,targetStem){
-  const A=stems[dayStem],B=stems[targetStem];
-  if(!A||!B)return '비견';
-  const same=A.p===B.p;
-  if(A.e===B.e)return same?'비견':'겁재';
-  if(generates[A.e]===B.e)return same?'식신':'상관';
-  if(controls[A.e]===B.e)return same?'편재':'정재';
-  if(controls[B.e]===A.e)return same?'편관':'정관';
-  if(generates[B.e]===A.e)return same?'편인':'정인';
-  return '비견';
-}
+function tenGod(dayStem,targetStem){return calculateTenGod(dayStem,targetStem);}
 
 function elementBalance(pillars,knownTime){
   const score={wood:0,fire:0,earth:0,metal:0,water:0};
