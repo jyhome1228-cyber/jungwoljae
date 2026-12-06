@@ -74,7 +74,7 @@ document.addEventListener('click',event=>{const anchor=event.target.closest('a[h
 
 const reviewsSection=document.querySelector('#reviews');if(reviewsSection){const s=document.createElement('script');s.type='module';s.src='./reviews.js?v=20260907-02';document.body.appendChild(s);}
 const footer=document.querySelector('.site-footer');if(footer&&!footer.dataset.enhanced){footer.dataset.enhanced='true';const s=document.createElement('script');s.src='./footer.js?v=20260921-1730';s.defer=true;document.body.appendChild(s);}
-const authScript=document.createElement('script');authScript.type='module';authScript.src='./auth.js?v=20260908-0731';document.body.appendChild(authScript);
+const authScript=document.createElement('script');authScript.type='module';authScript.src='./auth.js?v=20261207-qa04';document.body.appendChild(authScript);
 if(!document.querySelector('script[src*="analytics.js"]')){const analyticsScript=document.createElement('script');analyticsScript.type='module';analyticsScript.src='./analytics.js?v=20261109-01';document.body.appendChild(analyticsScript);}
 ['./birth-input-unified.js?v=20260910-2005','./birth-time-unified.js?v=20260910-2005','./gender-unified.js?v=20260910-2005'].forEach(src=>{const s=document.createElement('script');s.src=src;s.defer=true;document.body.appendChild(s);});
 
