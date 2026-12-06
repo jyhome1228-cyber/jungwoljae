@@ -1,5 +1,6 @@
 import {normalizeProfile,dailyPayload,REGIONS} from './profile-input.mjs';
 import {seoulDate} from './calculation-rules.mjs';
+import {readMemberProfile} from './member-records.mjs';
 const form=document.querySelector('[data-jw2-daily-form]');
 if(form){
  const mode=form.dataset.mode,el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]'),submit=form.querySelector('[type="submit"]');
@@ -27,6 +28,12 @@ if(form){
  form.querySelector('[data-load]').addEventListener('click',()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(!p){message('이 기기에 저장된 정보가 없습니다.');return;}apply(normalizeProfile(p));message('저장된 정보를 불러왔습니다.');}catch(e){message('저장된 정보를 불러올 수 없습니다.',true);}});
  form.querySelector('[data-save]').addEventListener('click',()=>{try{if(!el('consent').checked)throw new Error('정보 사용에 동의해 주세요.');localStorage.setItem(KEY,JSON.stringify({...normalizeProfile(raw()),savedAt:Date.now()}));message('이 브라우저에 정보를 저장했습니다.');}catch(e){message(e.message||'저장하지 못했습니다.',true);}});
  form.querySelector('[data-delete]').addEventListener('click',()=>{try{localStorage.removeItem(KEY);message('이 기기에 저장된 정보를 삭제했습니다.');}catch(e){message('저장 정보를 삭제하지 못했습니다.',true);}});
+ form.querySelector('[data-member-load]')?.addEventListener('click',async e=>{
+ const button=e.currentTarget;button.disabled=true;
+ try{const p=normalizeProfile(await readMemberProfile());apply(p);message('회원 기본정보를 불러왔습니다.');}
+ catch(e){message(e.message==='login-required'?'로그인 후 회원정보를 불러올 수 있습니다.':'회원정보를 불러오지 못했습니다. 마이페이지의 정보를 확인해 주세요.',true);}
+ finally{button.disabled=false;}
+ });
  const dateNode=document.querySelector('[data-jw2-date]');
  function showDate(){dateNode.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date(seoulDate(mode==='tomorrow'?1:0)+'T12:00:00+09:00'));}
  showDate();syncDate();syncTime();window.addEventListener('pageshow',()=>{submit.disabled=false;showDate();});
