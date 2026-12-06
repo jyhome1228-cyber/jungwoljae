@@ -17,17 +17,17 @@ function render(r){
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
 }
 async function run(){
- if(busy)return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('work-money','request',attempt);record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='일과 재물운을 준비하고 있습니다.';
+ if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('work-money','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='일과 재물운을 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_work_money_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
  phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
- phase='content';void recordStage('work-money',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
+ if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('work-money',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  const r=generateWorkMoneyReport({...data,context:raw.context,focus:raw.focus});
  if(!auditService('workMoney',r).valid)throw Error('invalid report');
  record={type:'work-money',title:'일과 재물',summary:contexts[r.context]+' · 일과 재물운',reportText:workMoneyToText(r)+'\n\n출생지역 보정과 절기 경계는 별도 검증이 필요합니다.',personalized:r.calculationStatus,reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('work-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- phase='render';render(r);root.dataset.finalState='ready';void recordStage('work-money','rendered',attempt);root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';
+ if(root.dataset.bootExpired==='true')return;phase='render';render(r);root.dataset.finalState='ready';void recordStage('work-money','rendered',attempt);root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';
  }catch(e){void recordStage('work-money','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'일과 재물운을 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
