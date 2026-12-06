@@ -6,7 +6,7 @@ const modes=new Set(),distinct=new Set();let min=Infinity,max=0;
 for(let i=0;i<60;i++)for(let j=0;j<60;j++){
  const a={natal:{day:pillar(i)},timeKnown:false},b={natal:{day:pillar(j)},timeKnown:false};
  const r=generateCompatibilityReport({a,b}),rev=generateCompatibilityReport({a:b,b:a});
- check(r.sections.length===6,'sections');
+ check(r.sections.length===9,'sections');
  check(r.sections.every(s=>s.paragraphs.every(Boolean)&&s.evidenceIds.every(id=>r.evidence.some(e=>e.id===id))),'evidence');
  check(r.mode===rev.mode,'symmetric mode');
  check(r.evidence[2].value===rev.evidence[3].value,'directional reversal');
