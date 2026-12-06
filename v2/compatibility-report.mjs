@@ -1,6 +1,7 @@
 import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
-export const COMPATIBILITY_VERSION='2.0.13';
+import {compatibilityDepth} from './compatibility-depth.mjs';
+export const COMPATIBILITY_VERSION='2.0.26.3';
 const styles={
  비견:['독립과 존중','서로 스스로 결정할 수 있는 공간을 중시하는 관계로 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
  겁재:['협력과 경쟁','서로의 성취에서 자극을 받는 모습과 비교에서 오는 부담을 함께 살핍니다.','일이나 비용을 함께 맡을 때 공헌도와 책임을 미리 나누는 것이 도움이 됩니다.'],
@@ -33,8 +34,13 @@ export function generateCompatibilityReport({a,b}){
  const sections=[];
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
  add('person-a','첫 번째 사람의 기질',[pa.sections.find(s=>s.id==='temperament').paragraphs[0]],['a.day']);
- add('person-b','두 번째 사람의 기질',[pb.sections.find(s=>s.id==='temperament').paragraphs[0]],['b.day']);
+ add('person-b','두 번째 사람의 기질',[ad[0]===bd[0]?'두 사람의 일간이 같아 기본 기질의 상징은 공통으로 읽힙니다. 실제 성격과 생활 경험까지 같다는 의미는 아닙니다.':pb.sections.find(s=>s.id==='temperament').paragraphs[0]],['b.day',...(ad[0]===bd[0]?['a.day']:[])]);
  add('perspectives','서로를 바라보는 두 관점',['첫 번째 사람을 기준으로 읽으면 '+styles[ab][0]+'에 관한 상징이 나타납니다. '+styles[ab][1],'두 번째 사람을 기준으로 읽으면 '+styles[ba][0]+'에 관한 상징이 나타납니다. '+styles[ba][1]],['a.to.b','b.to.a']);
+ const da=compatibilityDepth(ab),db=compatibilityDepth(ba);
+ const perspectives=(i)=>ab===ba?[da[i]]:['첫 번째 관점 — '+da[i],'두 번째 관점 — '+db[i]];
+ add('affection','애정을 표현하고 받아들이는 방식',perspectives(1),['a.to.b','b.to.a']);
+ add('shared-money','함께하는 금전생활',perspectives(2),['a.to.b','b.to.a']);
+ add('long-term','오래 함께할 때 돌아볼 부분',perspectives(3),['a.to.b','b.to.a']);
  add('dynamics','함께 있을 때 돌아볼 부분',relations.length?relations.map(r=>relationCopy[r][0]+': '+relationCopy[r][1]):['일지 사이에 이 규칙에서 분류하는 특별한 관계가 없습니다. 이를 좋거나 나쁜 궁합으로 해석하지 않으며 실제 대화와 생활 경험을 더 중요하게 봅니다.'],['day.relations']);
  add('communication','서로에게 마음을 전하는 방법',[...new Set([styles[ab][2],styles[ba][2]])],['a.to.b','b.to.a']);
  const tension=relations.some(x=>['충','형','자형','해','파'].includes(x));
