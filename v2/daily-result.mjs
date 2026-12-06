@@ -1,0 +1,43 @@
+import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs';
+import {generateDailyReport,reportToText} from './daily-report.mjs';
+import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs';
+import {auditReport} from './report-quality.mjs';
+import {seoulDate} from './calculation-rules.mjs';
+const root=document.querySelector('[data-fortune-result]');
+const status=root.querySelector('[data-status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]');
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
+let input=null,reportText='',busy=false;
+const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
+function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
+function fail(message){state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
+function render(core,preparation){
+ const fragment=document.createDocumentFragment();
+ const intro=node('section','','jw2-report-intro');intro.append(node('p',core.targetDate+' · '+(input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),'jw2-help'),node('h1',core.headline));
+ const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
+ intro.append(node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이','jw2-help'));
+ const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'));for(const text of limits)disclosure.append(node('p',text));intro.append(disclosure);fragment.append(intro);
+ const nav=node('nav','','jw2-result-nav');nav.setAttribute('aria-label','운세 영역');for(const s of core.sections){const a=node('a',s.label);a.href='#reading-'+s.id;nav.append(a);}fragment.append(nav);
+ for(const s of core.sections){const section=node('article','','jw2-report-section');section.id='reading-'+s.id;section.append(node('p',s.label,'jw2-result-label'),node('h2',s.headline));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
+ if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline),node('p',preparation.body),node('p',preparation.relationNote),node('p',preparation.action));fragment.append(section);}
+ fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
+}
+async function run(){
+ if(busy)return;busy=true;state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
+ try{
+  input=read();if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired-input');
+  const now=new Date();const expected=seoulDate(input.mode==='tomorrow'?1:0,now);if(input.targetDate!==expected)throw Error('expired-date');
+  root.querySelector('[data-back]').href=input.mode==='tomorrow'?'./tomorrow.html':'./fortune.html';
+  const calculate=await loadCalculator();const data=calculateDailyInput(input,calculate,{now});
+  const tomorrow=input.mode==='tomorrow'?generateTomorrowReport(data,{now}):null;
+  const core=tomorrow?.core||generateDailyReport(data);
+  if(!auditReport(core).valid)throw Error('invalid-report');
+  reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
+  render(core,tomorrow?.preparation);state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
+ }catch(e){fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
+ finally{busy=false;}
+}
+root.querySelector('[data-retry]').addEventListener('click',run);
+root.querySelector('[data-copy]').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText);status.textContent='운세 내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 인쇄 기능을 이용해 주세요.';}});
+root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+run();
