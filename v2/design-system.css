@@ -82,3 +82,12 @@ p+p{margin-top:12px}
 /* V2-27-05 shared spacing and navigation refinements */
 .jw2-nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.jw2-options input{flex:0 0 18px;margin:0}.jw2-options label{min-width:0;line-height:1.5}.jw2-button{max-width:100%;white-space:normal}.jw2-footer a:hover{text-decoration:underline;text-underline-offset:3px}.jw2-header-inner>*{min-width:0}
 @media(max-width:600px){html{scroll-padding-top:126px}.jw2-header-inner{display:grid;gap:0;grid-template-columns:minmax(0,1fr);padding-block:8px 2px}.jw2-brand img{width:30px;height:30px}.jw2-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:18px;padding-bottom:3px}.jw2-nav a{flex-shrink:0}.jw2-footer{padding:24px 0}}
+
+/* QA-03: shrinkable tracks and predictable touch targets. */
+.jw2-stack{grid-template-columns:minmax(0,1fr)}
+.jw2-stack>*,.jw2-grid>*{min-width:0}
+.jw2-header-inner .jw2-nav{min-width:0;max-width:100%}
+.jw2-nav a:focus-visible{outline-offset:-3px}
+.jw2-options label{max-width:100%;overflow-wrap:anywhere}
+.jw2-button{overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:360px){:root{--jw2-gutter:16px;--jw2-section:32px}.jw2-brand{font-size:15px}.jw2-nav{gap:14px}}
