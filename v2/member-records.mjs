@@ -1,3 +1,4 @@
+import {validateReading} from './member-safety.mjs';
 // Explicit member actions only. No background uploads of birth details.
 let connection;
 export async function memberConnection(){
@@ -17,8 +18,9 @@ export async function requireMember(){
  return {...c,user};
 }
 export async function readMemberProfile(){
- const {db,api,user}=await requireMember();
+ const {db,api,user,auth}=await requireMember();
  const snap=await api.getDoc(api.doc(db,'users',user.uid));
+ if(auth.currentUser?.uid!==user.uid)throw Error('account-changed');
  if(!snap.exists())throw new Error('profile-not-found');
  const p=snap.data();
  return {name:p.name||user.displayName||'',birthDate:p.birthDate||'',birthTime:p.birthTime||'',birthTimeUnknown:Boolean(p.birthTimeUnknown),calendarType:p.calendarType||'solar',isLeapMonth:Boolean(p.isLeapMonth),gender:p.gender||'',city:p.city||''};
@@ -29,10 +31,11 @@ export function buildReadingRecord({mode,targetDate,headline,text,calculationSta
  return {type:mode==='tomorrow'?'tomorrow':'fortune',mode,title:targetDate+' '+label,targetDate,summary:String(headline||'').slice(0,150),reportText:text,personalized:calculationStatus,reportVersion:String(version||''),schemaVersion:2};
 }
 export async function saveReading(record,id){
- const {db,api,user}=await requireMember();
- if(!/^[a-zA-Z0-9_-]{16,100}$/.test(id))throw new RangeError('invalid reading ID');
+ const clean=validateReading(record,id);
+ const {db,api,user,auth}=await requireMember();
+ if(auth.currentUser?.uid!==user.uid)throw Error('account-changed');
  const ref=api.doc(db,'users',user.uid,'readings',id);
  // Stable ID makes retries idempotent for the same displayed result.
- await api.setDoc(ref,{...record,createdAt:api.serverTimestamp()});
+ await api.runTransaction(db,async tx=>{const existing=await tx.get(ref);if(auth.currentUser?.uid!==user.uid)throw Error('account-changed');if(!existing.exists())tx.set(ref,{...clean,createdAt:api.serverTimestamp()});});
  return ref.id;
 }
