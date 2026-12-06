@@ -4,6 +4,7 @@ import {generateNatalReport} from '../v2/natal-report.mjs';
 import {generateCompatibilityReport} from '../v2/compatibility-report.mjs';
 import {generateWorkMoneyReport} from '../v2/work-money-report.mjs';
 import {generateAnnualReport} from '../v2/annual-report.mjs';
+import {GUIDE_OPTIONS,generateGuideReport} from '../v2/guide-report.mjs';
 import {auditService} from '../v2/service-quality.mjs';
 const stems='갑을병정무기경신임계',branches='자축인묘진사오미신유술해',pillar=i=>stems[i%10]+branches[i%12];
 const stats={};
@@ -20,8 +21,10 @@ for(let i=0;i<60;i++)for(let j=0;j<20;j++){
  record('tomorrow',generateTomorrowReport({...base,targetDay,targetDate:'2026-12-07'},{now:new Date('2026-12-06T03:00:00Z')}));
  record('natal',generateNatalReport(base));
  record('compatibility',generateCompatibilityReport({a:base,b:{natal:{day:pillar((i+11*j)%60)}}}));
- record('workMoney',generateWorkMoneyReport({...base,context:['employee','business','freelancer','student','general'][j%5]}));
+ record('workMoney',generateWorkMoneyReport({...base,context:['employee','business','freelancer','student','jobseeker','general'][j%6],focus:['career','organization','change','business','money','growth'].slice(j%5,j%5+2)}));
  record('annual',generateAnnualReport({natal,year:2027+j%10}));
+ const domains=Object.keys(GUIDE_OPTIONS),domain=domains[(i+j)%domains.length],opt=GUIDE_OPTIONS[domain];
+ record('guide',generateGuideReport({...base,domain,situation:opt.situations[(i+j)%opt.situations.length][0],blockers:[opt.blockers[j%8][0],opt.blockers[(j+1)%8][0]]}));
 }
 
 console.log(JSON.stringify(stats,null,2));
