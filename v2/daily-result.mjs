@@ -1,3 +1,4 @@
+import {newAttempt,recordStage} from './telemetry.mjs';
 import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs';
 import {generateDailyReport,reportToText} from './daily-report.mjs';
 import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs';
@@ -23,21 +24,24 @@ function render(core,preparation){
  fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
- if(busy)return;busy=true;state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
+ if(busy)return;busy=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
  try{
   input=read();if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired-input');
+  service=input.mode==='tomorrow'?'tomorrow':'today';void recordStage(service,'request',attempt);
   const now=new Date();const expected=seoulDate(input.mode==='tomorrow'?1:0,now);if(input.targetDate!==expected)throw Error('expired-date');
   root.querySelector('[data-back]').href=input.mode==='tomorrow'?'./tomorrow.html':'./fortune.html';
-  const calculate=await loadCalculator();const data=calculateDailyInput(input,calculate,{now});
+  phase='calculator';const calculate=await loadCalculator();const data=calculateDailyInput(input,calculate,{now});
+  phase='content';void recordStage(service,data.natal.year&&data.natal.month?'calculated':'partial',attempt);
   const tomorrow=input.mode==='tomorrow'?generateTomorrowReport(data,{now}):null;
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
   reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  render(core,tomorrow?.preparation);state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  phase='render';render(core,tomorrow?.preparation);state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
- }catch(e){fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
+ }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
  finally{busy=false;}
 }
 root.querySelector('[data-retry]').addEventListener('click',run);
