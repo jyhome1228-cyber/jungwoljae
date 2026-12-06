@@ -11,7 +11,9 @@ for(let i=0;i<60;i++)for(let y=2026;y<2036;y++){
  check(r.annual.evidenceIds.every(id=>r.evidence.some(e=>e.id===id)),'evidence');
  check(r.monthly.length===0,'no fabricated months');
  check(JSON.stringify(r)===JSON.stringify(generateAnnualReport(input)),'deterministic');
- const body=[...r.annual.overview,r.annual.work,r.annual.money,r.annual.relationship].join('');
+ check(Boolean(r.annual.planning),'planning exists');
+ check(annualToText(r).includes('월운 예측 아님'),'planning disclosure');
+ const body=[...r.annual.overview,r.annual.work,r.annual.money,r.annual.relationship,r.annual.planning].join('');
  unique.add(body);min=Math.min(min,body.length);max=Math.max(max,body.length);
 }
 const base={natal:{day:'갑자'},year:2027};
