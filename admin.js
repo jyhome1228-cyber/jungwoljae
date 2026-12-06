@@ -214,7 +214,7 @@ async function loadReadingData(){
     readingsLoaded=true;
     renderReadingTable();
     if(readingSummary&&resultPageViewsToday>0&&todayCount===0){
-      readingSummary.textContent=`오늘 결과 페이지는 ${n(resultPageViewsToday)}회 열렸지만 분석 기록은 0건입니다. reading-event.js 또는 Firestore Rules를 확인해주세요.`;
+      readingSummary.textContent=`오늘 결과 페이지는 ${n(resultPageViewsToday)}회 열렸으며 기존 분석 기록은 0건입니다. V2 이용 기록은 별도 표에서 확인해주세요.`;
     }
   }catch(error){
     console.error('[Jungwoljae Admin readings]',error);
@@ -261,6 +261,32 @@ readingServiceFilter?.addEventListener('change',renderReadingTable);
 document.addEventListener('click',event=>{const detail=event.target.closest('[data-reading-detail-id]');if(detail){openReadingDetail(detail.dataset.readingDetailId);return;}if(event.target.closest('[data-reading-modal-close]'))closeReadingModal();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!readingModal?.hidden)closeReadingModal();});
 
+
+async function loadV2Telemetry(){
+ const panel=document.querySelector('[data-v2-telemetry]'),status=document.querySelector('[data-v2-telemetry-status]');
+ if(!panel||!status||!adminAuthorized)return;
+ const uid=auth.currentUser?.uid;
+ panel.replaceChildren();status.textContent='V2 처리 기록을 확인하고 있습니다.';
+ try{
+  const [start,end]=seoulDayBounds();
+  const ref=collection(db,'reading_events_v2');
+  const snap=await getDocs(query(ref,where('createdAt','>=',start),where('createdAt','<',end),orderBy('createdAt','desc'),limit(5000)));
+  if(!adminAuthorized||auth.currentUser?.uid!==uid)return;
+  const rows=snap.docs.map(d=>d.data());
+  const labels={today:'오늘의 운세',tomorrow:'내일의 운세',guide:'정월도감'};
+  for(const [service,label] of Object.entries(labels)){
+   const counts={request:0,calculated:0,partial:0,failed:0,rendered:0};
+   const errors={};for(const row of rows){if(row.service!==service||!Object.hasOwn(counts,row.stage))continue;counts[row.stage]++;if(row.stage==='failed')errors[row.errorCode]=(errors[row.errorCode]||0)+1;}
+   const tr=document.createElement('tr');
+   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,Object.entries(errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
+    const td=document.createElement('td');td.textContent=String(value);tr.append(td);
+   }
+   panel.append(tr);
+  }
+  status.textContent='오늘 한국시간 기준 · '+snap.size+'개 단계 기록'+(snap.size===5000?' · 최근 5,000건 제한 적용':'')+' · 요청과 결과의 차이는 이탈뿐 아니라 지연·전송 누락도 포함할 수 있습니다.';
+ }catch(error){if(!adminAuthorized||auth.currentUser?.uid!==uid)return;status.textContent='V2 로그 조회 실패: '+firestoreHint(error);}
+}
+
 async function loadDashboard(){
   if(!adminAuthorized)return;
   if(refreshBtn){refreshBtn.disabled=true;refreshBtn.textContent='집계 중…';}
@@ -286,7 +312,7 @@ async function loadDashboard(){
     renderTraffic(days);renderServiceUsage(days);renderPages(today.pages,today.pageViews);renderReviews(reviews);
     const anyTraffic=weekPageViews>0||weekVisitors>0;
     setSync('ok',anyTraffic?'Firebase 연동 정상':'Firebase 연결 정상 · 집계 대기',`${firebaseConfig.projectId} · ${seoulDateKey()}`);
-    await loadReadingData();
+    await Promise.all([loadReadingData(),loadV2Telemetry()]);
   }catch(error){
     console.error('[Jungwoljae Admin]',error);
     const updated=document.querySelector('[data-admin-updated]');
