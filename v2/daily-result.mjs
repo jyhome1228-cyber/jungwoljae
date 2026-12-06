@@ -24,7 +24,7 @@ function render(core,preparation){
  fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
- if(busy)return;busy=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
+ if(busy)return;busy=true;record=null;reportText='';output.hidden=true;actions.hidden=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
  try{
   input=read();if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired-input');
   service=input.mode==='tomorrow'?'tomorrow':'today';void recordStage(service,'request',attempt);
