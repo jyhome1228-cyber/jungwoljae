@@ -14,15 +14,18 @@ function formatDate(value){
   try{
     const d=value?.toDate?value.toDate():value?new Date(value):null;
     if(!d)return '';
-    return new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
+    return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
   }catch(e){return '';}
 }
 function typeLabel(type){
-  return ({ohaeng:'오행 분석',saju:'종합 사주',fortune:'오늘의 운세',relationship:'연애와 인연',compatibility:'궁합',work:'일과 재물',guide:'정월도감'})[type]||'정월재 분석';
+  return ({ohaeng:'오행 분석',saju:'종합 사주',fortune:'오늘의 운세',tomorrow:'내일의 운세',relationship:'연애와 인연',compatibility:'궁합',work:'일과 재물','work-money':'일과 재물',guide:'정월도감'})[type]||'정월재 분석';
 }
 
+let revision=0;
 onAuthStateChanged(auth,async user=>{
+  const current=++revision;
   if(!list||!status)return;
+  list.replaceChildren();
   if(!user){
     status.textContent='로그인하면 저장한 분석 이력을 확인할 수 있습니다.';
     list.innerHTML='';
@@ -31,6 +34,7 @@ onAuthStateChanged(auth,async user=>{
   try{
     const q=query(collection(db,'users',user.uid,'readings'),orderBy('createdAt','desc'),limit(5));
     const snap=await getDocs(q);
+    if(current!==revision||auth.currentUser?.uid!==user.uid)return;
     if(snap.empty){
       status.textContent='아직 저장한 분석이 없습니다.';
       list.innerHTML='<div class="mypage-reading-empty">분석 결과에서 “마이페이지에 저장”을 누르면 이곳에 최근 기록이 쌓입니다.</div>';
@@ -47,6 +51,7 @@ onAuthStateChanged(auth,async user=>{
       </a>`;
     }).join('');
   }catch(error){
+    if(current!==revision||auth.currentUser?.uid!==user.uid)return;
     status.textContent='저장한 기록을 불러오지 못했습니다.';
     list.innerHTML='<div class="mypage-reading-empty">잠시 후 다시 확인해주세요.</div>';
   }
