@@ -11,11 +11,7 @@ export async function loadCalculator(timeoutMs=8000){
  }finally{clearTimeout(timer);}
 }
 const pillarString=v=>typeof v==='string'?v:(v?.korean||v?.name||'');
-export function calculateDailyInput(raw,calculate,{now=new Date()}={}){
- const profile=normalizeProfile(raw,{now});
- solarDateParts(raw.targetDate);
- if(!['today','tomorrow'].includes(raw.mode))throw Error('invalid-mode');
- const parse=(date,time,lunar=false,leap=false,gender='')=>{
+const parsePillars=(calculate,date,time,lunar=false,leap=false,gender='')=>{
   const [year,month,day]=date.split('-').map(Number),[hour,minute]=time.split(':').map(Number);
   const result=calculate({year,month,day,hour,minute,isLunar:lunar,isLeapMonth:leap,gender:gender||undefined});
   const obj=typeof result?.toObject==='function'?result.toObject():result;
@@ -24,8 +20,16 @@ export function calculateDailyInput(raw,calculate,{now=new Date()}={}){
   for(const k of ['year','month','hour'])if(!validPillar(p[k]))delete p[k];
   return p;
  };
- const natal=parse(profile.birthDate,profile.birthTime||'12:00',profile.calendarType==='lunar',profile.isLeapMonth,profile.gender);
- const target=parse(raw.targetDate,'12:00');
+export function calculateNatalInput(raw,calculate,{now=new Date()}={}){
+ const profile=normalizeProfile(raw,{now});
+ const natal=parsePillars(calculate,profile.birthDate,profile.birthTime||'12:00',profile.calendarType==='lunar',profile.isLeapMonth,profile.gender);
  if(profile.birthTimeUnknown)delete natal.hour;
- return {natal,targetDay:target.day,targetDate:raw.targetDate,timeKnown:!profile.birthTimeUnknown&&Boolean(natal.hour)};
+ return {natal,timeKnown:!profile.birthTimeUnknown&&Boolean(natal.hour)};
+}
+export function calculateDailyInput(raw,calculate,{now=new Date()}={}){
+ solarDateParts(raw.targetDate);
+ if(!['today','tomorrow'].includes(raw.mode))throw Error('invalid-mode');
+ const base=calculateNatalInput(raw,calculate,{now});
+ const target=parsePillars(calculate,raw.targetDate,'12:00');
+ return {...base,targetDay:target.day,targetDate:raw.targetDate};
 }
