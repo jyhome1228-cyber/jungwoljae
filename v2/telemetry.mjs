@@ -1,11 +1,11 @@
 // Operational events only. Never pass a profile, report body or user identifier.
 import {memberConnection} from './member-records.mjs';
-export const SERVICES=Object.freeze(['today','tomorrow','guide']);
-export const STAGES=Object.freeze(['request','calculated','partial','failed','rendered']);
-export const ERROR_CODES=Object.freeze(['none','expired','calculator','content','render','unknown']);
+export const SERVICES=Object.freeze(['today','tomorrow','guide','saju','compatibility','work-money','annual']);
+export const STAGES=Object.freeze(['request','calculated','partial','failed','rendered','saved','save-failed']);
+export const ERROR_CODES=Object.freeze(['none','expired','calculator','content','render','unknown','storage','login']);
 export function eventFields(service,stage,attempt,errorCode='none'){
  if(!SERVICES.includes(service)||!STAGES.includes(stage)||!/^[a-zA-Z0-9_-]{16,80}$/.test(attempt)||!ERROR_CODES.includes(errorCode))throw new RangeError('invalid telemetry event');
- if((stage==='failed')!==(errorCode!=='none'))throw new RangeError('invalid error stage');
+ if((['failed','save-failed'].includes(stage))!==(errorCode!=='none'))throw new RangeError('invalid error stage');
  return {service,stage,attempt,errorCode,version:2};
 }
 export function newAttempt(){return globalThis.crypto?.randomUUID?.()||('attempt-'+Date.now()+'-'+Math.random().toString(36).slice(2));}
