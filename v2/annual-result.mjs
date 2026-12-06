@@ -1,10 +1,11 @@
+import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateAnnualReport,annualToText} from './annual-report.mjs';
 import {auditService} from './service-quality.mjs';
 import {saveReading} from './member-records.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]'),save=root.querySelector('[data-save]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
-let busy=false,record=null,id=null;
+let busy=false,record=null,id=null,attempt=null;
 function render(r){
  const f=document.createDocumentFragment(),p=r.annual;
  f.append(node('p','정월재 · 신년운세','jw2-result-label'),node('h1',r.year+'년 신년운세'),node('p','정미년 丁未年 · 입춘 이후 연간 간지 기준','jw2-help'));
@@ -15,22 +16,23 @@ function render(r){
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
 }
 async function run(){
- if(busy)return;busy=true;record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
+ if(busy)return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('annual','request',attempt);record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_annual_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
  if(raw.year!==2027)throw Error('invalid year');
- const data=calculateNatalInput(raw,await loadCalculator());
+ phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
+ phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  const r=generateAnnualReport({natal:data.natal,year:2027});
  if(!auditService('annual',r).valid)throw Error('invalid report');
  record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('annual-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- render(r);root.dataset.finalState='ready';root.dataset.calculationStatus='partial';status.textContent='';
- }catch(e){root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
+ phase='render';render(r);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
+ }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
-save.addEventListener('click',async()=>{if(!record||save.disabled)return;save.disabled=true;try{const saved=await saveReading(record,id);status.textContent='정월록에 저장했습니다. ';const a=node('a','기록 보기');a.href='./archive.html?reading='+encodeURIComponent(saved);status.append(a);save.textContent='저장 완료';}catch(e){save.disabled=false;status.textContent=e.message==='login-required'?'로그인 후 저장할 수 있습니다.':'저장하지 못했습니다. 다시 시도해 주세요.';if(e.message==='login-required'){const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./annual-result.html');status.append(' ',a);}}});
+save.addEventListener('click',async()=>{if(!record||save.disabled)return;save.disabled=true;try{const saved=await saveReading(record,id);void recordStage('annual','saved',attempt);status.textContent='정월록에 저장했습니다. ';const a=node('a','기록 보기');a.href='./archive.html?reading='+encodeURIComponent(saved);status.append(a);save.textContent='저장 완료';}catch(e){void recordStage('annual','save-failed',attempt,e.message==='login-required'?'login':'storage');save.disabled=false;status.textContent=e.message==='login-required'?'로그인 후 저장할 수 있습니다.':'저장하지 못했습니다. 다시 시도해 주세요.';if(e.message==='login-required'){const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./annual-result.html');status.append(' ',a);}}});
 run();
