@@ -23,7 +23,7 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html{background:var(--jw2-paper);scroll-padding-top:88px}
-body{margin:0;color:var(--jw2-ink);background:var(--jw2-paper);font:400 16px/1.75 var(--jw2-sans);letter-spacing:-.02em;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;color:var(--jw2-ink);background:var(--jw2-paper);font:400 16px/1.75 var(--jw2-sans);letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 img,svg{max-width:100%;height:auto;vertical-align:middle}
 a{color:inherit;text-decoration:none}
@@ -33,8 +33,8 @@ button:disabled{cursor:not-allowed;opacity:.55}
 :focus-visible{outline:2px solid var(--jw2-focus);outline-offset:4px}
 h1,h2,h3,p,figure{margin:0}
 h1,h2{font-family:var(--jw2-serif);font-weight:600;line-height:1.35;letter-spacing:-.035em}
-h1{font-size:clamp(30px,4vw,44px)}
-h2{font-size:clamp(23px,2.6vw,30px)}
+h1{font-size:clamp(28px,3vw,38px)}
+h2{font-size:clamp(21px,2.3vw,26px)}
 h3{font-size:19px;line-height:1.5;font-weight:650}
 p+p{margin-top:12px}
 .jw2-shell,.jw2-reading,.jw2-form{width:calc(100% - 2 * var(--jw2-gutter));margin-inline:auto;max-width:var(--jw2-shell)}
@@ -78,3 +78,7 @@ p+p{margin-top:12px}
 @media(max-width:600px){:root{--jw2-gutter:20px;--jw2-section:40px}.jw2-grid{grid-template-columns:1fr;gap:0}.jw2-header-inner{min-height:60px;flex-wrap:wrap;gap:8px;padding-block:10px}.jw2-nav{width:100%;gap:12px;font-size:13px}.jw2-report-section{padding:24px 0}.jw2-stack{gap:20px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{.jw2-header,.jw2-footer,.jw2-button,.jw2-skip{display:none!important}body{background:#fff;color:#000}.jw2-reading{width:100%;max-width:none}.jw2-report-section{break-inside:avoid}}
+
+/* V2-27-05 shared spacing and navigation refinements */
+.jw2-nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.jw2-options input{flex:0 0 18px;margin:0}.jw2-options label{min-width:0;line-height:1.5}.jw2-button{max-width:100%;white-space:normal}.jw2-footer a:hover{text-decoration:underline;text-underline-offset:3px}.jw2-header-inner>*{min-width:0}
+@media(max-width:600px){html{scroll-padding-top:126px}.jw2-header-inner{display:grid;gap:0;grid-template-columns:minmax(0,1fr);padding-block:8px 2px}.jw2-brand img{width:30px;height:30px}.jw2-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:18px;padding-bottom:3px}.jw2-nav a{flex-shrink:0}.jw2-footer{padding:24px 0}}
