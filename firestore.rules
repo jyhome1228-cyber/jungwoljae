@@ -118,44 +118,14 @@ service cloud.firestore {
     match /reading_events_v2/{eventId} {
       allow create: if request.resource.data.keys().hasOnly(['service','stage','attempt','errorCode','version','createdAt'])
         && request.resource.data.keys().hasAll(['service','stage','attempt','errorCode','version','createdAt'])
-        && request.resource.data.service in ['today','tomorrow','guide']
-        && request.resource.data.stage in ['request','calculated','partial','failed','rendered']
+        && request.resource.data.service in ['today','tomorrow','guide','saju','compatibility','work-money','annual']
+        && request.resource.data.stage in ['request','calculated','partial','failed','rendered','saved','save-failed']
         && request.resource.data.attempt is string
-        && request.resource.data.attempt.matches('^[a-zA-Z0-9_-]{16,80} used by the login-free dashboard.
-    // No account identity, IP, location, referrer, user-agent or fingerprint is stored here.
-    match /analytics_daily/{dateKey} {
-      allow read: if true;
-      allow create: if request.resource.data.keys().hasOnly(['pageViews', 'updatedAt'])
-                    && request.resource.data.pageViews == 1;
-      allow update: if request.resource.data.keys().hasOnly(['pageViews', 'updatedAt'])
-                    && request.resource.data.pageViews == resource.data.pageViews + 1;
-      allow delete: if false;
-
-      match /visitors/{visitorId} {
-        allow read: if true;
-        allow create: if request.resource.data.keys().hasOnly(['visitorId', 'createdAt'])
-                      && request.resource.data.visitorId == visitorId;
-        allow update, delete: if false;
-      }
-
-      match /pages/{pageId} {
-        allow read: if true;
-        allow create: if request.resource.data.keys().hasOnly(['path', 'label', 'pageViews', 'updatedAt'])
-                      && request.resource.data.pageViews == 1;
-        allow update: if request.resource.data.keys().hasOnly(['path', 'label', 'pageViews', 'updatedAt'])
-                      && request.resource.data.path == resource.data.path
-                      && request.resource.data.label == resource.data.label
-                      && request.resource.data.pageViews == resource.data.pageViews + 1;
-        allow delete: if false;
-      }
-    }
-  }
-}
-)
+        && request.resource.data.attempt.matches('^[a-zA-Z0-9_-]{16,80}$')
         && eventId == request.resource.data.attempt + '-' + request.resource.data.stage
-        && request.resource.data.errorCode in ['none','expired','calculator','content','render','unknown']
-        && ((request.resource.data.stage == 'failed' && request.resource.data.errorCode != 'none')
-          || (request.resource.data.stage != 'failed' && request.resource.data.errorCode == 'none'))
+        && request.resource.data.errorCode in ['none','expired','calculator','content','render','unknown','storage','login']
+        && ((request.resource.data.stage in ['failed','save-failed'] && request.resource.data.errorCode != 'none')
+          || (!(request.resource.data.stage in ['failed','save-failed']) && request.resource.data.errorCode == 'none'))
         && request.resource.data.version == 2
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
