@@ -18,7 +18,7 @@ function formatDate(value){
   }catch(e){return '';}
 }
 function typeLabel(type){
-  return ({ohaeng:'오행 분석',saju:'종합 사주',fortune:'오늘의 운세',tomorrow:'내일의 운세',relationship:'연애와 인연',compatibility:'궁합',work:'일과 재물','work-money':'일과 재물',guide:'정월도감'})[type]||'정월재 분석';
+  return ({ohaeng:'오행 분석',saju:'나의 사주',annual:'신년운세',fortune:'오늘의 운세',tomorrow:'내일의 운세',relationship:'연애와 인연',compatibility:'궁합',work:'일과 재물','work-money':'일과 재물',guide:'정월도감'})[type]||'정월재 분석';
 }
 
 let revision=0;
@@ -37,13 +37,13 @@ onAuthStateChanged(auth,async user=>{
     if(current!==revision||auth.currentUser?.uid!==user.uid)return;
     if(snap.empty){
       status.textContent='아직 저장한 분석이 없습니다.';
-      list.innerHTML='<div class="mypage-reading-empty">분석 결과에서 “마이페이지에 저장”을 누르면 이곳에 최근 기록이 쌓입니다.</div>';
+      list.innerHTML='<div class="mypage-reading-empty">분석 결과에서 “정월록에 저장”을 누르면 이곳에 최근 기록이 쌓입니다.</div>';
       return;
     }
     status.textContent=`최근 ${snap.size}개 기록`;
     list.innerHTML=snap.docs.map(docSnap=>{
       const d=docSnap.data();
-      const qText=(d.question||'').trim();
+      const qText=String(d.question||'').trim();
       const subtitle=qText?`질문 · ${qText}`:(d.summary||'저장한 분석 결과');
       return `<a class="mypage-reading-item" href="./archive.html?reading=${encodeURIComponent(docSnap.id)}">
         <div class="mypage-reading-main"><span>${esc(typeLabel(d.type))}</span><strong>${esc(d.title||'정월재 분석')}</strong><p>${esc(subtitle)}</p></div>
