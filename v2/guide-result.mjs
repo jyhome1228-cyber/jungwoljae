@@ -1,3 +1,4 @@
+import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateDailyInput} from './daily-calculator.mjs';
 import {seoulDate} from './calculation-rules.mjs';
 import {generateGuideReport,guideToText} from './guide-report.mjs';
@@ -6,19 +7,21 @@ const root=document.querySelector('[data-guide-result]'),status=root.querySelect
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null;
 async function run(){
- if(busy)return;busy=true;record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.dataset.finalState='loading';root.setAttribute('aria-busy','true');status.textContent='고민 풀이를 준비하고 있습니다.';
+ if(busy)return;busy=true;const attempt=newAttempt();let requested=false,phase='expired';record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.dataset.finalState='loading';root.setAttribute('aria-busy','true');status.textContent='고민 풀이를 준비하고 있습니다.';
  try{
  const input=JSON.parse(sessionStorage.getItem('jungwoljae_guide_input')||'null');
  if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired');
+ requested=true;void recordStage('guide','request',attempt);phase='calculator';
  const now=new Date(),calc=await loadCalculator(),p=calculateDailyInput({...input,mode:'today',targetDate:seoulDate(0,now)},calc,{now});
+ void recordStage('guide',p.natal.year&&p.natal.month?'calculated':'partial',attempt);phase='content';
  const r=generateGuideReport({...p,domain:input.domain,situation:input.situation,blockers:input.blockers});
- const fragment=document.createDocumentFragment();fragment.append(node('p','정월도감 · '+r.label,'jw2-result-label'),node('h1',r.headline));
+ phase='render';const fragment=document.createDocumentFragment();fragment.append(node('p','정월도감 · '+r.label,'jw2-result-label'),node('h1',r.headline));
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
  const limits=node('details','','jw2-result-details');limits.append(node('summary','해석 범위와 참고 사항'));for(const p of r.limitations)limits.append(node('p',p));fragment.append(limits,node('p',r.notice,'jw2-notice'));
  output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
  record={type:'guide',title:'정월도감 · '+r.label,summary:r.headline,reportText:guideToText(r),reportVersion:r.version,schemaVersion:2};id=globalThis.crypto?.randomUUID?.()||('guide-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- root.dataset.finalState='ready';root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';window.dispatchEvent(new CustomEvent('jw:result-ready'));
- }catch(e){root.dataset.finalState='error';root.dataset.calculationStatus='failed';status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'풀이를 불러오지 못했습니다. 연결과 입력 정보를 확인해 주세요.';retry.hidden=false;}
+ root.dataset.finalState='ready';root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';void recordStage('guide','rendered',attempt);window.dispatchEvent(new CustomEvent('jw:result-ready'));
+ }catch(e){if(requested)void recordStage('guide','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'풀이를 불러오지 못했습니다. 연결과 입력 정보를 확인해 주세요.';retry.hidden=false;}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
 retry.addEventListener('click',run);
