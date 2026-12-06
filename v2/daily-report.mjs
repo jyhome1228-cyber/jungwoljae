@@ -24,7 +24,10 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   if(!headline||!situation||!advice)throw new Error('incomplete section: '+section.id);
   // Editorial metadata is not a user-facing fortune sentence.
   const narrative=unique(narrativeFor(section.id,section.themeId));
-  const paragraphs=[narrative,situation+' '+advice].filter(Boolean);
+  // Keep one concrete action per area; the structured full advice remains available.
+  const actionable=sentences(advice);
+  const selectedAdvice=section.modifier==='neutral'?actionable[0]:actionable[actionable.length-1];
+  const paragraphs=[narrative,[situation,selectedAdvice].filter(Boolean).join(' ')].filter(Boolean);
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });
  const overall=sections.find(s=>s.id==='overall');
