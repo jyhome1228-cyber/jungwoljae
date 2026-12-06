@@ -17,17 +17,17 @@ function render(r){
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
 }
 async function run(){
- if(busy)return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('compatibility','request',attempt);record=null;output.hidden=true;actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='궁합을 준비하고 있습니다.';
+ if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('compatibility','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='궁합을 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_compatibility_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
  phase='calculator';const calculate=await loadCalculator(),now=new Date();
  const a=calculateNatalInput(raw.personA,calculate,{now}),b=calculateNatalInput(raw.personB,calculate,{now});
- phase='content';void recordStage('compatibility',a.natal.year&&a.natal.month&&b.natal.year&&b.natal.month?'calculated':'partial',attempt);
+ if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('compatibility',a.natal.year&&a.natal.month&&b.natal.year&&b.natal.month?'calculated':'partial',attempt);
  const r=generateCompatibilityReport({a,b});
  record={type:'compatibility',title:'사주 궁합',summary:'두 사람의 관계 이야기',reportText:compatibilityToText(r)+'\n\n출생지역 보정과 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('pair-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- phase='render';render(r);root.dataset.finalState='ready';void recordStage('compatibility','rendered',attempt);root.dataset.calculationStatus='success';status.textContent='';
+ if(root.dataset.bootExpired==='true')return;phase='render';render(r);root.dataset.finalState='ready';void recordStage('compatibility','rendered',attempt);root.dataset.calculationStatus='success';status.textContent='';
  }catch(e){void recordStage('compatibility','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'궁합을 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
