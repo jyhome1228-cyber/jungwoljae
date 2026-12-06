@@ -1,0 +1,20 @@
+import {normalizeProfile,dailyPayload} from '../v2/profile-input.mjs';
+const now=new Date('2026-12-06T14:59:00Z');const raw={name:'검수',birthDate:'2000-02-29',calendarType:'solar',birthTime:'12:37',gender:'',city:''};let count=0;const check=(v,m)=>{if(!v)throw Error(m);count++};const rejects=(f,m)=>{let failed=false;try{f()}catch{failed=true}check(failed,m)};
+check(normalizeProfile(raw,{now}).birthTime==='12:37','minute precision');
+check(normalizeProfile({...raw,birthTime:''},{now}).birthTimeUnknown,'empty time unknown');
+check(normalizeProfile({...raw,birthTimeUnknown:true},{now}).birthTime==='','unknown clears time');
+check(normalizeProfile({...raw,calendarType:'lunar',birthDate:'2001-02-30',isLeapMonth:true},{now}).isLeapMonth,'lunar 30 allowed');
+check(!normalizeProfile({...raw,isLeapMonth:true},{now}).isLeapMonth,'solar leap cleared');
+rejects(()=>normalizeProfile({...raw,birthDate:'2001-02-29'},{now}),'invalid solar');
+rejects(()=>normalizeProfile({...raw,calendarType:'lunar',birthDate:'2001-02-31'},{now}),'invalid lunar day');
+rejects(()=>normalizeProfile({...raw,birthDate:'2026-12-07'},{now}),'future');
+rejects(()=>normalizeProfile({...raw,birthTime:'24:00'},{now}),'invalid time');
+rejects(()=>normalizeProfile({...raw,name:' '},{now}),'blank name');
+rejects(()=>normalizeProfile({...raw,city:'invalid'},{now}),'invalid city');
+check(dailyPayload(raw,'today',{now}).targetDate==='2026-12-06','today');
+check(dailyPayload(raw,'tomorrow',{now}).targetDate==='2026-12-07','tomorrow');
+check(dailyPayload(raw,'tomorrow',{now:new Date('2026-12-06T15:00:00Z')}).targetDate==='2026-12-08','midnight');
+check(dailyPayload(raw,'today',{now}).createdAt===now.getTime(),'timestamp');
+rejects(()=>dailyPayload(raw,'invalid',{now}),'invalid mode');
+
+console.log('Passed '+count+' assertions');
