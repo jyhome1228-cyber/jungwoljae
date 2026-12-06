@@ -1,6 +1,7 @@
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
-export const WORK_MONEY_VERSION='2.0.14';
+import {workDepth,contextDepth} from './work-money-depth.mjs';
+export const WORK_MONEY_VERSION='2.0.26.4';
 const topics={
   "비견": [
     "독립적인 판단",
@@ -99,6 +100,7 @@ const contexts={
     "의뢰를 받을 때 결과물, 수정 횟수, 납기, 연락 가능 시간을 명확히 하는 것이 업무 경계를 만드는 데 도움이 됩니다. 동시에 진행할 수 있는 일의 범위를 실제 일정으로 살펴볼 만합니다.",
     "프로젝트별 계약 금액과 입금 예정일, 작업에 들어가는 비용을 별도로 기록하면 수입의 변동을 이해하기 쉽습니다."
   ],
+  "jobseeker": ["취업·이직 준비","지원할 직무의 실제 업무와 근무 조건을 비교하는 상황입니다.","구직 기간의 필수 생활비와 준비 비용을 구분할 만합니다."],
   "student": [
     "학생·취업 준비",
     "관심 있는 직무의 실제 업무와 필요한 역량을 비교하며 경험을 쌓는 과정이 중요합니다. 직업 이름보다 어떤 과제를 수행할 때 몰입하는지 살펴볼 만합니다.",
@@ -111,27 +113,34 @@ const contexts={
   ]
 };
 export function generateWorkMoneyReport({natal,timeKnown=false,context='general'}){
+ if(context==='freelance')context='freelancer';
  if(!Object.hasOwn(contexts,context))throw new RangeError('invalid context');
  if(!validPillar(natal?.day))throw new RangeError('invalid day pillar');
  const base=generateNatalReport({natal,timeKnown});
  const full=base.calculationStatus==='full';
  const situation=contexts[context],evidence=[...base.evidence,{id:'user.context',value:context}];
+ const extra=contextDepth(context);
  const sections=[];
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
  const temperament=base.sections.find(s=>s.id==='temperament');
  add('temperament',temperament.title,[temperament.paragraphs[0]],['day.stem']);
  if(full){
  const god=tenGod(natal.day[0],natal.month[0]),p=topics[god];
+ const depth=workDepth(god);
  const rels=branchRelations(natal.day[1],natal.month[1]);
  evidence.push({id:'work.month-day.relations',value:rels});
  const friction=rels.some(x=>['충','형','자형','해','파'].includes(x)),link=rels.some(x=>['육합','반합'].includes(x));
  const relationText=friction&&link?'협업의 접점과 서로 다른 요구가 함께 나타나는 상징으로 읽습니다. 함께할 목표와 각자의 책임을 구분하는 관점입니다.':friction?'서로 다른 우선순위를 조정하는 상징으로 읽습니다. 역할과 마감을 명확히 합의하는 관점입니다.':link?'서로의 역할이 이어지는 접점을 돌아보는 상징입니다. 협력의 가능성을 살피되 책임까지 자동으로 같아지는 것은 아닙니다.':'특정 관계만으로 업무의 성패를 판단하지 않고 실제 역할과 생활 조건을 살피는 관점입니다.';
  add('career','일하는 방식 — '+p[0],[p[1],'업무 환경에서는 '+p[2]+'을 참고점으로 삼을 수 있습니다. 특정 직업에 적합하다는 판정이 아니라 실제 경험에서 비교해 볼 조건입니다.'],['month.tenGod']);
+ add('career-depth','업무에서 나타나는 강점과 부담',[depth[0]],['month.tenGod']);
  add('pressure','부담이 커지는 업무 조건',[p[3]+'을 돌아볼 만합니다. '+relationText],['month.tenGod','work.month-day.relations']);
  add('money','돈을 다루는 방식',['월간의 '+p[0]+' 상징을 금전생활에 비추어 보면 '+p[4]+'을 돌아볼 수 있습니다. 재산의 크기나 수익 가능성을 뜻하지 않습니다.',p[5]+'이 반복되는지 실제 기록을 통해 살펴볼 만합니다.'],['month.tenGod']);
+ add('money-depth','실제 금전생활에서 돌아볼 장면',[depth[1]],['month.tenGod']);
  }
  add('work-context',situation[0]+'의 업무 상황',[situation[1]],['user.context']);
  add('money-context',situation[0]+'의 금전생활',[situation[2]],['user.context']);
+ add('work-detail',extra[0],[extra[1]],['user.context']);
+ add('money-detail',extra[2],[extra[3]],['user.context']);
  const limitations=[...base.limitations,'생활 상황별 문장은 사용자가 선택한 상황을 바탕으로 제공하는 일반적 참고 정보이며 사주 계산 결과와 구분합니다.'];
  return {version:WORK_MONEY_VERSION,calculationStatus:base.calculationStatus,context,evidence,sections,limitations,notice:'전통 명리의 상징을 활용한 자기 성찰 콘텐츠입니다. 투자 수익, 재산 규모, 취업·승진·사업 성공을 예측하지 않습니다.'};
 }
