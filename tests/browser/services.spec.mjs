@@ -1,0 +1,36 @@
+import {test,expect} from '@playwright/test';
+const services=[['fortune','fortune-result'],['tomorrow','fortune-result'],['saju','saju-result'],['work-money','work-money-result'],['annual','annual-result'],['guide','guide-result'],['compatibility','compatibility-report']];
+const mock='export function calculateFourPillars(){return {year:"경진",month:"무인",day:"갑자",hour:"경오"}};export function lunarToSolar(){return {year:2000,month:2,day:29}};export function solarToLunar(){return {year:2000,month:1,day:25,isLeapMonth:false}};';
+test.beforeEach(async({page})=>{
+ // Never write synthetic data to production Firebase. Other external requests are isolated too.
+ await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();if(u.pathname.includes('manseryeok'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock});return route.abort();});
+});
+async function width(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
+async function profile(root,attr='name'){
+ const f=n=>root.locator('['+attr+'="'+n+'"]');
+ await f('name').fill('QA synthetic');
+ await f('year').selectOption('2000');await f('month').selectOption('02');await f('day').selectOption('29');
+ await f('birthTimeUnknown').check();
+}
+async function chooseFirst(locator){const value=await locator.locator('option').evaluateAll(xs=>xs.find(x=>x.value&&!x.disabled)?.value);expect(value).toBeTruthy();await locator.selectOption(value);}
+for(const [input,result] of services)test(input+' input to output',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');await width(page);
+ if(input==='compatibility'){for(const root of await form.locator('[data-person]').all())await profile(root,'data-field');}
+ else{await profile(form);if(input==='guide'){await chooseFirst(form.locator('[name=domain]'));await chooseFirst(form.locator('[name=situation]'));await form.locator('[name=blocker]').first().check();}if(input==='work-money')await chooseFirst(form.locator('[name=workStatus]'));}
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page).toHaveURL(new RegExp('/'+result+'\\.html$'));
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ await expect(page.locator('[data-report]')).toBeVisible();await expect(page.locator('[data-report]')).not.toBeEmpty();
+ await expect(page.locator('main')).toHaveAttribute('aria-busy','false');await width(page);
+});
+test('direct result without session fails safely',async({page})=>{
+ for(const result of new Set(services.map(s=>s[1]))){await page.goto('/'+result+'.html');await expect(page.locator('main')).toHaveAttribute('data-final-state','error');await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('[data-actions]')).toBeHidden();}
+});
+test('calculator unavailable shows recovery',async({page})=>{
+ await page.route('**/*manseryeok*',r=>r.abort());
+ await page.goto('/fortune.html');const form=page.locator('main form');await profile(form);await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','error',{timeout:25000});
+ await expect(page.locator('[data-retry]')).toBeVisible();await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
+});
+test('homepage does not overflow',async({page})=>{await page.goto('/');await width(page);});
