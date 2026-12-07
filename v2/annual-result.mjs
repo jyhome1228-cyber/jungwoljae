@@ -12,6 +12,8 @@ function render(r){
  const groups=[['올해의 총운 — '+p.title,p.overview],['직업과 사업',[p.work]],['재물과 경제생활',[p.money]],['애정과 인간관계',[p.relationship]],['상·하반기 점검 계획',[p.planning,'연간 주제에 따른 참고 계획이며 시기별 운세 예측이 아닙니다.']]];
  for(const [title,paragraphs] of groups){const section=node('section','','jw2-report-section');section.append(node('h2',title));for(const text of paragraphs)section.append(node('p',text));f.append(section);}
  const month=node('section','','jw2-report-section');month.append(node('h2','월별 운세'),node('p','절기와 월간지 자료 검증 후 제공할 예정입니다. 현재는 연간 해석만 확인할 수 있습니다.'));f.append(month);
+ const plan=node('section','','jw2-report-section');plan.append(node('h2','월별 생활 점검 계획'),node('p','아래 내용은 모든 이용자가 참고할 수 있는 일반적인 월별 계획이며, 절기나 월간지로 계산한 운세가 아닙니다.','jw2-help'));
+ for(const item of r.calendarPlan){const part=node('article','','jw2-work-detail');part.append(node('h3',item.month+'월 · '+item.title),node('p',item.body));plan.append(part);}f.append(plan);
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const text of [...r.limitations,'출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',text));f.append(details,node('p',r.notice,'jw2-notice'));
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
 }
