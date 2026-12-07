@@ -51,3 +51,21 @@ for(const [input] of services)test(input+' dependent birth date controls',async(
  }
  await width(page);
 });
+
+for(const [input] of services)test(input+' birth time controls',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const hour=root.locator('[data-birth-hour]'),minute=root.locator('[data-birth-minute]'),unknown=root.locator(input==='compatibility'?'[data-field=birthTimeUnknown]':'[name=birthTimeUnknown]'),canonical=root.locator('input[type=time]');
+  await expect(canonical).toBeHidden();
+  await expect(hour.locator('option')).toHaveCount(25);await expect(minute.locator('option')).toHaveCount(61);
+  await hour.selectOption('23');await expect(minute).toHaveValue('');await expect(canonical).toHaveValue('');
+  await minute.selectOption('59');await expect(canonical).toHaveValue('23:59');
+  await unknown.check();await expect(hour).toBeDisabled();await expect(minute).toBeDisabled();await expect(canonical).toHaveValue('');
+  await unknown.uncheck();await expect(hour).toBeEnabled();await expect(minute).toBeEnabled();
+  await hour.selectOption('00');await minute.selectOption('00');await expect(canonical).toHaveValue('00:00');
+ }
+ if(roots.length===2){await roots[0].locator('[data-birth-hour]').selectOption('12');await expect(roots[1].locator('input[type=time]')).toHaveValue('00:00');}
+ await width(page);
+});
