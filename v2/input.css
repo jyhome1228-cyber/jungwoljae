@@ -11,3 +11,5 @@
 .jw2-form-header img{display:block}
 .jw2-form [data-person]+hr{margin:4px 0}
 @media(max-width:480px){.jw2-form-header{margin-bottom:24px}.jw2-form .jw2-date-row select{font-size:16px;padding-inline:4px}.jw2-form [data-blockers],.jw2-form fieldset:has(input[name=focus])>.jw2-options{grid-template-columns:minmax(0,1fr);gap:0}}
+
+.jw2-time-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jw2-time-row select{min-width:0;width:100%}.jw2-time-row select:disabled{opacity:.55}
