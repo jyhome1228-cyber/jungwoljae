@@ -27,7 +27,9 @@ async function run(){
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_saju_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
- phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());const r=generateNatalReport(data);
+ phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
+ if(root.dataset.bootExpired==='true')return;
+ void recordStage('saju',data.natal.year&&data.natal.month?'calculated':'partial',attempt);phase='content';const r=generateNatalReport(data);
  const pillars=r.usedPillars.map(k=>k+': '+data.natal[k]).join(' · ');
  record={type:'saju',title:'나의 사주',summary:r.sections[0].title,reportText:pillars+'\n\n'+natalToText(r)+'\n\n출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('saju-'+Date.now()+'-'+Math.random().toString(36).slice(2));
