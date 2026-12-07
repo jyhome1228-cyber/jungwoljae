@@ -11,7 +11,7 @@ async function run(){
  const input=JSON.parse(sessionStorage.getItem('jungwoljae_guide_input')||'null');
  if(!input||!Number.isFinite(input.createdAt)||Date.now()-input.createdAt>1800000||input.createdAt>Date.now()+60000)throw Error('expired');
  requested=true;void recordStage('guide','request',attempt);phase='calculator';
- const now=new Date(),calc=await loadCalculator(),p=calculateDailyInput({...input,mode:'today',targetDate:seoulDate(0,now)},calc,{now});
+ const now=new Date(),calc=await loadCalculator(),p=calculateNatalInput(input,calc,{now});
  void recordStage('guide',p.natal.year&&p.natal.month?'calculated':'partial',attempt);if(root.dataset.bootExpired==='true')return;phase='content';
  const r=generateGuideReport({...p,domain:input.domain,situation:input.situation,blockers:input.blockers});
  if(root.dataset.bootExpired==='true')return;phase='render';const fragment=document.createDocumentFragment();fragment.append(node('p','정월도감 · '+r.label,'jw2-result-label'),node('h1',r.headline));
