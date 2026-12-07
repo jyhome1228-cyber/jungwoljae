@@ -1,0 +1,16 @@
+{
+  "name": "jungwoljae-v2-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "qa:routes": "node scripts/qa_v2_routes.mjs",
+    "qa:content": "node scripts/qa_v2_all_services.mjs",
+    "qa:release": "node scripts/qa_v2_all_services.mjs --release",
+    "qa:firebase": "firebase emulators:exec --only firestore --project demo-jungwoljae-qa \"node scripts/qa_v2_firestore_rules.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase": "^11.10.0",
+    "firebase-tools": "^14.0.0"
+  }
+}
