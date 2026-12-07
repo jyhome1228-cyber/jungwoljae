@@ -45,9 +45,9 @@ for(const [input] of services)test(input+' dependent birth date controls',async(
   await f('year').selectOption('2000');await f('month').selectOption('02');await f('day').selectOption('29');
   await f('year').selectOption('2001');await expect(f('day')).toHaveValue('');
   await expect(f('day').locator('option[value="29"]')).toHaveCount(0);
-  await f('calendarType').selectOption('lunar');await expect(root.locator('[data-leap]')).toBeVisible();
+  await root.locator('[data-calendar-choice=lunar]').click();await expect(root.locator('[data-leap]')).toBeVisible();
   await f('day').selectOption('30');await f('isLeapMonth').check();
-  await f('calendarType').selectOption('solar');await expect(root.locator('[data-leap]')).toBeHidden();await expect(f('isLeapMonth')).not.toBeChecked();await expect(f('day')).toHaveValue('');
+  await root.locator('[data-calendar-choice=solar]').click();await expect(root.locator('[data-leap]')).toBeHidden();await expect(f('isLeapMonth')).not.toBeChecked();await expect(f('day')).toHaveValue('');
  }
  await width(page);
 });
@@ -67,5 +67,25 @@ for(const [input] of services)test(input+' birth time controls',async({page})=>{
   await hour.selectOption('00');await minute.selectOption('00');await expect(canonical).toHaveValue('00:00');
  }
  if(roots.length===2){await roots[0].locator('[data-birth-hour]').selectOption('12');await expect(roots[1].locator('input[type=time]')).toHaveValue('00:00');}
+ await width(page);
+});
+
+for(const [input] of services)test(input+' profile alignment and calendar toggle',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const attr=input==='compatibility'?'data-field':'name';
+  const gender=root.locator('['+attr+'=gender]'),city=root.locator('['+attr+'=city]');
+  const solar=root.locator('[data-calendar-choice=solar]'),lunar=root.locator('[data-calendar-choice=lunar]');
+  await expect(solar).toHaveAttribute('aria-pressed','true');await expect(root.locator('[data-leap]')).toBeHidden();
+  await lunar.click();await expect(lunar).toHaveAttribute('aria-pressed','true');await expect(root.locator('[data-leap]')).toBeVisible();
+  await solar.click();await expect(root.locator('[data-leap]')).toBeHidden();
+  await expect(gender).toBeVisible();await expect(city).toBeVisible();
+  const g=await gender.boundingBox(),c=await city.boundingBox();
+  expect(Math.abs(g.height-c.height)).toBeLessThan(2);
+  if(page.viewportSize().width>480){expect(Math.abs(g.y-c.y)).toBeLessThan(2);expect(c.x).toBeGreaterThan(g.x);}
+  else{expect(Math.abs(g.x-c.x)).toBeLessThan(2);expect(c.y).toBeGreaterThan(g.y+g.height);}
+ }
  await width(page);
 });
