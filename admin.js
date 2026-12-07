@@ -1,3 +1,4 @@
+import {summarizeTelemetry,LABELS} from './v2/telemetry-summary.mjs';
 import { firebaseConfig } from './firebase-config.js?v=20260907-1645';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js';
@@ -273,17 +274,16 @@ async function loadV2Telemetry(){
   const snap=await getDocs(query(ref,where('createdAt','>=',start),where('createdAt','<',end),orderBy('createdAt','desc'),limit(5000)));
   if(!adminAuthorized||auth.currentUser?.uid!==uid)return;
   const rows=snap.docs.map(d=>d.data());
-  const labels={today:'오늘의 운세',tomorrow:'내일의 운세',guide:'정월도감',saju:'나의 사주',compatibility:'궁합','work-money':'일과 재물',annual:'신년운세'};
-  for(const [service,label] of Object.entries(labels)){
-   const counts={request:0,calculated:0,partial:0,failed:0,rendered:0,saved:0,'save-failed':0};
-   const errors={};for(const row of rows){if(row.service!==service||!Object.hasOwn(counts,row.stage))continue;counts[row.stage]++;if(['failed','save-failed'].includes(row.stage))errors[row.errorCode]=(errors[row.errorCode]||0)+1;}
+  const summary=summarizeTelemetry(rows);
+  for(const [service,label] of Object.entries(LABELS)){
+   const counts=summary.services[service];
    const tr=document.createElement('tr');
-   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.saved,counts['save-failed'],Object.entries(errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
+   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.saved,counts['save-failed'],counts.unresolved,counts.orphan,counts.conflicting,Object.entries(counts.errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
     const td=document.createElement('td');td.textContent=String(value);tr.append(td);
    }
    panel.append(tr);
   }
-  status.textContent='오늘 한국시간 기준 · '+snap.size+'개 단계 기록'+(snap.size===5000?' · 최근 5,000건 제한 적용':'')+' · 요청과 결과의 차이는 이탈뿐 아니라 지연·전송 누락도 포함할 수 있습니다.';
+  status.textContent='오늘 한국시간 기준 · '+snap.size+'개 단계 기록'+(snap.size===5000?' · 최근 5,000건 제한 적용':'')+' · '+summary.attempts+'개 처리 시도 · 중복 '+summary.duplicates+'건 · 형식 오류 '+summary.invalid+'건. 미종료·요청 누락은 이탈, 전송 지연, 날짜 경계 또는 조회 제한을 포함할 수 있습니다.';
  }catch(error){if(!adminAuthorized||auth.currentUser?.uid!==uid)return;status.textContent='V2 로그 조회 실패: '+firestoreHint(error);}
 }
 
