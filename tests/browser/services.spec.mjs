@@ -34,3 +34,20 @@ test('calculator unavailable shows recovery',async({page})=>{
  await expect(page.locator('[data-retry]')).toBeVisible();await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
 });
 test('homepage does not overflow',async({page})=>{await page.goto('/');await width(page);});
+
+for(const [input] of services)test(input+' dependent birth date controls',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const attr=input==='compatibility'?'data-field':'name',f=n=>root.locator('['+attr+'="'+n+'"]');
+  await expect(f('month')).toBeDisabled();await expect(f('day')).toBeDisabled();
+  await f('year').selectOption('2000');await f('month').selectOption('02');await f('day').selectOption('29');
+  await f('year').selectOption('2001');await expect(f('day')).toHaveValue('');
+  await expect(f('day').locator('option[value="29"]')).toHaveCount(0);
+  await f('calendarType').selectOption('lunar');await expect(root.locator('[data-leap]')).toBeVisible();
+  await f('day').selectOption('30');await f('isLeapMonth').check();
+  await f('calendarType').selectOption('solar');await expect(root.locator('[data-leap]')).toBeHidden();await expect(f('isLeapMonth')).not.toBeChecked();await expect(f('day')).toHaveValue('');
+ }
+ await width(page);
+});
