@@ -1,4 +1,6 @@
 import {readFileSync} from 'node:fs';
+import {createStageWriter,newAttempt,SERVICES} from '../v2/telemetry.mjs';
+import {summarizeTelemetry} from '../v2/telemetry-summary.mjs';
 import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
 import {doc,setDoc,getDoc,deleteDoc,updateDoc,serverTimestamp,collection,getDocs} from 'firebase/firestore';
 const projectId='demo-jungwoljae-qa';
@@ -54,5 +56,30 @@ try{
  await allow(updateDoc(doc(anon,...daily),{pageViews:2,updatedAt:serverTimestamp()}));
  await deny(updateDoc(doc(anon,...daily),{pageViews:5,updatedAt:serverTimestamp()}));
  await deny(updateDoc(doc(anon,...daily),{name:'fixture'}));
+
+// Exercise the actual writer rather than duplicating its payload implementation.
+const writer=createStageWriter(async()=>({db:anon,api:{doc,setDoc,serverTimestamp}}));
+const check=(value,label)=>{if(!value)throw Error(label);count++};
+const attempts=new Set();
+for(const service of SERVICES){
+ const success=newAttempt(),failure=newAttempt(),partial=newAttempt();
+ attempts.add(success);attempts.add(failure);attempts.add(partial);
+ for(const stage of ['request','calculated','rendered','saved'])check(await writer(service,stage,success),'writer success '+service+' '+stage);
+ check(await writer(service,'request',failure),'failure request');
+ check(await writer(service,'failed',failure,'calculator'),'failure stage');
+ for(const stage of ['request','partial','rendered'])check(await writer(service,stage,partial),'partial '+service+' '+stage);
+ check(await writer(service,'save-failed',partial,'login'),'save failure');
+}
+const persisted=(await getDocs(collection(admin,'reading_events_v2'))).docs.map(d=>d.data()).filter(d=>attempts.has(d.attempt));
+check(persisted.length===70,'persisted writer events');
+const summary=summarizeTelemetry(persisted);
+for(const service of SERVICES){
+ const c=summary.services[service];
+ check(c.request===3&&c.calculated===1&&c.partial===1&&c.rendered===2&&c.failed===1&&c.saved===1&&c['save-failed']===1,'aggregated stages '+service);
+ check(c.unresolved===0&&c.orphan===0&&c.conflicting===0,'consistent stages '+service);
+}
+check(persisted.every(row=>Object.keys(row).sort().join(',')==='attempt,createdAt,errorCode,service,stage,version'),'no extra fields');
+console.log('Actual telemetry writer persisted '+persisted.length+' events across '+attempts.size+' attempts');
+
  console.log('Firestore emulator assertions passed: '+count);
 }finally{await env.cleanup();}
