@@ -11,9 +11,9 @@ function controls(root){
 
  const dates=mountBirthDate(el,root);
  fill(el('city'),REGIONS.map(v=>[v,v]),'선택하지 않음');
- function time(){el('birthTime').disabled=el('birthTimeUnknown').checked;if(el('birthTimeUnknown').checked)el('birthTime').value='';}
- el('birthTimeUnknown').addEventListener('change',time);time();
- return {read:()=>normalizeProfile({name:el('name').value,birthDate:['year','month','day'].map(k=>el(k).value).join('-'),birthTime:el('birthTime').value,birthTimeUnknown:el('birthTimeUnknown').checked,calendarType:el('calendarType').value,isLeapMonth:el('isLeapMonth').checked,gender:el('gender').value,city:el('city').value}),apply(p){el('name').value=p.name;dates.apply(p);el('birthTimeUnknown').checked=p.birthTimeUnknown;time();el('birthTime').value=p.birthTime;clock.sync();el('gender').value=p.gender;el('city').value=p.city;}};
+
+ 
+ return {read:()=>normalizeProfile({name:el('name').value,birthDate:['year','month','day'].map(k=>el(k).value).join('-'),birthTime:clock.read(),birthTimeUnknown:el('birthTimeUnknown').checked,calendarType:el('calendarType').value,isLeapMonth:el('isLeapMonth').checked,gender:el('gender').value,city:el('city').value}),apply(p){el('name').value=p.name;dates.apply(p);clock.apply(p);el('gender').value=p.gender;el('city').value=p.city;}};
 }
 const [a,b]=fields.map(controls);
 form.querySelector('[data-load]').addEventListener('click',()=>{try{a.apply(normalizeProfile(JSON.parse(localStorage.getItem('jungwoljae_basic_profile_v1')||'null')));status.textContent='내 저장정보를 불러왔습니다.';}catch{status.textContent='저장정보를 불러올 수 없습니다.';}});
