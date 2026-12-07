@@ -57,10 +57,7 @@ service cloud.firestore {
                     ])
                     && request.resource.data.authorLabel == '익명 사용자'
                     && request.resource.data.status == 'published'
-                    && [
-                      '오행 분석', '오늘의 운세', '내일의 운세', '연애와 인연', '궁합',
-                      '일과 재물', '정월도감', '정월부적', '행운의 숫자', '중요한 날', '이사 택일'
-                    ].hasAny([request.resource.data.service])
+                    && (request.resource.data.service == '오행 분석' || request.resource.data.service == '오늘의 운세' || request.resource.data.service == '내일의 운세' || request.resource.data.service == '연애와 인연' || request.resource.data.service == '궁합' || request.resource.data.service == '일과 재물' || request.resource.data.service == '정월도감' || request.resource.data.service == '정월부적' || request.resource.data.service == '행운의 숫자' || request.resource.data.service == '중요한 날' || request.resource.data.service == '이사 택일')
                     && request.resource.data.rating >= 1
                     && request.resource.data.rating <= 5
                     && request.resource.data.content.size() >= 10
@@ -118,14 +115,14 @@ service cloud.firestore {
     match /reading_events_v2/{eventId} {
       allow create: if request.resource.data.keys().hasOnly(['service','stage','attempt','errorCode','version','createdAt'])
         && request.resource.data.keys().hasAll(['service','stage','attempt','errorCode','version','createdAt'])
-        && ['today','tomorrow','guide','saju','compatibility','work-money','annual'].hasAny([request.resource.data.service])
-        && ['request','calculated','partial','failed','rendered','saved','save-failed'].hasAny([request.resource.data.stage])
+        && (request.resource.data.service == 'today' || request.resource.data.service == 'tomorrow' || request.resource.data.service == 'guide' || request.resource.data.service == 'saju' || request.resource.data.service == 'compatibility' || request.resource.data.service == 'work-money' || request.resource.data.service == 'annual')
+        && (request.resource.data.stage == 'request' || request.resource.data.stage == 'calculated' || request.resource.data.stage == 'partial' || request.resource.data.stage == 'failed' || request.resource.data.stage == 'rendered' || request.resource.data.stage == 'saved' || request.resource.data.stage == 'save-failed')
         && request.resource.data.attempt is string
         && request.resource.data.attempt.matches('^[a-zA-Z0-9_-]{16,80}$')
         && eventId == request.resource.data.attempt + '-' + request.resource.data.stage
-        && ['none','expired','calculator','content','render','unknown','storage','login'].hasAny([request.resource.data.errorCode])
-        && ((['failed','save-failed'].hasAny([request.resource.data.stage]) && request.resource.data.errorCode != 'none')
-          || (!(['failed','save-failed'].hasAny([request.resource.data.stage])) && request.resource.data.errorCode == 'none'))
+        && (request.resource.data.errorCode == 'none' || request.resource.data.errorCode == 'expired' || request.resource.data.errorCode == 'calculator' || request.resource.data.errorCode == 'content' || request.resource.data.errorCode == 'render' || request.resource.data.errorCode == 'unknown' || request.resource.data.errorCode == 'storage' || request.resource.data.errorCode == 'login')
+        && (((request.resource.data.stage == 'failed' || request.resource.data.stage == 'save-failed') && request.resource.data.errorCode != 'none')
+          || (!((request.resource.data.stage == 'failed' || request.resource.data.stage == 'save-failed')) && request.resource.data.errorCode == 'none'))
         && request.resource.data.version == 2
         && request.resource.data.createdAt == request.time;
       allow read, delete: if isAdmin();
