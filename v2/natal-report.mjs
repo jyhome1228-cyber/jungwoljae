@@ -1,6 +1,7 @@
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {stemDepth,monthDepth} from './natal-depth.mjs';
-export const NATAL_VERSION='2.0.27.6';
+import {natalStemScenes,natalMonthScenes} from './natal-life-scenes.mjs';
+export const NATAL_VERSION='2.0.29.2';
 const profiles={
   "갑": [
     "큰 방향을 먼저 보는 사람",
@@ -167,20 +168,21 @@ export function generateNatalReport({natal,timeKnown=false}){
  const month=full?gods[tenGod(dayStem,natal.month[0])]:null;
  const year=full?gods[tenGod(dayStem,natal.year[0])]:null;
  const depth=stemDepth(dayStem),monthExtra=full?monthDepth(tenGod(dayStem,natal.month[0])):null,yearExtra=full?monthDepth(tenGod(dayStem,natal.year[0])):null;
+ const life=natalStemScenes(dayStem),monthlyLife=full?natalMonthScenes(tenGod(dayStem,natal.month[0])):null;
  const sections=[];
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
  add('temperament',p[0],[p[1],'이 설명은 일간의 상징을 생활 언어로 옮긴 것입니다. 실제 성격을 확정하는 검사가 아니며 경험과 환경에 따라 다르게 나타날 수 있습니다.'],['day.stem']);
- add('strength','강점과 부담이 되는 조건',['전통적 기질의 강점은 '+p[2]+'에서 살펴볼 수 있습니다. 중요한 것은 특정 직업이나 능력을 타고났다고 결론 내리는 것이 아니라 어떤 조건에서 자신의 방식이 편안한지 돌아보는 데 있습니다.','부담을 줄이는 관점에서는 '+p[3]+'이 하나의 참고점이 됩니다.'],['day.stem']);
- add('decision',depth[0],[depth[1],depth[2]],['day.stem']);
+ add('strength','강점과 부담이 되는 조건',['전통적 기질의 강점은 '+p[2]+'에서 살펴볼 수 있습니다. 중요한 것은 특정 직업이나 능력을 타고났다고 결론 내리는 것이 아니라 어떤 조건에서 자신의 방식이 편안한지 돌아보는 데 있습니다.','부담을 줄이는 관점에서는 '+p[3]+'을 참고할 만합니다.'],['day.stem']);
+ add('decision',depth[0],[depth[1],depth[2],...life],['day.stem']);
  if(month){
  add('work','일하는 방식',[month[1]+' 이를 일의 환경으로 옮기면 '+month[3]+'을 참고할 수 있습니다. 직업을 하나로 정해 주는 풀이가 아니며 실제 적성은 경험과 능력을 바탕으로 판단하는 것이 중요합니다.'],['month.tenGod']);
- add('work-context',monthExtra[0],[monthExtra[1]],['month.tenGod']);
+ add('work-context',monthExtra[0],[monthExtra[1],monthlyLife[0]],['month.tenGod']);
  add('money','돈을 대하는 태도',['월간의 '+month[0]+' 상징을 금전생활에 적용하면 '+month[2]+'을 돌아볼 만합니다. 이는 재산의 크기나 수익을 예측하는 내용이 아니라 돈을 다루는 습관을 살피기 위한 관점입니다.'],['month.tenGod']);
- add('money-context','금전생활에서 마주하는 선택',[monthExtra[2]],['month.tenGod']);
+ add('money-context','금전생활에서 마주하는 선택',[monthExtra[2],monthlyLife[1]],['month.tenGod']);
  add('love','관계에서 원하는 것',['월간의 상징을 관계에 비추어 보면 '+month[4]+'을 하나의 참고점으로 삼을 수 있습니다. 실제 상대의 감정이나 인연의 성립 여부를 판단하지는 않습니다.'],['month.tenGod']);
- add('love-context','가까운 관계에서의 생활',[monthExtra[3]],['month.tenGod']);
+ add('love-context','가까운 관계에서의 생활',[monthExtra[3],monthlyLife[2]],['month.tenGod']);
  }
- if(year){const same=tenGod(dayStem,natal.year[0])===tenGod(dayStem,natal.month[0]);add('social','주변 사람과의 관계',[same?'일하는 방식에서 살펴본 '+year[0]+'의 주제가 연주 천간의 관계에서도 나타납니다. 친구나 동료와 지내는 상황에서는 '+year[5]+'을 돌아볼 수 있습니다.':'사회적인 관계에서는 '+year[5]+'이 하나의 참고점이 됩니다. '+year[1]],same?['year.tenGod','month.tenGod']:['year.tenGod']);}
+ if(year){const same=tenGod(dayStem,natal.year[0])===tenGod(dayStem,natal.month[0]);add('social','주변 사람과의 관계',[same?'일하는 방식에서 살펴본 '+year[0]+'의 주제가 연주 천간의 관계에서도 나타납니다. 친구나 동료와 지내는 상황에서는 '+year[5]+'을 돌아볼 수 있습니다.':'사회적인 관계에서는 '+year[5]+'을 참고할 만합니다. '+year[1]],same?['year.tenGod','month.tenGod']:['year.tenGod']);}
  if(yearExtra&&tenGod(dayStem,natal.year[0])!==tenGod(dayStem,natal.month[0]))add('social-context','사회적 환경에서의 경험',[yearExtra[1]],['year.tenGod']);
  const hourEvidence=evidence.find(e=>e.id==='hour.tenGod');
  if(hourEvidence){const extra=monthDepth(hourEvidence.value);add('hour-context','시주에서 살펴보는 또 다른 관점',['전통 명리에서 시주는 삶의 후반이나 내면의 지향을 해석할 때 참고하는 자리입니다. 여기서는 시주 천간과 일간의 관계인 '+hourEvidence.value+'의 상징인 '+extra[0]+'을 참고합니다. 실제 노후나 자녀의 미래를 예측하는 내용은 아닙니다.'],['hour.tenGod']);}
