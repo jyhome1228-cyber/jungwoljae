@@ -30,4 +30,26 @@ check(before.natal.month!==after.natal.month,'Ipchun month transition');
 const daily=calculateDailyInput({...base,mode:'today',targetDate:'2026-12-07'},calc,{now});
 check(validPillar(daily.targetDay),'daily target');
 for(const a of '갑을병정무기경신임계')for(const b of '갑을병정무기경신임계')check(tenGod(a,b)===provider.getTenGod(a,b),'ten god '+a+b);
+
+// Known leap-month fixture: 2023 lunar leap February 1 = March 22.
+const leapSolar=calculateNatalInput({...base,birthDate:'2023-03-22',birthTime:'09:00'},calc,{now});
+const leapLunar=calculateNatalInput({...base,calendarType:'lunar',birthDate:'2023-02-01',isLeapMonth:true,birthTime:'09:00'},calc,{now});
+check(JSON.stringify(leapSolar)===JSON.stringify(leapLunar),'known leap month equivalence');
+const regularLunar=calculateNatalInput({...base,calendarType:'lunar',birthDate:'2023-02-01',isLeapMonth:false,birthTime:'09:00'},calc,{now});
+check(regularLunar.natal.day!==leapLunar.natal.day,'regular and leap month distinct');
+const rejects=(fn,label)=>{let rejected=false;try{fn()}catch{rejected=true}check(rejected,label)};
+rejects(()=>calculateNatalInput({...base,birthDate:'2023-02-29'},calc,{now}),'invalid Gregorian day');
+rejects(()=>calculateNatalInput({...base,calendarType:'lunar',birthDate:'2023-02-31'},calc,{now}),'invalid lunar day');
+rejects(()=>calculateNatalInput({...base,birthDate:'2026-12-08'},calc,{now}),'future birth');
+rejects(()=>calculateNatalInput({...base,birthTime:'24:00'},calc,{now}),'invalid hour');
+const late=calculateNatalInput({...base,birthDate:'2024-03-10',birthTime:'23:59'},calc,{now});
+const early=calculateNatalInput({...base,birthDate:'2024-03-11',birthTime:'00:00'},calc,{now});
+check(late.natal.day==='계유'&&early.natal.day==='갑술','midnight day transition');
+const boundaryDate='2024-02-04';
+const start=calculateNatalInput({...base,birthDate:boundaryDate,birthTime:'00:00'},calc,{now});
+const end=calculateNatalInput({...base,birthDate:boundaryDate,birthTime:'23:59'},calc,{now});
+const unknown=calculateNatalInput({...base,birthDate:boundaryDate,birthTime:''},calc,{now});
+check(start.natal.year!==end.natal.year,'Ipchun within day');
+check(!unknown.natal.year&&!unknown.natal.month&&!unknown.natal.hour,'uncertain pillars omitted');
+
 console.log('Real package integration assertions: '+count);
