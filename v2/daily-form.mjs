@@ -13,12 +13,12 @@ if(form){
 
  const dates=mountBirthDate(el,form);
  fill(el('city'),REGIONS.map(r=>[r,r]));el('city').options[0].textContent='선택하지 않음';
- function syncTime(){el('birthTime').disabled=el('birthTimeUnknown').checked;if(el('birthTimeUnknown').checked)el('birthTime').value='';}
- function raw(){return {name:el('name').value,birthDate:[el('year').value,el('month').value,el('day').value].join('-'),birthTime:el('birthTime').value,birthTimeUnknown:el('birthTimeUnknown').checked,calendarType:el('calendarType').value,isLeapMonth:el('isLeapMonth').checked,gender:el('gender').value,city:el('city').value};}
- function apply(p){el('name').value=p.name;dates.apply(p);el('birthTimeUnknown').checked=p.birthTimeUnknown;syncTime();el('birthTime').value=p.birthTime;clock.sync();el('gender').value=p.gender;el('city').value=p.city;}
+
+ function raw(){return {name:el('name').value,birthDate:[el('year').value,el('month').value,el('day').value].join('-'),birthTime:clock.read(),birthTimeUnknown:el('birthTimeUnknown').checked,calendarType:el('calendarType').value,isLeapMonth:el('isLeapMonth').checked,gender:el('gender').value,city:el('city').value};}
+ function apply(p){el('name').value=p.name;dates.apply(p);clock.apply(p);el('gender').value=p.gender;el('city').value=p.city;}
  function message(text,error=false){status.textContent=text;status.classList.toggle('jw2-error',error);}
  
- el('birthTimeUnknown').addEventListener('change',syncTime);
+ 
  form.querySelector('[data-load]').addEventListener('click',()=>{try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(!p){message('이 기기에 저장된 정보가 없습니다.');return;}apply(normalizeProfile(p));message('저장된 정보를 불러왔습니다.');}catch(e){message('저장된 정보를 불러올 수 없습니다.',true);}});
  form.querySelector('[data-save]').addEventListener('click',()=>{try{if(!el('consent').checked)throw new Error('정보 사용에 동의해 주세요.');localStorage.setItem(KEY,JSON.stringify({...normalizeProfile(raw()),savedAt:Date.now()}));message('이 브라우저에 정보를 저장했습니다.');}catch(e){message(e.message||'저장하지 못했습니다.',true);}});
  form.querySelector('[data-delete]').addEventListener('click',()=>{try{localStorage.removeItem(KEY);message('이 기기에 저장된 정보를 삭제했습니다.');}catch(e){message('저장 정보를 삭제하지 못했습니다.',true);}});
@@ -32,6 +32,6 @@ if(form){
  for(const item of focusInputs)item.addEventListener('change',()=>{if(focusInputs.filter(i=>i.checked).length>2){item.checked=false;message('관심 분야는 최대 두 개까지 선택할 수 있습니다.',true);}});
  const dateNode=document.querySelector('[data-jw2-date]');
  function showDate(){if(!dateNode)return;dateNode.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date(seoulDate(mode==='tomorrow'?1:0)+'T12:00:00+09:00'));}
- showDate();syncTime();window.addEventListener('pageshow',()=>{submit.disabled=false;showDate();});
+ showDate();window.addEventListener('pageshow',()=>{submit.disabled=false;showDate();});
  form.addEventListener('submit',e=>{e.preventDefault();if(submit.disabled)return;try{if(!el('consent').checked){el('consent').focus();throw new Error('정보 사용에 동의해 주세요.');}const annual=mode==='annual',work=mode==='work-money',natal=mode==='saju'||work||annual;const p=natal?{...normalizeProfile(raw()),createdAt:Date.now()}:dailyPayload(raw(),mode);if(work){p.context=el('workStatus').value;p.focus=focusInputs.filter(i=>i.checked).map(i=>i.value);if(!['employee','business','freelancer','jobseeker','student','general'].includes(p.context)||p.focus.length>2)throw Error('직업 상태와 관심 분야를 확인해 주세요.');}if(annual)p.year=2027;sessionStorage.setItem(annual?'jungwoljae_annual_input':work?'jungwoljae_work_money_input':natal?'jungwoljae_saju_input':'jungwoljae_fortune_input',JSON.stringify(p));submit.disabled=true;location.assign(annual?'./annual-result.html':work?'./work-money-result.html':natal?'./saju-result.html':'./fortune-result.html');}catch(error){message(error.message||'입력 정보를 확인해 주세요.',true);submit.disabled=false;}});
 }
