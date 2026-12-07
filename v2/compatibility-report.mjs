@@ -1,7 +1,8 @@
 import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {compatibilityDepth} from './compatibility-depth.mjs';
-export const COMPATIBILITY_VERSION='2.0.27.6';
+import {relationshipDialogue,relationshipSituation} from './compatibility-life-scenes.mjs';
+export const COMPATIBILITY_VERSION='2.0.29.3';
 const styles={
  비견:['독립과 존중','서로 스스로 결정할 수 있는 공간을 중시하는 관계로 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
  겁재:['협력과 경쟁','서로의 성취에서 자극을 받는 모습과 비교에서 오는 부담을 함께 살핍니다.','일이나 비용을 함께 맡을 때 공헌도와 책임을 미리 나누는 것이 도움이 됩니다.'],
@@ -53,7 +54,9 @@ export function generateCompatibilityReport({a,b}){
  familiar:['비슷한 생활 습관이 편안하게 느껴져도 서로 다른 개인 시간을 존중할 필요가 있습니다. 익숙한 관계일수록 원하는 것을 구체적으로 말하는 것이 의미가 있습니다.'],
  neutral:['만남의 빈도나 연락 방식처럼 일상에서 반복되는 약속을 서로 어떻게 느끼는지 이야기해 볼 만합니다. 관계의 방향은 두 사람이 실제로 경험하는 신뢰와 존중을 바탕으로 결정하는 것이 좋습니다.']
  };
- add('daily-life','일상에서 맞춰 볼 부분',scenarios[mode],['day.relations']);
+ add('daily-life','일상에서 맞춰 볼 부분',[...scenarios[mode],...relationshipSituation(mode)],['day.relations']);
+ add('dialogue-practice','의견이 다를 때 대화를 이어가는 방법',ab===ba?relationshipDialogue(ab):[...relationshipDialogue(ab),...relationshipDialogue(ba)],['a.to.b','b.to.a']);
+ add('shared-planning','함께 생활을 계획할 때',['앞으로의 관계를 생각할 때는 두 사람이 원하는 생활의 모습부터 확인할 필요가 있습니다. 만남의 빈도, 일과 휴식의 균형, 개인적인 지출과 공동 지출처럼 실제로 합의할 수 있는 조건을 이야기하는 것이 좋겠습니다.','서로의 계획이 다르다면 지금 결정할 수 있는 부분과 시간이 더 필요한 부분을 나누어 볼 수 있습니다. 중요한 선택은 상대의 동의와 현실적인 여건을 바탕으로 결정하는 것이 중요합니다.'],['a.to.b','b.to.a']);
  const limitations=['현재 궁합은 두 사람의 일간·일지 관계를 중심으로 한 기초 상징 해석입니다. 전체 명식과 대운·세운의 상호작용은 반영하지 않습니다.','상대의 실제 감정, 결혼 가능성, 이별 여부나 관계의 안전성을 사주로 판단할 수 없습니다.'];
  if(!a.timeKnown||!b.timeKnown)limitations.push('한 사람 이상 출생시간이 확인되지 않았습니다.');
  return {version:COMPATIBILITY_VERSION,scope:'day-pillars',mode,evidence,sections,limitations,notice:'전통 명리의 상징을 활용한 관계 성찰 콘텐츠입니다. 궁합 점수나 관계 성공 확률을 제공하지 않습니다.'};
