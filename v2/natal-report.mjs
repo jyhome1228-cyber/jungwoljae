@@ -1,6 +1,6 @@
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {stemDepth,monthDepth} from './natal-depth.mjs';
-export const NATAL_VERSION='2.0.26.2';
+export const NATAL_VERSION='2.0.27.6';
 const profiles={
   "갑": [
     "큰 방향을 먼저 보는 사람",
@@ -180,7 +180,7 @@ export function generateNatalReport({natal,timeKnown=false}){
  add('love','관계에서 원하는 것',['월간의 상징을 관계에 비추어 보면 '+month[4]+'을 하나의 참고점으로 삼을 수 있습니다. 실제 상대의 감정이나 인연의 성립 여부를 판단하지는 않습니다.'],['month.tenGod']);
  add('love-context','가까운 관계에서의 생활',[monthExtra[3]],['month.tenGod']);
  }
- if(year)add('social','주변 사람과의 관계',[year[1]+' 사회적인 관계에서는 '+year[5]+'을 돌아볼 수 있습니다.'],['year.tenGod']);
+ if(year){const same=tenGod(dayStem,natal.year[0])===tenGod(dayStem,natal.month[0]);add('social','주변 사람과의 관계',[same?'일하는 방식에서 살펴본 '+year[0]+'의 주제가 연주 천간의 관계에서도 나타납니다. 친구나 동료와 지내는 상황에서는 '+year[5]+'을 돌아볼 수 있습니다.':'사회적인 관계에서는 '+year[5]+'이 하나의 참고점이 됩니다. '+year[1]],same?['year.tenGod','month.tenGod']:['year.tenGod']);}
  if(yearExtra&&tenGod(dayStem,natal.year[0])!==tenGod(dayStem,natal.month[0]))add('social-context','사회적 환경에서의 경험',[yearExtra[1]],['year.tenGod']);
  const hourEvidence=evidence.find(e=>e.id==='hour.tenGod');
  if(hourEvidence){const extra=monthDepth(hourEvidence.value);add('hour-context','시주에서 살펴보는 또 다른 관점',['전통 명리에서 시주는 삶의 후반이나 내면의 지향을 해석할 때 참고하는 자리입니다. 여기서는 시주 천간과 일간의 관계인 '+hourEvidence.value+'의 상징인 '+extra[0]+'을 참고합니다. 실제 노후나 자녀의 미래를 예측하는 내용은 아닙니다.'],['hour.tenGod']);}
