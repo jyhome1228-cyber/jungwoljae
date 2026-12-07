@@ -3,7 +3,7 @@ const services=[['fortune','fortune-result'],['tomorrow','fortune-result'],['saj
 const mock='export function calculateFourPillars(){return {year:"경진",month:"무인",day:"갑자",hour:"경오"}};export function lunarToSolar(){return {year:2000,month:2,day:29}};export function solarToLunar(){return {year:2000,month:1,day:25,isLeapMonth:false}};';
 test.beforeEach(async({page})=>{
  // Never write synthetic data to production Firebase. Other external requests are isolated too.
- await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();if(u.pathname.includes('manseryeok'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock});return route.abort();});
+ await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();if(u.pathname.includes('manseryeok')&&page.__qaCalculatorUnavailable)return route.abort();if(u.pathname.includes('manseryeok'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock});return route.abort();});
 });
 async function width(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
 async function profile(root,attr='name'){
@@ -28,7 +28,7 @@ test('direct result without session fails safely',async({page})=>{
  for(const result of new Set(services.map(s=>s[1]))){await page.goto('/'+result+'.html');await expect(page.locator('main')).toHaveAttribute('data-final-state','error');await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('[data-actions]')).toBeHidden();}
 });
 test('calculator unavailable shows recovery',async({page})=>{
- await page.route('**/*manseryeok*',r=>r.abort());
+ page.__qaCalculatorUnavailable=true;
  await page.goto('/fortune.html');const form=page.locator('main form');await profile(form);await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
  await expect(page.locator('main')).toHaveAttribute('data-final-state','error',{timeout:25000});
  await expect(page.locator('[data-retry]')).toBeVisible();await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
