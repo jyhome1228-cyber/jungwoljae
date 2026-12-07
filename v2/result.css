@@ -15,3 +15,8 @@
 .jw2-notice{margin-top:20px}
 @media(max-width:480px){.jw2-report-section h2{margin-bottom:12px}.jw2-result-actions{margin-top:20px}.jw2-pillar strong{font-size:18px}.jw2-pillar .jw2-help{font-size:12px}.jw2-result-nav{column-gap:14px}}
 @media print{.jw2-report-section{break-inside:auto}.jw2-report-section h2,.jw2-work-detail h3{break-after:avoid}.jw2-pillar-grid,.jw2-element-row{break-inside:avoid}p{orphans:2;widows:2}.jw2-reading{padding:0}}
+
+/* V3-02 editorial rhythm: line wrapping stays fluid, paragraphs are semantic blocks. */
+.jw2-report-section{padding-block:var(--jw2-chapter-gap)}.jw2-report-section h2{font-size:clamp(20px,2vw,24px);line-height:1.45;margin-bottom:16px}.jw2-report-section p:not(.jw2-result-label):not(.jw2-help){font-size:16px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;white-space:normal}.jw2-report-section p+p{margin-top:var(--jw2-paragraph-gap)}.jw2-report-section .jw2-result-label{margin:0 0 8px;line-height:1.5}.jw2-report-intro h1{overflow-wrap:anywhere}.jw2-preparation{padding:24px;border:0}.jw2-report-section+.jw2-report-section{border-top:1px solid var(--jw2-line)}.jw2-report-section.jw2-preparation{border:0}.jw2-report-section.jw2-preparation+.jw2-report-section{border-top:0}
+@media(max-width:480px){.jw2-preparation{padding:20px}.jw2-report-section h2{margin-bottom:12px}}
+@media print{.jw2-preparation{background:transparent;padding:0}.jw2-report-section{padding-block:16px}}
