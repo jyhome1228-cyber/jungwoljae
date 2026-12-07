@@ -1,9 +1,11 @@
+import {mountBirthTime} from './birth-time-select.mjs';
 import {normalizeProfile,dailyPayload,REGIONS} from './profile-input.mjs';
 import {seoulDate} from './calculation-rules.mjs';
 import {readMemberProfile} from './member-records.mjs';
 const form=document.querySelector('[data-jw2-daily-form]');
 if(form){
  const mode=form.dataset.mode,el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]'),submit=form.querySelector('[type="submit"]');
+ const clock=mountBirthTime(el('birthTime'),el('birthTimeUnknown'));
  const KEY='jungwoljae_basic_profile_v1';
  const option=(v,t)=>new Option(t,v);
  const fill=(node,values)=>{node.replaceChildren(option('','선택'));for(const [v,t] of values)node.add(option(v,t));};
@@ -21,7 +23,7 @@ if(form){
  }
  function syncTime(){el('birthTime').disabled=el('birthTimeUnknown').checked;if(el('birthTimeUnknown').checked)el('birthTime').value='';}
  function raw(){return {name:el('name').value,birthDate:[el('year').value,el('month').value,el('day').value].join('-'),birthTime:el('birthTime').value,birthTimeUnknown:el('birthTimeUnknown').checked,calendarType:el('calendarType').value,isLeapMonth:el('isLeapMonth').checked,gender:el('gender').value,city:el('city').value};}
- function apply(p){el('name').value=p.name;el('calendarType').value=p.calendarType;const [y,m,d]=p.birthDate.split('-');el('year').value=y;el('month').value=m;syncDate();el('day').value=d;el('isLeapMonth').checked=p.isLeapMonth;el('birthTimeUnknown').checked=p.birthTimeUnknown;syncTime();el('birthTime').value=p.birthTime;el('gender').value=p.gender;el('city').value=p.city;}
+ function apply(p){el('name').value=p.name;el('calendarType').value=p.calendarType;const [y,m,d]=p.birthDate.split('-');el('year').value=y;el('month').value=m;syncDate();el('day').value=d;el('isLeapMonth').checked=p.isLeapMonth;el('birthTimeUnknown').checked=p.birthTimeUnknown;syncTime();el('birthTime').value=p.birthTime;clock.sync();el('gender').value=p.gender;el('city').value=p.city;}
  function message(text,error=false){status.textContent=text;status.classList.toggle('jw2-error',error);}
  for(const n of ['year','month','calendarType'])el(n).addEventListener('change',syncDate);
  el('birthTimeUnknown').addEventListener('change',syncTime);
