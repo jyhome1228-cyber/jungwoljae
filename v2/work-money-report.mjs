@@ -1,7 +1,8 @@
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {workDepth,contextDepth} from './work-money-depth.mjs';
-export const WORK_MONEY_VERSION='2.0.27.3';
+import {workLifeScenes} from './work-money-life-scenes.mjs';
+export const WORK_MONEY_VERSION='2.0.29.4';
 export const FOCUS_LABELS=Object.freeze({career:'취업·직장',organization:'조직과 독립',change:'이직과 변화',business:'사업과 창업',money:'재물 관리',growth:'수입과 축적'});
 const focusCopy={career:'관심 직무의 실제 담당 업무와 평가 기준을 비교할 수 있습니다. 이전 경험에서 완성한 결과를 구체적으로 설명할 자료가 있는지도 살펴볼 만합니다.',organization:'조직에서 제공하는 지원과 독립적으로 감당할 책임을 비교하는 관점입니다. 일하는 방식에 관한 상징만으로 어느 쪽이 더 적합하다고 단정하지 않습니다.',change:'변화를 원하는 이유와 새로운 환경에서 확보할 조건은 별개입니다. 업무 범위, 계약 조건, 수입 공백을 실제 자료로 비교할 수 있습니다.',business:'창업에서는 예상 수요와 실제 계약, 운영비와 책임 범위를 구분하는 것이 중요합니다. 사업 성공 가능성을 운세로 판단하지 않습니다.',money:'정기 지출과 일회성 지출, 공동 비용을 나누어 기록하면 실제 생활의 부담을 구체적으로 파악할 수 있습니다.',growth:'수입을 늘리는 과정에서 필요한 시간과 비용을 함께 확인할 수 있습니다. 기대 수익과 실제 확정된 금액을 구분하는 것이 현실적인 기준입니다.'};
 const topics={
@@ -122,7 +123,7 @@ export function generateWorkMoneyReport({natal,timeKnown=false,context='general'
  const base=generateNatalReport({natal,timeKnown});
  const full=base.calculationStatus==='full';
  const situation=contexts[context],evidence=[...base.evidence,{id:'user.context',value:context}];
- const extra=contextDepth(context);
+ const extra=contextDepth(context),life=workLifeScenes(context);
  const sections=[];
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
  const temperament=base.sections.find(s=>s.id==='temperament');
@@ -137,13 +138,13 @@ export function generateWorkMoneyReport({natal,timeKnown=false,context='general'
  add('career','일하는 방식 — '+p[0],[p[1],'업무 환경에서는 '+p[2]+'을 참고점으로 삼을 수 있습니다. 특정 직업에 적합하다는 판정이 아니라 실제 경험에서 비교해 볼 조건입니다.'],['month.tenGod']);
  add('career-depth','업무에서 나타나는 강점과 부담',[depth[0]],['month.tenGod']);
  add('pressure','부담이 커지는 업무 조건',[p[3]+'을 돌아볼 만합니다. '+relationText],['month.tenGod','work.month-day.relations']);
- add('money','돈을 다루는 방식',['월간의 '+p[0]+' 상징을 금전생활에 비추어 보면 '+p[4]+'을 돌아볼 수 있습니다. 재산의 크기나 수익 가능성을 뜻하지 않습니다.',p[5]+'이 반복되는지 실제 기록을 통해 살펴볼 만합니다.'],['month.tenGod']);
+ add('money','돈을 다루는 방식',['월간의 '+p[0]+' 상징을 금전생활에 비추어 보면 '+p[4]+'을 돌아볼 수 있습니다. 재산의 크기나 수익 가능성을 뜻하지 않습니다.','특히 '+p[5]+'에 해당하는 일이 반복되는지 실제 기록을 통해 살펴볼 만합니다.'],['month.tenGod']);
  add('money-depth','실제 금전생활에서 돌아볼 장면',[depth[1]],['month.tenGod']);
  }
  add('work-context',situation[0]+'의 업무 상황',[situation[1]],['user.context']);
  add('money-context',situation[0]+'의 금전생활',[situation[2]],['user.context']);
- add('work-detail',extra[0],[extra[1]],['user.context']);
- add('money-detail',extra[2],[extra[3]],['user.context']);
+ add('work-detail',extra[0],[extra[1],life[0]],['user.context']);
+ add('money-detail',extra[2],[extra[3],life[1]],['user.context']);
  if(focus.length){evidence.push({id:'user.focus',value:[...focus]});for(const k of focus)add('focus-'+k,FOCUS_LABELS[k],[focusCopy[k]],['user.focus']);}
  const limitations=[...base.limitations,'생활 상황별 문장은 사용자가 선택한 상황을 바탕으로 제공하는 일반적 참고 정보이며 사주 계산 결과와 구분합니다.'];
  return {version:WORK_MONEY_VERSION,calculationStatus:base.calculationStatus,context,focus:[...focus],evidence,sections,limitations,notice:'전통 명리의 상징을 활용한 자기 성찰 콘텐츠입니다. 투자 수익, 재산 규모, 취업·승진·사업 성공을 예측하지 않습니다.'};
