@@ -3,7 +3,7 @@ import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs';
 import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
-export const REPORT_VERSION='2.0.29.1';
+export const REPORT_VERSION='2.0.30.1';
 const labels={overall:'총운',money:'재물운',work:'직업운',love:'애정운',study:'학업운',life:'생활운'};
 const normalize=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
 const sentences=s=>normalize(s).match(/[^.!?。！？]+[.!?。！？]?/g)?.map(normalize).filter(Boolean)||[];
@@ -23,19 +23,10 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   const situation=unique(copy.situation);
   const advice=unique(copy.advice);
   if(!headline||!situation||!advice)throw new Error('incomplete section: '+section.id);
-  // Editorial metadata is not a user-facing fortune sentence.
+  // Keep complete authored narrative, situation and advice; do not shorten a reading merely to meet a character ceiling.
   const narrative=unique(narrativeFor(section.id,section.themeId));
-  // Keep one concrete action per area; the structured full advice remains available.
-  const actionable=sentences(advice);
-  const selectedAdvice=section.modifier==='neutral'?actionable[0]:actionable[actionable.length-1];
-  // Keep a single actionable sentence rather than stacking instructions.
-  const scene=sceneFor(section.id,section.themeId);
-  const concrete=unique(scene);
-  // Preserve the opening and practical action; remove only a redundant secondary opening when a section is long.
-  const opening=sentences(narrative);
-  const detail=[concrete,selectedAdvice].filter(Boolean).join(' ');
-  const concise=narrative.length+detail.length+2>195&&opening.length>1?opening[0]:narrative;
-  const paragraphs=[concise,detail].filter(Boolean);
+  const concrete=unique(sceneFor(section.id,section.themeId));
+  const paragraphs=[narrative,interpretation,[concrete,situation].filter(Boolean).join(' '),advice].filter(Boolean);
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });
  const overall=sections.find(s=>s.id==='overall');
