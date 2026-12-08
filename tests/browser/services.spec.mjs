@@ -89,3 +89,26 @@ for(const [input] of services)test(input+' profile alignment and calendar toggle
  }
  await width(page);
 });
+
+for(const [input] of services)test(input+' checkbox text alignment',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const labels=form.locator('.jw2-options label:has(>input[type=checkbox]):visible');
+ expect(await labels.count()).toBeGreaterThan(0);
+ for(const label of await labels.all()){
+  const metrics=await label.evaluate(node=>{
+   const input=node.querySelector('input');
+   const box=input.getBoundingClientRect(),row=node.getBoundingClientRect(),style=getComputedStyle(node);
+   const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+   let text;while((text=walker.nextNode())&&!text.textContent.trim()){}
+   if(!text)throw Error('missing label text');
+   const range=document.createRange();range.selectNodeContents(text);
+   const rect=range.getClientRects()[0];
+   return {width:box.width,height:box.height,gap:rect.left-box.right,offset:box.top-row.top-parseFloat(style.paddingTop),rowHeight:row.height,display:style.display};
+  });
+  expect(metrics.width).toBeCloseTo(20,0);expect(metrics.height).toBeCloseTo(20,0);
+  expect(metrics.gap).toBeGreaterThanOrEqual(9);expect(metrics.offset).toBeCloseTo(2,0);
+  expect(metrics.rowHeight).toBeGreaterThanOrEqual(44);expect(metrics.display).toBe('grid');
+ }
+ await width(page);
+});
