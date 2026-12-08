@@ -25,3 +25,8 @@
 /* V3-06A preserve tablet form rhythm on desktop; no checkbox baseline drift. */
 .jw2-form .jw2-options label{display:flex;gap:10px;align-items:center;min-height:32px}.jw2-form .jw2-options label>input[type=checkbox]{margin:0;flex:0 0 20px;align-self:center}.jw2-form .jw2-options label:has(input[name=consent]){align-items:center}.jw2-form .jw2-options label:has(input[name=consent]) input{margin:0}.jw2-form .jw2-form-row .jw2-input,.jw2-form .jw2-calendar-choice button{height:var(--jw2-control)}
 @media screen and (min-width:601px){.jw2-form-header{margin-bottom:32px}.jw2-form .jw2-form-row{gap:16px}.jw2-form .jw2-stack{gap:24px}}
+
+/* V3-06B: explicit text column; a wrapped consent aligns to its first line. */
+.jw2-form .jw2-options label:has(>input[type=checkbox]),.jw2-form .jw2-options label:has(>input[type=radio]){display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;column-gap:10px;row-gap:0;min-height:44px;padding-block:10px;box-sizing:border-box;cursor:pointer;font-size:15px;line-height:24px;font-weight:400;text-align:left}
+.jw2-form .jw2-options label:has(>input[type=checkbox])>input,.jw2-form .jw2-options label:has(>input[type=radio])>input{display:block;width:20px;height:20px;min-width:20px;margin:2px 0 0;align-self:start;justify-self:start;accent-color:var(--jw2-brand)}
+.jw2-form .jw2-field>.jw2-options,.jw2-form [data-leap]:not([hidden]){margin:0;gap:0}.jw2-form .jw2-field>.jw2-options+p{margin:0}.jw2-form .jw2-options label>span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.jw2-form .jw2-options label:has(>input:focus-visible){outline:2px solid var(--jw2-focus);outline-offset:2px;border-radius:var(--jw2-radius)}
