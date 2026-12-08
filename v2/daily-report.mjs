@@ -1,10 +1,11 @@
+import {depthFor} from './daily-depth.mjs';
 import {groupDailyParagraphs,sectionText} from './editorial-format.mjs';
 import {interpretDaily} from './interpretation-rules.mjs';
 import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs';
 import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
-export const REPORT_VERSION='3.08.1';
+export const REPORT_VERSION='3.09.1';
 const labels={overall:'총운',money:'재물운',work:'직업운',love:'애정운',study:'학업운',life:'생활운'};
 const normalize=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
 const sentences=s=>normalize(s).match(/[^.!?。！？]+[.!?。！？]?/g)?.map(normalize).filter(Boolean)||[];
@@ -27,7 +28,8 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   // Keep complete authored narrative, situation and advice; do not shorten a reading merely to meet a character ceiling.
   const narrative=unique(narrativeFor(section.id,section.themeId));
   const concrete=unique(sceneFor(section.id,section.themeId));
-  const paragraphs=groupDailyParagraphs({narrative,interpretation,concrete,situation,advice});
+  const depth=unique(depthFor(section.id,section.themeId));
+  const paragraphs=groupDailyParagraphs({narrative,interpretation,concrete,situation,advice:[depth,advice].filter(Boolean).join(' ')});
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });
  const overall=sections.find(s=>s.id==='overall');
