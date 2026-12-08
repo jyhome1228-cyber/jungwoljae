@@ -113,4 +113,4 @@ export function generateAnnualReport({natal,year,months=[]}){
  if(monthly.length)limitations.push('월별 기간과 간지는 외부 입력 자료입니다. 출처 표기는 자료의 독립적인 검증을 의미하지 않습니다.');
  return {version:ANNUAL_VERSION,year,annual,monthly,calendarPlan:annualCalendarPlan(),evidence,limitations,notice:'전통 명리의 상징을 활용한 참고 콘텐츠입니다.'};
 }
-export function annualToText(r){const p=x=>[x.title,...x.overview,x.work,x.money,x.relationship,...(x.planning?['상·하반기 점검 계획 (월운 예측 아님)',x.planning]:[])].join('\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),'월별 생활 점검 계획 (월운 예측 아님)',...r.calendarPlan.map(m=>m.month+'월 · '+m.title+'\n'+m.body),...r.limitations,r.notice].join('\n\n');}
+export function annualToText(r){const p=x=>[x.title,...x.overview,x.work,x.money,x.relationship,...(x.planning?['상·하반기 점검 계획 (월운 예측 아님)',x.planning]:[])].join('\n\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),'월별 생활 점검 계획 (월운 예측 아님)',...r.calendarPlan.map(m=>m.month+'월 · '+m.title+'\n'+m.body),...r.limitations,r.notice].join('\n\n');}
