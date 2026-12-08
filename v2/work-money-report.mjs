@@ -1,3 +1,4 @@
+import {sectionText} from './editorial-format.mjs';
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {workDepth,contextDepth} from './work-money-depth.mjs';
@@ -149,4 +150,4 @@ export function generateWorkMoneyReport({natal,timeKnown=false,context='general'
  const limitations=[...base.limitations,'생활 상황별 문장은 사용자가 선택한 상황을 바탕으로 제공하는 일반적 참고 정보이며 사주 계산 결과와 구분합니다.'];
  return {version:WORK_MONEY_VERSION,calculationStatus:base.calculationStatus,context,focus:[...focus],evidence,sections,limitations,notice:'전통 명리의 상징을 활용한 자기 성찰 콘텐츠입니다. 투자 수익, 재산 규모, 취업·승진·사업 성공을 예측하지 않습니다.'};
 }
-export function workMoneyToText(r){return [...r.sections.map(s=>[s.title,...s.paragraphs].join('\n')),...r.limitations,r.notice].join('\n\n');}
+export function workMoneyToText(r){return [...r.sections.map(s=>sectionText(s.title,s.paragraphs)),...r.limitations,r.notice].join('\n\n');}
