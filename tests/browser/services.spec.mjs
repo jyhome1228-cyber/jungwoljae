@@ -165,3 +165,11 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
   await width(page);
  }
 });
+
+test('homepage tablet portrait shell stays identical on larger screens',async({page})=>{
+ await page.goto('/');await width(page);
+ const hero=page.locator('.jw2-home-hero'),header=page.locator('.jw2-header-inner'),services=page.locator('#services'),footer=page.locator('.jw2-footer .jw2-shell');
+ const viewport=page.viewportSize().width;
+ if(viewport>=820){for(const item of [hero,header,services,footer]){const b=await item.boundingBox();expect(b.width).toBeCloseTo(756,0);expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);}}
+ if(viewport>=761){expect(await page.locator('.jw2-home-copy').evaluate(e=>getComputedStyle(e).paddingLeft)).toBe('32px');expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(2);}
+});
