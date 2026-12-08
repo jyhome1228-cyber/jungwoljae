@@ -20,7 +20,7 @@ function render(core,preparation){
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'));for(const text of limits)disclosure.append(node('p',text));intro.append(disclosure);fragment.append(intro);
  const nav=node('nav','','jw2-result-nav');nav.setAttribute('aria-label','운세 영역');for(const s of core.sections){const a=node('a',s.label);a.href='#reading-'+s.id;nav.append(a);}fragment.append(nav);
  for(const s of core.sections){const section=node('article','','jw2-report-section');section.id='reading-'+s.id;section.append(node('p',s.label,'jw2-result-label'),node('h2',s.headline));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
- if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline),node('p',[preparation.body,preparation.relationNote].filter(Boolean).join(' ')),node('p',preparation.action));fragment.append(section);}
+ if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
  fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -36,7 +36,7 @@ async function run(){
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
   reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
-  record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:core.schemaVersion});
+  record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
   if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';if(saveButton){saveButton.disabled=false;saveButton.textContent='정월록에 저장';}
   void recordStage(service,'rendered',attempt);
