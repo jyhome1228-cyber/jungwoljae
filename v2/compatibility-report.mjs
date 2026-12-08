@@ -1,3 +1,4 @@
+import {sectionText} from './editorial-format.mjs';
 import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {compatibilityDepth} from './compatibility-depth.mjs';
@@ -61,4 +62,4 @@ export function generateCompatibilityReport({a,b}){
  if(!a.timeKnown||!b.timeKnown)limitations.push('한 사람 이상 출생시간이 확인되지 않았습니다.');
  return {version:COMPATIBILITY_VERSION,scope:'day-pillars',mode,evidence,sections,limitations,notice:'전통 명리의 상징을 활용한 관계 성찰 콘텐츠입니다. 궁합 점수나 관계 성공 확률을 제공하지 않습니다.'};
 }
-export function compatibilityToText(r){return [...r.sections.map(s=>[s.title,...s.paragraphs].join('\n')),...r.limitations,r.notice].join('\n\n');}
+export function compatibilityToText(r){return [...r.sections.map(s=>sectionText(s.title,s.paragraphs)),...r.limitations,r.notice].join('\n\n');}
