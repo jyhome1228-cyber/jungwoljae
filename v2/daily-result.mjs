@@ -14,13 +14,13 @@ function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
 function render(core,preparation){
  const fragment=document.createDocumentFragment();
- const intro=node('section','','jw2-report-intro');intro.append(node('p',core.targetDate+' · '+(input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),'jw2-help'),node('h1',core.headline));
+ const intro=node('section','','jw2-report-intro');intro.append(node('p',core.targetDate,'jw2-help'),node('h1',input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),node('p',core.headline,'jw2-daily-summary'));
  const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
  intro.append(node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이','jw2-help'));
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'));for(const text of limits)disclosure.append(node('p',text));intro.append(disclosure);fragment.append(intro);
  const nav=node('nav','','jw2-result-nav');nav.setAttribute('aria-label','운세 영역');for(const s of core.sections){const a=node('a',s.label);a.href='#reading-'+s.id;nav.append(a);}fragment.append(nav);
  for(const s of core.sections){const section=node('article','','jw2-report-section');section.id='reading-'+s.id;section.append(node('p',s.label,'jw2-result-label'),node('h2',s.headline));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
- if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline),node('p',preparation.body),node('p',preparation.relationNote),node('p',preparation.action));fragment.append(section);}
+ if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline),node('p',[preparation.body,preparation.relationNote].filter(Boolean).join(' ')),node('p',preparation.action));fragment.append(section);}
  fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
