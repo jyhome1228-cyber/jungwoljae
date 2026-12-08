@@ -1,7 +1,8 @@
+import {preparationDepth} from './tomorrow-depth.mjs';
 import {sectionText} from './editorial-format.mjs';
 import {generateDailyReport,reportToText} from './daily-report.mjs';
 import {seoulDate} from './calculation-rules.mjs';
-export const TOMORROW_VERSION='2.0.11';
+export const TOMORROW_VERSION='3.10.1';
 const preparation={
  independence:['내가 결정할 일부터','내일 다른 사람의 의견을 구해야 할 일과 혼자 결정할 일을 구분해 두면 아침부터 판단에 쫓기지 않아도 됩니다.','오늘 저녁, 내일 스스로 결정할 일 하나를 메모해 두세요.'],
  competition:['함께 움직이기 전 역할 정리','내일 공동 일정이 있다면 서로의 몫이 불분명한 부분을 오늘 미리 살펴볼 만합니다. 비교보다 협력에 마음을 쓰기 위한 준비입니다.','함께할 사람에게 담당 범위를 짧게 확인해 두세요.'],
@@ -28,10 +29,12 @@ export function generateTomorrowReport(input,{now=new Date(),catalog}={}){
  const overall=core.sections.find(s=>s.id==='overall');
  const [headline,body,action]=preparation[overall.themeId]||[];
  if(!headline||!relationNotes[overall.modifier])throw new Error('missing preparation rule');
- const plan={headline,body,action,relationNote:relationNotes[overall.modifier],themeId:overall.themeId,modifier:overall.modifier,evidenceIds:[...overall.evidenceIds]};
+ const depth=preparationDepth(overall.themeId);
+ const paragraphs=[[body,relationNotes[overall.modifier]].join(' '),depth,action];
+ const plan={headline,body,action,depth,paragraphs,relationNote:relationNotes[overall.modifier],themeId:overall.themeId,modifier:overall.modifier,evidenceIds:[...overall.evidenceIds]};
  return {version:TOMORROW_VERSION,mode:'tomorrow',preparationDate:seoulDate(0,now),core,preparation:plan};
 }
 export function tomorrowToText(report){
  const p=report.preparation;
- return reportToText(report.core)+'\n\n오늘 미리 준비할 것 ('+report.preparationDate+')\n'+sectionText(p.headline,[[p.body,p.relationNote].join(' '),p.action]);
+ return reportToText(report.core)+'\n\n오늘 미리 준비할 것 ('+report.preparationDate+')\n'+sectionText(p.headline,p.paragraphs);
 }
