@@ -132,3 +132,36 @@ for(const [input] of services)test(input+' shared control geometry and tablet wi
  expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
  await width(page);
 });
+
+const legacyInputs=['ohaeng','relationship','lucky-number','important-day','moving-day'];
+for(const input of legacyInputs)test(input+' shared legacy form and payload',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ await expect(form.locator('[data-calendar-choice=solar]')).toBeVisible();
+ await profile(form);
+ await form.locator('[name=birthTimeUnknown]').uncheck();
+ await form.locator('[data-birth-hour]').selectOption('14');
+ await form.locator('[data-birth-minute]').selectOption('23');
+ await expect(form.locator('[name=birthTime]')).toHaveValue('14:23');
+ await form.locator('[data-calendar-choice=lunar]').click();
+ await expect(form.locator('[data-leap]')).toBeVisible();
+ await form.locator('[data-calendar-choice=solar]').click();
+ await expect(form.locator('[data-leap]')).toBeHidden();
+ await form.locator('[name=day]').selectOption('29');
+ await form.locator('[name=city]').selectOption('인천광역시');
+ await width(page);
+ await form.locator('[name=consent]').check();
+ if(input==='important-day')await form.locator('#quick-purpose').selectOption('contract');
+ if(input==='ohaeng'||input==='relationship'){
+  await page.route('**/'+input+'-result.html',route=>route.fulfill({contentType:'text/html',body:'<html><body>QA payload boundary</body></html>'}));
+  await form.locator('[type=submit]').click();
+  await expect(page).toHaveURL(new RegExp('/'+input+'-result\\.html$'));
+  const data=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),'jungwoljae_'+input+'_input');
+  expect(data.birthDate).toBe('2000-02-29');expect(data.birthTime).toBe('14:23');expect(data.city).toBe('인천광역시');
+ }else{
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-quick-result]')).toBeVisible({timeout:25000});
+  await expect(page.locator('[data-quick-result-body]')).not.toBeEmpty();
+  await width(page);
+ }
+});
