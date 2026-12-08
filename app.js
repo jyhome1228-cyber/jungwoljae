@@ -65,7 +65,8 @@ const menuButton=document.querySelector('[data-menu-button]'),mobileMenu=documen
 if(yearNode)yearNode.textContent=new Date().getFullYear();
 function setMenu(open){if(!menuButton||!mobileMenu)return;menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'메뉴 닫기':'메뉴 열기');mobileMenu.hidden=!open;document.body.classList.toggle('menu-open',open);}
 menuButton?.addEventListener('click',()=>setMenu(menuButton.getAttribute('aria-expanded')!=='true'));
-window.addEventListener('resize',()=>{if(window.innerWidth>=1280)setMenu(false)});
+// Tablet-first navigation stays available at every viewport width.
+window.addEventListener('resize',()=>{if(menuButton&&mobileMenu&&menuButton.getClientRects().length===0)setMenu(false)});
 document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenu(false)});
 mobileMenu?.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false)});
 
