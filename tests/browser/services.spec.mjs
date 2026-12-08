@@ -112,3 +112,23 @@ for(const [input] of services)test(input+' checkbox text alignment',async({page}
  }
  await width(page);
 });
+
+for(const [input] of services)test(input+' shared control geometry and tablet width',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ await expect(form.locator('[data-calendar-choice=solar]').first()).toBeVisible();
+ const metrics=await form.evaluate(node=>{
+  const visible=e=>e.getClientRects().length>0;
+  const fields=[...node.querySelectorAll('.jw2-input:not([type=checkbox]):not([type=radio]),.jw2-calendar-choice button')].filter(visible);
+  const buttons=[...node.querySelectorAll('.jw2-form-tools button,button[type=submit]')].filter(visible);
+  const sizes=els=>els.map(e=>({height:e.getBoundingClientRect().height,radius:getComputedStyle(e).borderTopLeftRadius,font:getComputedStyle(e).fontSize}));
+  const main=node.closest('main'),box=main.getBoundingClientRect();
+  return {fields:sizes(fields),buttons:sizes(buttons),width:box.width,left:box.left,right:innerWidth-box.right,viewport:innerWidth};
+ });
+ expect(metrics.fields.length).toBeGreaterThan(0);
+ for(const field of metrics.fields){expect(field.height).toBeCloseTo(52,0);expect(field.radius).toBe('4px');expect(field.font).toBe('16px');}
+ for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('4px');}
+ if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(680,0);
+ expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
+ await width(page);
+});
