@@ -1,3 +1,4 @@
+import {sectionText} from './editorial-format.mjs';
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {stemDepth,monthDepth} from './natal-depth.mjs';
 import {natalStemScenes,natalMonthScenes} from './natal-life-scenes.mjs';
@@ -191,4 +192,4 @@ export function generateNatalReport({natal,timeKnown=false}){
  add('elements','겉으로 드러난 오행 구성',[elements.map(e=>e+' '+counts[e]+'개').join(' · '),'확인된 '+used.length+'개 기둥의 천간과 지지를 단순 집계한 값입니다. 적게 나타난 오행이 반드시 부족하거나 보충해야 한다는 뜻은 아닙니다.'],['visible.elements']);
  return {version:NATAL_VERSION,calculationStatus:full?'full':'partial',usedPillars:used,limitations:limits,evidence,sections,notice:'정월재의 전통 명리 해석은 자기 성찰을 위한 참고 콘텐츠이며 과학적 성격 진단이나 미래 예측이 아닙니다.'};
 }
-export function natalToText(r){return [...r.sections.map(s=>[s.title,...s.paragraphs].join('\n')), ...r.limitations,r.notice].join('\n\n');}
+export function natalToText(r){return [...r.sections.map(s=>sectionText(s.title,s.paragraphs)), ...r.limitations,r.notice].join('\n\n');}
