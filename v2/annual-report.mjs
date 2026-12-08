@@ -1,7 +1,8 @@
+import {annualExpansion} from './annual-expansion.mjs';
 import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
 import {annualDepth} from './annual-depth.mjs';
 import {annualCalendarPlan} from './annual-calendar-plan.mjs';
-export const ANNUAL_VERSION='2.0.29.5';
+export const ANNUAL_VERSION='3.14.1';
 const topics={
   "비견": [
     "자신의 기준을 세우는 시기",
@@ -96,6 +97,11 @@ export function generateAnnualReport({natal,year,months=[]}){
  const depth=annualDepth(annual.god);
  annual.overview.push(depth[0]);annual.work+=' '+depth[1];annual.money+=' '+depth[2];annual.relationship+=' '+depth[3];
  annual.planning=depth[4];
+ const expansion=annualExpansion(annual.god);
+ annual.overview.push(expansion[0]);
+ annual.workParagraphs=[annual.work,expansion[1]];
+ annual.moneyParagraphs=[annual.money,expansion[2]];
+ annual.relationshipParagraphs=[annual.relationship,expansion[3]];
  const seen=new Set();let previousEnd='';
  const ordered=[...months].sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
  const monthly=ordered.map(m=>{
@@ -113,4 +119,4 @@ export function generateAnnualReport({natal,year,months=[]}){
  if(monthly.length)limitations.push('월별 기간과 간지는 외부 입력 자료입니다. 출처 표기는 자료의 독립적인 검증을 의미하지 않습니다.');
  return {version:ANNUAL_VERSION,year,annual,monthly,calendarPlan:annualCalendarPlan(),evidence,limitations,notice:'전통 명리의 상징을 활용한 참고 콘텐츠입니다.'};
 }
-export function annualToText(r){const p=x=>[x.title,...x.overview,x.work,x.money,x.relationship,...(x.planning?['상·하반기 점검 계획 (월운 예측 아님)',x.planning]:[])].join('\n\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),'월별 생활 점검 계획 (월운 예측 아님)',...r.calendarPlan.map(m=>m.month+'월 · '+m.title+'\n'+m.body),...r.limitations,r.notice].join('\n\n');}
+export function annualToText(r){const p=x=>[x.title,...x.overview,...(x.workParagraphs||[x.work]),...(x.moneyParagraphs||[x.money]),...(x.relationshipParagraphs||[x.relationship]),...(x.planning?['상·하반기 점검 계획 (월운 예측 아님)',x.planning]:[])].join('\n\n');return [r.year+'년 신년운세',p(r.annual),...r.monthly.map(m=>m.startDate+' ~ '+m.endDate+' (종료일 미포함)\n'+p(m)),'월별 생활 점검 계획 (월운 예측 아님)',...r.calendarPlan.map(m=>m.month+'월 · '+m.title+'\n'+m.body),...r.limitations,r.notice].join('\n\n');}
