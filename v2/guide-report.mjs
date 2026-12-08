@@ -1,3 +1,4 @@
+import {sectionText} from './editorial-format.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {concernCopy,decisionCopy} from './guide-depth.mjs';
 export const GUIDE_VERSION='2.0.26.6';
@@ -12,4 +13,4 @@ export function generateGuideReport({natal,timeKnown=false,domain,situation,bloc
  const sections=[{id:'question',title:story[0],paragraphs:[story[1]],evidenceIds:['user.situation']},{id:'concerns',title:'지금 중요하게 생각하는 조건',paragraphs:blockers.map((k,i)=>selected[i]+' — '+concernCopy(domain,k)),evidenceIds:['user.blockers']},{id:'temperament',title:'명리에서 보는 기본 기질',paragraphs:[temperament.paragraphs[0]],evidenceIds:['day.stem']},{id:'decision',title:'이번 고민을 바라보는 또 하나의 관점',paragraphs:[domain==='mind'?'이 기질의 상징은 마음의 어려움이나 증상의 원인을 설명하지 않습니다. 일상에서 선택을 돌아보는 별도의 참고 관점입니다.':decisionCopy(natal.day[0])],evidenceIds:domain==='mind'?['user.situation']:['day.stem','user.situation']},{id:'action',title:'현실에서 확인할 한 가지',paragraphs:[story[2]],evidenceIds:['user.situation']}];
  return {version:GUIDE_VERSION,domain,situation,label,headline:story[0],calculationStatus:p.calculationStatus,evidence,sections,limitations:p.limitations,notice:'정월도감은 전통 명리의 상징과 선택한 고민을 구분하여 제공하는 참고 콘텐츠입니다. 의료·금전·법률·관계의 중요한 판단은 실제 조건과 필요한 전문가의 도움을 바탕으로 결정하세요.'};
 }
-export function guideToText(r){return [r.label,...r.sections.map(s=>[s.title,...s.paragraphs].join('\n')),...r.limitations,r.notice].join('\n\n');}
+export function guideToText(r){return [r.label,...r.sections.map(s=>sectionText(s.title,s.paragraphs)),...r.limitations,r.notice].join('\n\n');}
