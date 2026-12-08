@@ -1,5 +1,5 @@
 /* V3-06D transitional legacy layout */
-body[data-jw2-legacy] .container,body[data-jw2-legacy] .wide-container{max-width:1024px;margin-inline:auto}
+body[data-jw2-legacy] .container,body[data-jw2-legacy] .wide-container{max-width:756px;margin-inline:auto}
 body[data-jw2-legacy] .page-layout,body[data-jw2-legacy] .quick-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:32px!important;max-width:680px;margin-inline:auto}
 body[data-jw2-legacy] .page-layout>*,body[data-jw2-legacy] .quick-layout>*{min-width:0;width:100%;max-width:100%}
 body[data-jw2-legacy] .jw2-form,body[data-jw2-legacy] .quick-form{width:100%;max-width:680px;margin:0 auto;padding:0;border:0;box-shadow:none;background:transparent}
