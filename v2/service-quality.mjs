@@ -1,6 +1,6 @@
 import {auditParagraphs} from './editorial-format.mjs';
 // Shared editorial gate; structural validity is not evidence of predictive accuracy.
-export const TARGETS=Object.freeze({daily:[1800,2800],tomorrow:[2000,3000],natal:[5000,8000],compatibility:[3000,5000],workMoney:[2500,4000],annual:[4000,6000],guide:[300,800]});
+export const TARGETS=Object.freeze({daily:[1800,2800],tomorrow:[2000,3000],natal:[5000,8000],compatibility:[3000,5000],workMoney:[2500,4000],annual:[6000,10000],guide:[300,800]});
 const risky=/반드시\s*(?:성공|합격|이별|실패|당첨)|(?:수익|당첨|완치)(?:을|를|이)?\s*보장|(?:암|심장병|뇌졸중|질환)이?\s*(?:생기|발생)|건강에는 큰 문제|몸에 큰 탈은 없/;
 export function auditService(kind,report){
  if(!Object.hasOwn(TARGETS,kind))throw new RangeError('unknown service');
@@ -11,7 +11,7 @@ export function auditService(kind,report){
  if(ids.size!==evidence.length||!ids.size||ids.has(undefined))errors.push('invalid-evidence');
  if(!root?.notice||!Array.isArray(root?.limitations))errors.push('missing-notice');
  let sections=root?.sections||[];
- if(kind==='annual')sections=[root.annual,...root.monthly].map(p=>({id:p.id,paragraphs:[...p.overview,p.work,p.money,p.relationship,...(p.planning?[p.planning]:[])],evidenceIds:p.evidenceIds}));
+ if(kind==='annual')sections=[root.annual,...root.monthly].map(p=>({id:p.id,paragraphs:[...p.overview,...(p.workParagraphs||[p.work]),...(p.moneyParagraphs||[p.money]),...(p.relationshipParagraphs||[p.relationship]),...(p.planning?[p.planning]:[])],evidenceIds:p.evidenceIds}));
  if(kind==='tomorrow'){const p=report.preparation;sections=[...sections,{id:'preparation',paragraphs:p.paragraphs,evidenceIds:p.evidenceIds}];}
  if(!sections.length)errors.push('missing-sections');
  const paragraphWarnings=new Set();
