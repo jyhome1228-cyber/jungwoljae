@@ -1,6 +1,6 @@
 import {auditParagraphs} from './editorial-format.mjs';
 // Shared editorial gate; structural validity is not evidence of predictive accuracy.
-export const TARGETS=Object.freeze({daily:[1600,3500],tomorrow:[1800,3800],natal:[5000,8000],compatibility:[3000,5000],workMoney:[1500,2500],annual:[4000,6000],guide:[300,800]});
+export const TARGETS=Object.freeze({daily:[1800,2800],tomorrow:[1800,3800],natal:[5000,8000],compatibility:[3000,5000],workMoney:[1500,2500],annual:[4000,6000],guide:[300,800]});
 const risky=/반드시\s*(?:성공|합격|이별|실패|당첨)|(?:수익|당첨|완치)(?:을|를|이)?\s*보장|(?:암|심장병|뇌졸중|질환)이?\s*(?:생기|발생)|건강에는 큰 문제|몸에 큰 탈은 없/;
 export function auditService(kind,report){
  if(!Object.hasOwn(TARGETS,kind))throw new RangeError('unknown service');
