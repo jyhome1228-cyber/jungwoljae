@@ -73,7 +73,7 @@ function yearZodiac(dateString,opts={}){
 }
 function branchRelation(a,b){
   if(pairHas(yukhap,a,b))return {score:18,label:'육합 · 서로 자연스럽게 맞물리는 날'};
-  if(samhap.some(g=>g.includes(a)&&g.includes(b)))return {score:12,label:'삼합 · 사람과 일이 이어지기 좋은 날'};
+  if(a!==b&&samhap.some(g=>g.includes(a)&&g.includes(b)))return {score:12,label:'반합 · 공통점을 살펴볼 날'};
   if(pairHas(chung,a,b))return {score:-18,label:'충 · 변화와 움직임이 크게 들어오는 날'};
   if(isHyeong(a,b))return {score:-12,label:'형 · 반복되는 일을 바로잡는 날'};
   if(pairHas(hae,a,b))return {score:-10,label:'해 · 말과 관계를 세심하게 볼 날'};
@@ -121,7 +121,14 @@ form.querySelector('[data-member-load]').addEventListener('click',async e=>{cons
 let currentProfile,verifiedNatal;
 function birthBase(){return {...currentProfile,birthYear:Number(currentProfile.birthDate.slice(0,4))};}
 function showResult(title,lead,html){
-  resultTitle.textContent=title;resultLead.textContent=lead;resultBody.innerHTML=html;result.hidden=false;
+  resultTitle.textContent=title;resultLead.textContent=lead;resultBody.innerHTML=html;
+  const notes={
+    'lucky-number':['숫자의 의미','같은 날짜와 입력 정보에 따라 고정되는 참고용 숫자입니다. 복권 당첨이나 금전적 이익을 예측하지 않으며 실제 확률을 높이지 않습니다.'],
+    'important-day':['일정을 결정하기 전','후보 날짜는 전통 명리의 상징을 점수화한 참고 순위입니다. 계약이나 면접 등 실제 일정은 상대방의 가능 시간과 준비 상태, 계약 조건을 먼저 확인하는 편이 좋겠습니다.'],
+    moving:['이사를 준비할 때','후보 날짜의 점수는 이사 결과의 성공 확률이 아닙니다. 계약 일정과 이사업체 예약, 비용, 입주 가능 시간, 필요한 준비를 우선 확인할 만합니다.']
+  };
+  if(notes[tool]){const section=document.createElement('section'),h=document.createElement('h3'),p=document.createElement('p');section.className='quick-note';h.textContent=notes[tool][0];p.textContent=notes[tool][1];section.append(h,p);resultBody.append(section);}
+  result.hidden=false;
   setTimeout(()=>result.scrollIntoView({behavior:'smooth',block:'start'}),50);
 }
 function hashSeed(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
@@ -149,6 +156,7 @@ function runImportant(){
   const start=form.querySelector('#quick-start').value,end=form.querySelector('#quick-end').value,purpose=form.querySelector('#quick-purpose').value;
   if(!start||!end||!purpose){status.textContent='용도와 날짜 범위를 모두 선택해주세요.';return;}
   if(new Date(start)>new Date(end)){status.textContent='시작일이 종료일보다 늦습니다.';return;}
+  if((Date.parse(end)-Date.parse(start))/86400000>=366){status.textContent='비교 기간은 최대 366일까지 선택해 주세요.';return;}
   const b=birthBase(),dates=rangeDates(start,end,366);
   if(!dates.length){status.textContent='날짜 범위를 다시 확인해주세요.';return;}
   const items=dates.map(d=>scoreDate(b,d,purpose)).sort((a,c)=>c.score-a.score).slice(0,5);
@@ -159,11 +167,12 @@ function runMoving(){
   const start=form.querySelector('#quick-start').value,end=form.querySelector('#quick-end').value,type=form.querySelector('#quick-move-type').value||'home';
   if(!start||!end){status.textContent='이사 예정 기간을 선택해주세요.';return;}
   if(new Date(start)>new Date(end)){status.textContent='시작일이 종료일보다 늦습니다.';return;}
+  if((Date.parse(end)-Date.parse(start))/86400000>=366){status.textContent='비교 기간은 최대 366일까지 선택해 주세요.';return;}
   const b=birthBase(),dates=rangeDates(start,end,366),weights=moveElements[type]||moveElements.home;
   const items=dates.map(d=>{const it=scoreDate(b,d,'');it.score+=weights[it.element]||0;return it;}).sort((a,c)=>c.score-a.score);
-  const best=items.slice(0,5),avoid=[...items].sort((a,c)=>a.score-c.score).slice(0,3);
+  const best=items.slice(0,5),bestDates=new Set(best.map(x=>x.date)),avoid=[...items].filter(x=>!bestDates.has(x.date)).sort((a,c)=>a.score-c.score).slice(0,3);
   showResult(`${b.name}님의 ${moveLabels[type]} 길일`,`출생 일주와 후보 날짜의 합·충·형·해, 그리고 ${moveLabels[type]}에 맞는 오행을 함께 보아 길일을 골랐습니다.`,
-  `<div class="date-ranking">${best.map((it,i)=>`<article class="date-row"><span class="rank">${i+1}</span><div><time>${fmtDate(it.date)}</time><p>${esc(`${it.day.pillar}일 · ${it.branch.label}. ${it.stem.label}. ${elementKo[it.element]}의 힘이 ${moveLabels[type]}의 흐름과 이어집니다.`)}</p></div><span class="score">택일 ${clamp(Math.round(it.score),1,99)}</span></article>`).join('')}</div><div class="quick-card-grid" style="margin-top:14px"><article class="quick-card"><small>피하는 날</small><strong>${avoid.map(x=>fmtDate(x.date)).join(' · ')}</strong><p>선택한 기간 가운데 출생 일주와 충돌이 크거나 ${moveLabels[type]}의 기운이 약하게 잡히는 날짜입니다.</p></article><article class="quick-card"><small>${moveLabels[type]}의 핵심 오행</small><strong>${Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>elementKo[k]).join(' · ')}</strong><p>${moveLabels[type]}에 필요한 정착·시작·활동의 성격을 오행 가중치에 반영했습니다.</p></article></div>`);
+  `<div class="date-ranking">${best.map((it,i)=>`<article class="date-row"><span class="rank">${i+1}</span><div><time>${fmtDate(it.date)}</time><p>${esc(`${it.day.pillar}일 · ${it.branch.label}. ${it.stem.label}. ${elementKo[it.element]}의 힘이 ${moveLabels[type]}의 흐름과 이어집니다.`)}</p></div><span class="score">택일 ${clamp(Math.round(it.score),1,99)}</span></article>`).join('')}</div><div class="quick-card-grid" style="margin-top:14px"><article class="quick-card"><small>비교 우선순위가 낮은 날</small><strong>${avoid.length?avoid.map(x=>fmtDate(x.date)).join(' · '):'별도 후보 없음'}</strong><p>선택한 기간에서 전통 상징에 따른 비교 순위가 낮은 날짜입니다. 실제 이사 결과를 예측하는 것은 아닙니다.</p></article><article class="quick-card"><small>${moveLabels[type]}의 핵심 오행</small><strong>${Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>elementKo[k]).join(' · ')}</strong><p>${moveLabels[type]}에 필요한 정착·시작·활동의 성격을 오행 가중치에 반영했습니다.</p></article></div>`);
 }
 
 form.addEventListener('submit',async e=>{
