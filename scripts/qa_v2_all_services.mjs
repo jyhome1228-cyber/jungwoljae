@@ -9,9 +9,9 @@ import {auditService} from '../v2/service-quality.mjs';
 const stems='갑을병정무기경신임계',branches='자축인묘진사오미신유술해',pillar=i=>stems[i%10]+branches[i%12];
 const stats={};
 function record(kind,r){
- const a=auditService(kind,r),s=stats[kind]??={count:0,valid:0,ready:0,min:Infinity,max:0,warnings:{},errors:{},maxCommandRatio:0};
+ const a=auditService(kind,r),s=stats[kind]??={count:0,valid:0,ready:0,min:Infinity,max:0,warnings:{},errors:{},maxCommandRatio:0,examples:{}};
  s.count++;s.valid+=Number(a.valid);s.ready+=Number(a.editorialReady);s.min=Math.min(s.min,a.metrics.chars);s.max=Math.max(s.max,a.metrics.chars);s.maxCommandRatio=Math.max(s.maxCommandRatio,a.metrics.commandRatio);
- for(const c of new Set(a.warnings))s.warnings[c]=(s.warnings[c]||0)+1;
+ for(const c of new Set(a.warnings)){s.warnings[c]=(s.warnings[c]||0)+1;if(!s.examples[c])s.examples[c]={chars:a.metrics.chars,commandRatio:a.metrics.commandRatio,sections:(r.core||r).sections?.map(x=>({id:x.id,chars:x.paragraphs.join(' ').length})),context:r.context,domain:r.domain,situation:r.situation,mode:r.mode,evidence:(r.core||r).evidence?.filter(e=>['day.tenGod','day.stem','month.tenGod','a.to.b','b.to.a','user.context','user.situation'].includes(e.id))};}
  for(const c of new Set(a.errors))s.errors[c]=(s.errors[c]||0)+1;
 }
 for(let i=0;i<60;i++)for(let j=0;j<20;j++){
