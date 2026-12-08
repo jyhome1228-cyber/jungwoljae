@@ -7,7 +7,7 @@ const grams=s=>{const t=compact(s);return new Set(Array.from({length:Math.max(0,
 function similarity(a,b){const x=grams(a),y=grams(b);if(!x.size||!y.size)return 0;let n=0;for(const t of x)if(y.has(t))n++;return n/(x.size+y.size-n)}
 const risky=/반드시\s*(?:성공|합격|이별|실패|당첨)|(?:수익|당첨|완치)(?:을|를|이)?\s*보장|(?:암|심장병|뇌졸중|질환)이?\s*(?:생기|발생)|건강에는 큰 문제|몸에 큰 탈은 없|회복력이 (?:좋|높|강)|투자하면 (?:돈|수익)/;
 const vague=/균형이 중요|긍정적인 마음|자신을 믿|기회가 찾아올 수|좋은 에너지|해석입니다|주제입니다|초점을 둡니다|무게를 둡니다/g;
-export function auditReport(report,{minChars=800,maxChars=1200,similarityThreshold=.55}={}){
+export function auditReport(report,{minChars=1800,maxChars=2800,similarityThreshold=.55}={}){
  const errors=[],warnings=[];
  const issue=(list,code,detail)=>list.push({code,detail});
  const sections=Array.isArray(report?.sections)?report.sections:[];
