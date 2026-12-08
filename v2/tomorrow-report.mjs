@@ -1,3 +1,4 @@
+import {sectionText} from './editorial-format.mjs';
 import {generateDailyReport,reportToText} from './daily-report.mjs';
 import {seoulDate} from './calculation-rules.mjs';
 export const TOMORROW_VERSION='2.0.11';
@@ -32,5 +33,5 @@ export function generateTomorrowReport(input,{now=new Date(),catalog}={}){
 }
 export function tomorrowToText(report){
  const p=report.preparation;
- return reportToText(report.core)+'\n\n오늘 미리 준비할 것 ('+report.preparationDate+')\n'+[p.headline,p.body,p.relationNote,p.action].join('\n');
+ return reportToText(report.core)+'\n\n오늘 미리 준비할 것 ('+report.preparationDate+')\n'+sectionText(p.headline,[[p.body,p.relationNote].join(' '),p.action]);
 }
