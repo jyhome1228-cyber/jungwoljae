@@ -13,7 +13,7 @@
   --jw2-focus:#70513D;
   --jw2-sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
   --jw2-serif:"Noto Serif KR","Nanum Myeongjo","Batang",serif;
-  --jw2-shell:1024px;
+  --jw2-shell:756px;
   --jw2-reading:720px;
   --jw2-form:680px;
   --jw2-gutter:32px;
@@ -105,3 +105,6 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
 @media screen and (min-width:601px){:root{--jw2-gutter:32px;--jw2-section:48px}.jw2-stack{gap:var(--jw2-form-gap)}.jw2-reading h1,.jw2-form h1{font-size:32px}.jw2-report-section h2{font-size:24px}}
 @media screen and (max-width:600px){h1{font-size:26px}h2{font-size:21px}}
 .jw2-options label{display:flex;align-items:center;gap:10px;line-height:1.5}.jw2-options input[type=checkbox],.jw2-options input[type=radio]{flex:0 0 20px;width:20px;height:20px;margin:0;align-self:center}
+
+/* V3-17 tablet portrait reference: 820px viewport minus two 32px gutters. */
+@media screen and (min-width:601px){.jw2-header-inner{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding-block:12px 4px}.jw2-header-inner .jw2-nav{justify-content:center;flex-wrap:wrap;gap:4px 18px}.jw2-brand{justify-self:center}html{scroll-padding-top:124px}}
