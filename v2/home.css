@@ -28,3 +28,6 @@
 .jw2-feature>div,.jw2-home-copy,.jw2-home-actions{min-width:0;max-width:100%}
 .jw2-feature h3{overflow-wrap:anywhere}
 @media(max-width:360px){.jw2-feature{grid-template-columns:72px minmax(0,1fr);gap:12px}.jw2-feature img,.jw2-feature-symbol{width:72px;height:72px}.jw2-home-copy{padding:20px}.jw2-feature p{font-size:14px}}
+
+/* Desktop follows the 820px tablet portrait composition, not viewport-scaled sizing. */
+@media screen and (min-width:761px){.jw2-home-hero{min-height:380px;grid-template-columns:repeat(2,minmax(0,1fr))}.jw2-home-copy{padding:32px;gap:20px}.jw2-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}.jw2-feature{grid-template-columns:112px minmax(0,1fr)}}
