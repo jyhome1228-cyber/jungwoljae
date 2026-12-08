@@ -58,7 +58,7 @@ function seoulToday(offset=0){
 function calcPillars(dateString,{time='12:00',isLunar=false,isLeapMonth=false,genderValue=''}={}){
   const [year,month,day]=String(dateString).split('-').map(Number);
   const [hour,minute]=String(time||'12:00').split(':').map(Number);
-  const r=calculateFourPillars({year,month,day,hour:Number.isFinite(hour)?hour:12,minute:Number.isFinite(minute)?minute:0,isLunar,isLeapMonth,gender:genderValue||undefined});
+  const r=calculateFourPillars({year,month,day,hour:Number.isFinite(hour)?hour:12,minute:Number.isFinite(minute)?minute:0,isLunar,isLeapMonth,dayBoundary:'midnight',gender:genderValue||undefined});
   return typeof r?.toObject==='function'?r.toObject():r;
 }
 function dayParts(dateString,opts={}){
@@ -176,5 +176,5 @@ form.addEventListener('submit',async e=>{
     else if(tool==='lucky-number')runLucky();
     else if(tool==='important-day')runImportant();
     else if(tool==='moving')runMoving();
-  }catch(err){console.error(err);status.textContent=err.message==='정보 사용에 동의해 주세요.'?err.message:'입력 정보와 날짜를 다시 확인해 주세요.';}finally{submit.disabled=false;}
+  }catch(err){console.error(err);status.textContent=err instanceof RangeError||err.message==='정보 사용에 동의해 주세요.'?err.message:'입력 정보와 날짜를 다시 확인해 주세요.';}finally{submit.disabled=false;}
 });
