@@ -1,9 +1,10 @@
+import {relationshipExpansion,relationshipModeExpansion} from './compatibility-expansion.mjs';
 import {sectionText} from './editorial-format.mjs';
 import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {compatibilityDepth} from './compatibility-depth.mjs';
 import {relationshipDialogue,relationshipSituation} from './compatibility-life-scenes.mjs';
-export const COMPATIBILITY_VERSION='2.0.29.3';
+export const COMPATIBILITY_VERSION='3.12.1';
 const styles={
  비견:['독립과 존중','서로 스스로 결정할 수 있는 공간을 중시하는 관계로 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
  겁재:['협력과 경쟁','서로의 성취에서 자극을 받는 모습과 비교에서 오는 부담을 함께 살핍니다.','일이나 비용을 함께 맡을 때 공헌도와 책임을 미리 나누는 것이 도움이 됩니다.'],
@@ -39,10 +40,12 @@ export function generateCompatibilityReport({a,b}){
  add('person-b','두 번째 사람의 기질',[ad[0]===bd[0]?'두 사람의 일간이 같아 기본 기질의 상징은 공통으로 읽힙니다. 실제 성격과 생활 경험까지 같다는 의미는 아닙니다.':pb.sections.find(s=>s.id==='temperament').paragraphs[0]],['b.day',...(ad[0]===bd[0]?['a.day']:[])]);
  add('perspectives','서로를 바라보는 두 관점',ab===ba?['두 사람의 일간을 서로 비교하면 양쪽 모두 '+styles[ab][0]+'이라는 공통 주제로 읽힙니다. '+styles[ab][1],'같은 주제라도 실제 생활에서 서로 원하는 것이 같다는 뜻은 아닙니다. 각자가 편안하게 느끼는 방식은 대화를 통해 알아갈 수 있습니다.']:['첫 번째 사람을 기준으로 읽으면 '+styles[ab][0]+'에 관한 상징이 나타납니다. '+styles[ab][1],'두 번째 사람을 기준으로 읽으면 '+styles[ba][0]+'에 관한 상징이 나타납니다. '+styles[ba][1]],['a.to.b','b.to.a']);
  const da=compatibilityDepth(ab),db=compatibilityDepth(ba);
+ const ea=relationshipExpansion(ab),eb=relationshipExpansion(ba);
+ const expanded=i=>ab===ba?[ea[i]]:['첫 번째 관점 — '+ea[i],'두 번째 관점 — '+eb[i]];
  const perspectives=(i)=>ab===ba?[da[i]]:['첫 번째 관점 — '+da[i],'두 번째 관점 — '+db[i]];
- add('affection','애정을 표현하고 받아들이는 방식',perspectives(1),['a.to.b','b.to.a']);
+ add('affection','애정을 표현하고 받아들이는 방식',[...perspectives(1),...expanded(0)],['a.to.b','b.to.a']);
  add('shared-money','함께하는 금전생활',perspectives(2),['a.to.b','b.to.a']);
- add('long-term','오래 함께할 때 돌아볼 부분',perspectives(3),['a.to.b','b.to.a']);
+ add('long-term','오래 함께할 때 돌아볼 부분',[...perspectives(3),...expanded(2)],['a.to.b','b.to.a']);
  add('dynamics','함께 있을 때 돌아볼 부분',relations.length?relations.map(r=>relationCopy[r][0]+': '+relationCopy[r][1]):['일지 사이에 이 규칙에서 분류하는 특별한 관계가 없습니다. 이를 좋거나 나쁜 궁합으로 해석하지 않으며 실제 대화와 생활 경험을 더 중요하게 봅니다.'],['day.relations']);
  add('communication','서로에게 마음을 전하는 방법',[...new Set([styles[ab][2],styles[ba][2]])],['a.to.b','b.to.a']);
  const tension=relations.some(x=>['충','형','자형','해','파'].includes(x));
@@ -55,8 +58,8 @@ export function generateCompatibilityReport({a,b}){
  familiar:['비슷한 생활 습관이 편안하게 느껴져도 서로 다른 개인 시간을 존중할 필요가 있습니다. 익숙한 관계일수록 원하는 것을 구체적으로 말하는 것이 의미가 있습니다.'],
  neutral:['만남의 빈도나 연락 방식처럼 일상에서 반복되는 약속을 서로 어떻게 느끼는지 이야기해 볼 만합니다. 관계의 방향은 두 사람이 실제로 경험하는 신뢰와 존중을 바탕으로 결정하는 것이 좋습니다.']
  };
- add('daily-life','일상에서 맞춰 볼 부분',[...scenarios[mode],...relationshipSituation(mode)],['day.relations']);
- add('dialogue-practice','의견이 다를 때 대화를 이어가는 방법',ab===ba?relationshipDialogue(ab):[...relationshipDialogue(ab),...relationshipDialogue(ba)],['a.to.b','b.to.a']);
+ add('daily-life','일상에서 맞춰 볼 부분',[...scenarios[mode],...relationshipSituation(mode),...relationshipModeExpansion(mode)],['day.relations']);
+ add('dialogue-practice','의견이 다를 때 대화를 이어가는 방법',[...(ab===ba?relationshipDialogue(ab):[...relationshipDialogue(ab),...relationshipDialogue(ba)]),...expanded(1)],['a.to.b','b.to.a']);
  add('shared-planning','함께 생활을 계획할 때',['앞으로의 관계를 생각할 때는 두 사람이 원하는 생활의 모습부터 확인할 필요가 있습니다. 만남의 빈도, 일과 휴식의 균형, 개인적인 지출과 공동 지출처럼 실제로 합의할 수 있는 조건을 이야기하는 것이 좋겠습니다.','서로의 계획이 다르다면 지금 결정할 수 있는 부분과 시간이 더 필요한 부분을 나누어 볼 수 있습니다. 중요한 선택은 상대의 동의와 현실적인 여건을 바탕으로 결정하는 것이 중요합니다.'],['a.to.b','b.to.a']);
  const limitations=['현재 궁합은 두 사람의 일간·일지 관계를 중심으로 한 기초 상징 해석입니다. 전체 명식과 대운·세운의 상호작용은 반영하지 않습니다.','상대의 실제 감정, 결혼 가능성, 이별 여부나 관계의 안전성을 사주로 판단할 수 없습니다.'];
  if(!a.timeKnown||!b.timeKnown)limitations.push('한 사람 이상 출생시간이 확인되지 않았습니다.');
