@@ -1,9 +1,10 @@
+import {groupDailyParagraphs,sectionText} from './editorial-format.mjs';
 import {interpretDaily} from './interpretation-rules.mjs';
 import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs';
 import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
-export const REPORT_VERSION='2.0.30.1';
+export const REPORT_VERSION='3.08.1';
 const labels={overall:'총운',money:'재물운',work:'직업운',love:'애정운',study:'학업운',life:'생활운'};
 const normalize=s=>String(s||'').normalize('NFC').replace(/\s+/g,' ').trim();
 const sentences=s=>normalize(s).match(/[^.!?。！？]+[.!?。！？]?/g)?.map(normalize).filter(Boolean)||[];
@@ -26,12 +27,12 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   // Keep complete authored narrative, situation and advice; do not shorten a reading merely to meet a character ceiling.
   const narrative=unique(narrativeFor(section.id,section.themeId));
   const concrete=unique(sceneFor(section.id,section.themeId));
-  const paragraphs=[narrative,interpretation,[concrete,situation].filter(Boolean).join(' '),advice].filter(Boolean);
+  const paragraphs=groupDailyParagraphs({narrative,interpretation,concrete,situation,advice});
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });
  const overall=sections.find(s=>s.id==='overall');
  return {schemaVersion:REPORT_VERSION,contentVersion:CONTENT_VERSION,ruleVersion:reading.ruleVersion,targetDate:reading.targetDate,calculationStatus:reading.calculationStatus,limitations:reading.limitations,evidence:reading.evidence,headline:overall.headline,sections,notice:'전통 명리의 상징을 바탕으로 한 참고용 해석이며 실제 결과를 예측하거나 보장하지 않습니다.'};
 }
 export function reportToText(report){
- return [report.targetDate+' 운세',...report.limitations,...report.sections.map(s=>[s.label,s.headline,...s.paragraphs].join('\n')),report.notice].join('\n\n');
+ return [report.targetDate+' 운세',...report.limitations,...report.sections.map(s=>sectionText(s.label+' · '+s.headline,s.paragraphs)),report.notice].join('\n\n');
 }
