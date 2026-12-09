@@ -40,3 +40,21 @@
 .jw2-form .jw2-stack{row-gap:var(--jw2-form-gap)}
 .jw2-form .jw2-date-row select,.jw2-form .jw2-time-row select{font-size:16px}
 @media(max-width:360px){.jw2-form .jw2-date-row select{font-size:16px;padding-left:4px;padding-right:18px;background-position:right 2px center;background-size:12px}}
+
+/* Guest-first: restrained, bright editorial form. */
+html:has(.jw2-form) {background:#fff}
+body:has(.jw2-form){background:#fff;color:#302723}
+.jw2-form{--jw2-radius:8px;--jw2-border-control:#D8D2CA;--jw2-form-gap:22px;--jw2-field-gap:9px}
+.jw2-form-header{margin-bottom:30px;padding-bottom:24px;border-bottom:1px solid #EAE5DE}
+.jw2-form-header h1,.jw2-form h2{font-family:var(--jw2-sans);font-size:28px;font-weight:700;line-height:1.35;letter-spacing:-.04em}
+.jw2-form-header p{font-size:15px;line-height:1.6;margin-top:8px;color:#655C56}
+.jw2-form-header [data-jw2-date]{font-size:14px;color:#93613F;font-weight:500}
+.jw2-form .jw2-input:not([type=checkbox]):not([type=radio]){background-color:#FAF9F7;border-color:#D8D2CA;box-shadow:none;padding-block:10px}
+.jw2-form .jw2-input:focus{background-color:#fff;border-color:#543A3A}
+.jw2-form .jw2-calendar-choice{background:#F2EFEB;padding:4px;border-radius:10px;gap:4px}
+.jw2-form .jw2-calendar-choice button{height:44px;min-height:44px;background:transparent;border:1px solid transparent;font-size:15px;font-weight:500;border-radius:7px}
+.jw2-form .jw2-calendar-choice button[aria-pressed=true]{background:white;color:#543A3A;border-color:#DFD7CE;font-weight:650;box-shadow:0 1px 3px #3027230c}
+.jw2-form .jw2-field>label,.jw2-form legend{font-weight:600;font-size:14px}
+.jw2-form button[type=submit]{border-radius:8px;min-height:54px;font-weight:650}
+.jw2-form .jw2-help{font-size:13px;line-height:1.65}
+@media(max-width:600px){.jw2-form-header h1,.jw2-form h2{font-size:25px}.jw2-form-header{margin-bottom:24px;padding-bottom:20px}}
