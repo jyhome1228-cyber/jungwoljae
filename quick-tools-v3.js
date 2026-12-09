@@ -1,6 +1,5 @@
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs';
 import {mountBasicProfile} from './v2/basic-profile-controls.mjs';
-import {readMemberProfile} from './v2/member-records.mjs';
 
 const tool=document.body.dataset.quickTool;
 const form=document.querySelector('[data-quick-form]');
@@ -116,8 +115,8 @@ function setDateDefaults(){
 }
 setDateDefaults();
 
-form.querySelector('[data-load]').addEventListener('click',()=>{try{status.textContent=profile.apply(JSON.parse(localStorage.getItem('jungwoljae_basic_profile_v1')||'null'));}catch(e){status.textContent=e.message;}});
-form.querySelector('[data-member-load]').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{status.textContent=profile.apply(await readMemberProfile());}catch{status.textContent='회원정보를 불러오지 못했습니다.';}finally{b.disabled=false;}});
+
+
 let currentProfile,verifiedNatal;
 function birthBase(){return {...currentProfile,birthYear:Number(currentProfile.birthDate.slice(0,4))};}
 function showResult(title,lead,html){
