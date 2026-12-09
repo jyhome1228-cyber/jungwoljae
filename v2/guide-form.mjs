@@ -1,6 +1,5 @@
 import {mountBasicProfile} from './basic-profile-controls.mjs';
 import {GUIDE_OPTIONS} from './guide-report.mjs';
-import {readMemberProfile} from './member-records.mjs';
 const form=document.querySelector('[data-jw2-guide]'),el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]');
 const fill=(node,items,placeholder='선택')=>{node.replaceChildren(new Option(placeholder,''));for(const [v,t] of items)node.add(new Option(t,v));};
 const profile=mountBasicProfile(el,form);
@@ -14,8 +13,8 @@ function updateChoices(){
 
 el('domain').addEventListener('change',updateChoices);
 form.querySelector('[data-blockers]').addEventListener('change',e=>{if(form.querySelectorAll('[name=blocker]:checked').length>2){e.target.checked=false;status.textContent='걱정되는 조건은 최대 두 개를 선택할 수 있습니다.';}else status.textContent='';});
-form.querySelector('[data-local]').addEventListener('click',()=>{try{const p=JSON.parse(localStorage.getItem('jungwoljae_basic_profile_v1')||'null');if(!p)throw Error();status.textContent=profile.apply(p);}catch{status.textContent='불러올 수 있는 저장정보가 없습니다.';}});
-form.querySelector('[data-member]').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;try{status.textContent=profile.apply(await readMemberProfile());}catch{status.textContent='회원정보를 불러오지 못했습니다. 로그인과 기본정보를 확인해 주세요.';}finally{b.disabled=false;}});
+
+
 const submit=form.querySelector('[type=submit]');
 window.addEventListener('pageshow',()=>{submit.disabled=false;});
 form.addEventListener('submit',e=>{e.preventDefault();if(submit.disabled)return;try{
