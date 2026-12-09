@@ -1,8 +1,7 @@
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateCompatibilityReport,compatibilityToText} from './compatibility-report.mjs';
-import {saveReading} from './member-records.mjs';
-const root=document.querySelector('[data-pair-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]'),save=root.querySelector('[data-save]');
+const root=document.querySelector('[data-pair-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,attempt=null;
 function render(r){
@@ -14,7 +13,7 @@ function render(r){
  chart.append(grid);f.append(chart);
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
- output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
+ output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('compatibility','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='궁합을 준비하고 있습니다.';
@@ -34,5 +33,4 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
-save.addEventListener('click',async()=>{if(!record||save.disabled)return;save.disabled=true;try{const saved=await saveReading(record,id);void recordStage('compatibility','saved',attempt);status.textContent='정월록에 저장했습니다. ';const a=node('a','기록 보기');a.href='./archive.html?reading='+encodeURIComponent(saved);status.append(a);save.textContent='저장 완료';}catch(e){void recordStage('compatibility','save-failed',attempt,e.message==='login-required'?'login':'storage');save.disabled=false;status.textContent=e.message==='login-required'?'로그인 후 저장할 수 있습니다.':'저장하지 못했습니다. 다시 시도해 주세요.';if(e.message==='login-required'){const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./compatibility-report.html');status.append(' ',a);}}});
 run();
