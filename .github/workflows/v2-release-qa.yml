@@ -1,0 +1,50 @@
+name: V2 release gates (no deployment)
+on:
+  push:
+    branches: ['renewal/v2']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v2-release-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [routes, content, release, calendar, firebase, browser, regression]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        if: matrix.gate == 'firebase'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install QA dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install browsers
+        if: matrix.gate == 'browser'
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run gate
+        if: matrix.gate != 'regression'
+        run: npm run qa:${{ matrix.gate }}
+      - name: Run regression suites
+        if: matrix.gate == 'regression'
+        run: |
+          node scripts/qa_v2_daily_calculator.mjs
+          node scripts/qa_v2_member_safety.mjs
+          node scripts/qa_v2_telemetry_summary.mjs
+          node scripts/qa_v2_repeated_sentences.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.gate == 'browser'
+        with:
+          name: browser-qa-failures
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -28,35 +28,27 @@
   <link rel="stylesheet" href="./quick-methodology.css?v=20260908-1445" />
   <link rel="stylesheet" href="./ui-fixes.css?v=20260911-1045" />
   <link rel="stylesheet" href="./result-share.css?v=20260911-1655" />
-</head>
-<body data-quick-tool="important-day">
+<link rel="stylesheet" href="./v2/design-system.css"><link rel="stylesheet" href="./v2/input.css"><link rel="stylesheet" href="./v2/legacy-input.css"><link rel="stylesheet" href="./v2/legacy-result.css"></head>
+<body data-quick-tool="important-day" data-jw2-legacy>
   <header class="site-header"><div class="wide-container header-inner"><a class="brand" href="./index.html" aria-label="정월재 홈"><span class="brand-hanja">正月齋</span><span class="brand-korean">정월재</span></a><nav class="desktop-nav"></nav><a class="header-cta" href="./signup.html">회원등록</a><button class="menu-button" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="mobile-menu" data-menu-button><span></span><span></span></button></div><div class="mobile-menu" id="mobile-menu" hidden data-mobile-menu><nav class="container"></nav></div></header>
   <main class="quick-main">
     <section class="quick-hero" style="--quick-image:url('https://nineworksdatabase.planus253.workers.dev/cdn/uncategorized/20260908-035518-image-801276a9.webp')"><div class="quick-hero-inner"><div class="quick-hero-copy"><p class="eyebrow">FREE IMPORTANT DAY · 正月齋</p><h1>무료로 찾는 좋은 날,<br />계약·면접·시험·개업 길일을 봅니다.</h1><p>계약, 면접, 시험, 개업, 발표, 고백처럼 중요한 일을 치르기 좋은 날과 피하면 좋은 날을 골라드립니다.</p></div></div></section>
     <section class="quick-section"><div class="container quick-layout">
       <aside class="quick-copy"><p class="eyebrow">FREE DATE FORTUNE</p><h2>중요한 일을 앞두었다면<br />좋은 날짜부터 확인하세요.</h2><p>계약은 안정과 판단, 오픈은 시작과 확장, 면접은 표현과 준비처럼 일정의 목적에 따라 중요하게 볼 항목이 달라집니다.</p><div class="quick-points"><div class="quick-point"><span>01</span><strong>일정의 목적</strong><p>계약·개업·면접·시험·발표·프로젝트·고백·여행 중 무엇을 앞두고 있는지 먼저 봅니다.</p></div><div class="quick-point"><span>02</span><strong>나와 후보 날짜 비교</strong><p>내 기본 정보와 가능한 날짜들을 같은 기준으로 비교합니다.</p></div><div class="quick-point"><span>03</span><strong>좋은 날 순위</strong><p>선택한 기간을 비교해 상대적으로 편안한 후보일을 순서대로 보여드립니다.</p></div></div></aside>
       <div>
-        <form class="quick-form" data-quick-form novalidate>
-          <div class="quick-form-head"><span>FREE IMPORTANT DAY</span><h2>중요한 일정의 후보 날짜를 비교합니다.</h2><p class="quick-profile-state" data-profile-state>회원정보 확인 중…</p></div>
-          <div class="quick-fields">
-            <div class="quick-field full"><label for="quick-name">이름 또는 닉네임</label><input id="quick-name" type="text" placeholder="예: 정월" /></div>
-            <div class="quick-field"><label for="quick-birth-date">태어난 날짜</label><input id="quick-birth-date" type="date" /></div>
-            <div class="quick-field"><label for="quick-birth-time">태어난 시간 <span class="optional">선택</span></label><input id="quick-birth-time" type="time" /><label class="quick-check"><input id="quick-time-unknown" type="checkbox"><span>태어난 시간을 모릅니다</span></label></div>
-            <div class="quick-field"><label for="quick-calendar">달력 기준</label><select id="quick-calendar"><option value="solar">양력</option><option value="lunar">음력</option></select></div>
-            <div class="quick-field"><label for="quick-gender">성별</label><select id="quick-gender"><option value="">선택하지 않음</option><option value="male">남성</option><option value="female">여성</option></select></div>
-            <div class="quick-field full"><label for="quick-purpose">무슨 일을 앞두고 있나요?</label><select id="quick-purpose"><option value="">선택해주세요</option><option value="contract">계약·서명</option><option value="open">개업·오픈</option><option value="interview">면접·중요 미팅</option><option value="exam">시험·평가</option><option value="presentation">발표·제안</option><option value="project">프로젝트 시작</option><option value="relationship">고백·관계 시작</option><option value="travel">여행·출발</option></select></div>
-            <div class="quick-field"><label for="quick-start">시작일</label><input id="quick-start" type="date" /></div>
-            <div class="quick-field"><label for="quick-end">종료일</label><input id="quick-end" type="date" /></div>
-          </div>
-          <div class="quick-submit"><label class="quick-consent"><input type="checkbox" name="consent"><span>날짜 비교를 위해 입력 정보가 사용되는 것에 동의합니다.</span></label><p class="quick-status" data-quick-status></p><button class="button button-primary button-large" type="submit">무료 후보일 비교하기</button></div>
-        </form>
+        <form class="jw2-form jw2-stack" data-quick-form novalidate><h2>기본정보</h2><div class="jw2-form-tools"><button class="jw2-button jw2-button-secondary" type="button" data-load>저장정보 불러오기</button><button class="jw2-button jw2-button-secondary" type="button" data-member-load>회원정보 불러오기</button></div><div class="jw2-field"><label for="jw-name">이름 또는 닉네임</label><input class="jw2-input" id="jw-name" name="name" maxlength="60" required autocomplete="off" placeholder="예: 정월"></div>
+<fieldset><legend>달력 기준</legend><select class="jw2-input" name="calendarType" aria-label="달력 기준"><option value="solar">양력</option><option value="lunar">음력</option></select><div data-leap hidden class="jw2-options"><label><input name="isLeapMonth" type="checkbox">윤달입니다</label></div></fieldset>
+<fieldset><legend>태어난 날짜</legend><div class="jw2-date-row"><select class="jw2-input" name="year" aria-label="태어난 연도" required></select><select class="jw2-input" name="month" aria-label="태어난 월" required></select><select class="jw2-input" name="day" aria-label="태어난 일" required></select></div></fieldset>
+<div class="jw2-field"><label for="jw-time">태어난 시간 (선택)</label><input class="jw2-input" id="jw-time" name="birthTime" type="time"><div class="jw2-options"><label><input type="checkbox" name="birthTimeUnknown">태어난 시간을 모릅니다</label></div><p class="jw2-help">시간을 입력하지 않으면 시주를 제외합니다.</p></div>
+<div class="jw2-form-row"><div class="jw2-field"><label for="jw-gender">성별 (선택)</label><select class="jw2-input" id="jw-gender" name="gender"><option value="">선택하지 않음</option><option value="male">남성</option><option value="female">여성</option></select></div><div class="jw2-field"><label for="jw-city">출생지역 (선택)</label><select class="jw2-input" id="jw-city" name="city"></select></div></div>
+<div class="jw2-field"><label for="quick-purpose">무슨 일을 앞두고 있나요?</label><select class="jw2-input" id="quick-purpose"><option value="">선택해주세요</option><option value="contract">계약·서명</option><option value="open">개업·오픈</option><option value="interview">면접·중요 미팅</option><option value="exam">시험·평가</option><option value="presentation">발표·제안</option><option value="project">프로젝트 시작</option><option value="relationship">고백·관계 시작</option><option value="travel">여행·출발</option></select></div><div class="jw2-field"><label for="quick-start">시작일</label><input class="jw2-input" id="quick-start" type="date" /></div><div class="jw2-field"><label for="quick-end">종료일</label><input class="jw2-input" id="quick-end" type="date" /></div><div class="jw2-options"><label><input type="checkbox" name="consent" required>분석을 위한 정보 사용에 동의합니다.</label></div><a class="jw2-help" href="./privacy.html">개인정보처리방침</a><p data-quick-status role="status" aria-live="polite" class="jw2-help"></p><button class="jw2-button" type="submit">무료 후보일 비교하기</button></form>
         <section class="quick-result" data-quick-result hidden><div class="quick-result-head"><div><span>DATE RESULT</span><h2 data-quick-result-title></h2></div><p data-quick-result-lead></p></div><div class="quick-result-body" data-quick-result-body></div></section>
       </div>
     </div></section>
   </main>
   <footer class="site-footer"></footer>
   <script src="./app.js?v=20260921-1730" defer></script>
-  <script type="module" src="./quick-tools.js?v=20260909-0728"></script>
+  <script type="module" src="./quick-tools-v3.js"></script>
   <script src="./quick-methodology.js?v=20260908-1445" defer></script>
   <script src="./result-share.js?v=20260911-1655" defer></script>
 </body></html>

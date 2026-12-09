@@ -1,0 +1,42 @@
+.jw2-form-header{margin-bottom:32px}.jw2-form-header p{margin-top:12px;color:var(--jw2-muted)}.jw2-form-tools{display:flex;flex-wrap:wrap;gap:8px}.jw2-form-tools button{min-height:44px;padding:8px 12px;font-size:14px}.jw2-form-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.jw2-date-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:8px}.jw2-form fieldset{min-width:0;border:0;padding:0;margin:0}.jw2-form legend{padding:0;margin-bottom:8px;font-size:14px;font-weight:650}.jw2-form .jw2-options{gap:8px}.jw2-form .jw2-submit{width:100%}.jw2-form .jw2-input:disabled{opacity:.55}.jw2-form a:not(.jw2-button){text-decoration:underline;text-underline-offset:3px}@media(max-width:480px){.jw2-form-row{grid-template-columns:1fr}.jw2-date-row{gap:6px}.jw2-date-row select{padding-inline:6px}.jw2-form-tools button{flex:1 1 auto}}
+.jw2-form-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jw2-form-tools button{width:100%;line-height:1.4}.jw2-form [role=status]:empty{display:none}.jw2-form [role=status]:not(:empty){padding:10px 0}.jw2-form [data-person]{min-width:0}.jw2-form [data-person]>h2{font-size:22px}.jw2-form select{max-width:100%}.jw2-form .jw2-date-row select{font-variant-numeric:tabular-nums}.jw2-form .jw2-options label:has(input[name=consent]){align-items:flex-start}.jw2-form .jw2-options label:has(input[name=consent]) input{margin-top:3px}@media(max-width:360px){.jw2-form-tools{grid-template-columns:1fr}.jw2-date-row{gap:4px}.jw2-date-row select{font-size:14px;padding-inline:4px}}
+
+/* QA-03: native select controls retain usable space at small widths. */
+.jw2-date-row>*,.jw2-form-row>*,.jw2-form-tools>*{min-width:0}
+.jw2-form-tools button{min-height:48px;height:100%}
+.jw2-form input[type=time]{display:block;max-width:100%;min-width:0}
+.jw2-form [data-blockers],.jw2-form fieldset:has(input[name=focus])>.jw2-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.jw2-form [data-blockers] label,.jw2-form fieldset:has(input[name=focus])>.jw2-options label{align-items:flex-start;padding-block:10px;font-size:15px}
+.jw2-form [data-blockers] input,.jw2-form input[name=focus]{margin-top:2px}
+.jw2-form-header img{display:block}
+.jw2-form [data-person]+hr{margin:4px 0}
+@media(max-width:480px){.jw2-form-header{margin-bottom:24px}.jw2-form .jw2-date-row select{font-size:16px;padding-inline:4px}.jw2-form [data-blockers],.jw2-form fieldset:has(input[name=focus])>.jw2-options{grid-template-columns:minmax(0,1fr);gap:0}}
+
+.jw2-time-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jw2-time-row select{min-width:0;width:100%}.jw2-time-row select:disabled{opacity:.55}
+
+/* V3-02 unified field rhythm; no extra vertical gaps from hidden controls. */
+.jw2-form .jw2-stack{gap:var(--jw2-form-gap)}.jw2-form fieldset legend,.jw2-form .jw2-field>label{font-size:14px;font-weight:650;line-height:1.5}.jw2-form .jw2-form-tools button{min-height:44px;height:auto}.jw2-form select.jw2-input{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23543A3A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat}.jw2-form .jw2-date-row select,.jw2-form .jw2-time-row select{padding-left:10px;padding-right:26px;background-position:right 6px center;font-variant-numeric:tabular-nums}.jw2-form [data-leap]:not([hidden]){margin-top:4px}.jw2-form .jw2-options label:has(input[name=consent]){align-items:flex-start;font-weight:400}.jw2-form button[type=submit]{width:100%;min-height:var(--jw2-control)}
+@media(max-width:360px){.jw2-form .jw2-date-row select{padding-left:5px;padding-right:20px;background-position:right 2px center;background-size:12px}}
+
+/* V3-06 common form alignment */
+.jw2-calendar-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jw2-calendar-choice button{min-height:var(--jw2-control);border:1px solid var(--jw2-border-control);border-radius:var(--jw2-radius);background:var(--jw2-surface);color:var(--jw2-brand);font-weight:600;font-size:16px}.jw2-calendar-choice button[aria-pressed=true]{background:var(--jw2-brand);border-color:var(--jw2-brand);color:#fff}.jw2-form .jw2-form-row{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.jw2-form .jw2-field>label{min-height:21px}.jw2-form .jw2-options label{min-height:32px}.jw2-form .jw2-form-tools+p{margin-top:-12px}.jw2-form .jw2-options:has(input[name=consent]){margin-top:8px}.jw2-form .jw2-options:has(input[name=consent])+a{margin-top:-16px;width:fit-content}.jw2-form [data-person]>h2{margin-bottom:0}.jw2-form .jw2-date-row select,.jw2-form .jw2-time-row select{height:var(--jw2-control)}
+@media(max-width:480px){.jw2-form .jw2-form-row{grid-template-columns:minmax(0,1fr);gap:20px}.jw2-form .jw2-form-tools+p{margin-top:-8px}.jw2-form .jw2-options:has(input[name=consent])+a{margin-top:-12px}}
+
+/* V3-06A preserve tablet form rhythm on desktop; no checkbox baseline drift. */
+.jw2-form .jw2-options label{display:flex;gap:10px;align-items:center;min-height:32px}.jw2-form .jw2-options label>input[type=checkbox]{margin:0;flex:0 0 20px;align-self:center}.jw2-form .jw2-options label:has(input[name=consent]){align-items:center}.jw2-form .jw2-options label:has(input[name=consent]) input{margin:0}.jw2-form .jw2-form-row .jw2-input,.jw2-form .jw2-calendar-choice button{height:var(--jw2-control)}
+@media screen and (min-width:601px){.jw2-form-header{margin-bottom:32px}.jw2-form .jw2-form-row{gap:16px}.jw2-form .jw2-stack{gap:24px}}
+
+/* V3-06B: explicit text column; a wrapped consent aligns to its first line. */
+.jw2-form .jw2-options label:has(>input[type=checkbox]),.jw2-form .jw2-options label:has(>input[type=radio]){display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;column-gap:10px;row-gap:0;min-height:44px;padding-block:10px;box-sizing:border-box;cursor:pointer;font-size:15px;line-height:24px;font-weight:400;text-align:left}
+.jw2-form .jw2-options label:has(>input[type=checkbox])>input,.jw2-form .jw2-options label:has(>input[type=radio])>input{display:block;width:20px;height:20px;min-width:20px;margin:2px 0 0;align-self:start;justify-self:start;accent-color:var(--jw2-brand)}
+.jw2-form .jw2-field>.jw2-options,.jw2-form [data-leap]:not([hidden]){margin:0;gap:0}.jw2-form .jw2-field>.jw2-options+p{margin:0}.jw2-form .jw2-options label>span{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.jw2-form .jw2-options label:has(>input:focus-visible){outline:2px solid var(--jw2-focus);outline-offset:2px;border-radius:var(--jw2-radius)}
+
+/* V3-06C: one control scale for tablet/desktop and mobile. Compact profile tools may wrap instead of clipping. */
+.jw2-form .jw2-input:not([type=checkbox]):not([type=radio]),.jw2-form .jw2-calendar-choice button{box-sizing:border-box;height:var(--jw2-control);min-height:var(--jw2-control);font-size:16px;line-height:24px;border-radius:var(--jw2-radius)}
+.jw2-form .jw2-calendar-choice button{padding:10px 12px;text-align:center}
+.jw2-form .jw2-form-tools .jw2-button{min-height:var(--jw2-control);height:auto;padding:10px 12px;font-size:14px;line-height:20px;align-self:stretch}
+.jw2-form button[type=submit]{height:auto;min-height:var(--jw2-control);padding:12px 16px;font-size:16px;line-height:24px;border-radius:var(--jw2-radius)}
+.jw2-form .jw2-field,.jw2-form .jw2-date-row,.jw2-form .jw2-time-row,.jw2-form .jw2-calendar-choice{gap:var(--jw2-field-gap)}
+.jw2-form .jw2-stack{row-gap:var(--jw2-form-gap)}
+.jw2-form .jw2-date-row select,.jw2-form .jw2-time-row select{font-size:16px}
+@media(max-width:360px){.jw2-form .jw2-date-row select{font-size:16px;padding-left:4px;padding-right:18px;background-position:right 2px center;background-size:12px}}

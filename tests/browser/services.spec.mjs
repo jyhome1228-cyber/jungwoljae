@@ -1,0 +1,175 @@
+import {test,expect} from '@playwright/test';
+const services=[['fortune','fortune-result'],['tomorrow','fortune-result'],['saju','saju-result'],['work-money','work-money-result'],['annual','annual-result'],['guide','guide-result'],['compatibility','compatibility-report']];
+const mock='export function calculateFourPillars(){return {year:"경진",month:"무인",day:"갑자",hour:"경오"}};export function lunarToSolar(){return {year:2000,month:2,day:29}};export function solarToLunar(){return {year:2000,month:1,day:25,isLeapMonth:false}};';
+test.beforeEach(async({page})=>{
+ // Never write synthetic data to production Firebase. Other external requests are isolated too.
+ await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();if(u.pathname.includes('manseryeok')&&page.__qaCalculatorUnavailable)return route.abort();if(u.pathname.includes('manseryeok'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock});return route.abort();});
+});
+async function width(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
+async function profile(root,attr='name'){
+ const f=n=>root.locator('['+attr+'="'+n+'"]');
+ await f('name').fill('QA synthetic');
+ await f('year').selectOption('2000');await f('month').selectOption('02');await f('day').selectOption('29');
+ await f('birthTimeUnknown').check();
+}
+async function chooseFirst(locator){const value=await locator.locator('option').evaluateAll(xs=>xs.find(x=>x.value&&!x.disabled)?.value);expect(value).toBeTruthy();await locator.selectOption(value);}
+for(const [input,result] of services)test(input+' input to output',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');await width(page);
+ if(input==='compatibility'){for(const root of await form.locator('[data-person]').all())await profile(root,'data-field');}
+ else{await profile(form);if(input==='guide'){await chooseFirst(form.locator('[name=domain]'));await chooseFirst(form.locator('[name=situation]'));await form.locator('[name=blocker]').first().check();}if(input==='work-money')await chooseFirst(form.locator('[name=workStatus]'));}
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page).toHaveURL(new RegExp('/'+result+'\\.html$'));
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ await expect(page.locator('[data-report]')).toBeVisible();await expect(page.locator('[data-report]')).not.toBeEmpty();
+ await expect(page.locator('main')).toHaveAttribute('aria-busy','false');await width(page);
+});
+test('direct result without session fails safely',async({page})=>{
+ for(const result of new Set(services.map(s=>s[1]))){await page.goto('/'+result+'.html');await expect(page.locator('main')).toHaveAttribute('data-final-state','error');await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('[data-actions]')).toBeHidden();}
+});
+test('calculator unavailable shows recovery',async({page})=>{
+ page.__qaCalculatorUnavailable=true;
+ await page.goto('/fortune.html');const form=page.locator('main form');await profile(form);await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','error',{timeout:25000});
+ await expect(page.locator('[data-retry]')).toBeVisible();await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
+});
+test('homepage does not overflow',async({page})=>{await page.goto('/');await width(page);});
+
+for(const [input] of services)test(input+' dependent birth date controls',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const attr=input==='compatibility'?'data-field':'name',f=n=>root.locator('['+attr+'="'+n+'"]');
+  await expect(f('month')).toBeDisabled();await expect(f('day')).toBeDisabled();
+  await f('year').selectOption('2000');await f('month').selectOption('02');await f('day').selectOption('29');
+  await f('year').selectOption('2001');await expect(f('day')).toHaveValue('');
+  await expect(f('day').locator('option[value="29"]')).toHaveCount(0);
+  await root.locator('[data-calendar-choice=lunar]').click();await expect(root.locator('[data-leap]')).toBeVisible();
+  await f('day').selectOption('30');await f('isLeapMonth').check();
+  await root.locator('[data-calendar-choice=solar]').click();await expect(root.locator('[data-leap]')).toBeHidden();await expect(f('isLeapMonth')).not.toBeChecked();await expect(f('day')).toHaveValue('');
+ }
+ await width(page);
+});
+
+for(const [input] of services)test(input+' birth time controls',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const hour=root.locator('[data-birth-hour]'),minute=root.locator('[data-birth-minute]'),unknown=root.locator(input==='compatibility'?'[data-field=birthTimeUnknown]':'[name=birthTimeUnknown]'),canonical=root.locator('input[type=time]');
+  await expect(canonical).toBeHidden();
+  await expect(hour.locator('option')).toHaveCount(25);await expect(minute.locator('option')).toHaveCount(61);
+  await hour.selectOption('23');await expect(minute).toHaveValue('');await expect(canonical).toHaveValue('');
+  await minute.selectOption('59');await expect(canonical).toHaveValue('23:59');
+  await unknown.check();await expect(hour).toBeDisabled();await expect(minute).toBeDisabled();await expect(canonical).toHaveValue('');
+  await unknown.uncheck();await expect(hour).toBeEnabled();await expect(minute).toBeEnabled();
+  await hour.selectOption('00');await minute.selectOption('00');await expect(canonical).toHaveValue('00:00');
+ }
+ if(roots.length===2){await roots[0].locator('[data-birth-hour]').selectOption('12');await expect(roots[1].locator('input[type=time]')).toHaveValue('00:00');}
+ await width(page);
+});
+
+for(const [input] of services)test(input+' profile alignment and calendar toggle',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const roots=input==='compatibility'?await form.locator('[data-person]').all():[form];
+ for(const root of roots){
+  const attr=input==='compatibility'?'data-field':'name';
+  const gender=root.locator('['+attr+'=gender]'),city=root.locator('['+attr+'=city]');
+  const solar=root.locator('[data-calendar-choice=solar]'),lunar=root.locator('[data-calendar-choice=lunar]');
+  await expect(solar).toHaveAttribute('aria-pressed','true');await expect(root.locator('[data-leap]')).toBeHidden();
+  await lunar.click();await expect(lunar).toHaveAttribute('aria-pressed','true');await expect(root.locator('[data-leap]')).toBeVisible();
+  await solar.click();await expect(root.locator('[data-leap]')).toBeHidden();
+  await expect(gender).toBeVisible();await expect(city).toBeVisible();
+  const g=await gender.boundingBox(),c=await city.boundingBox();
+  expect(Math.abs(g.height-c.height)).toBeLessThan(2);
+  if(page.viewportSize().width>480){expect(Math.abs(g.y-c.y)).toBeLessThan(2);expect(c.x).toBeGreaterThan(g.x);}
+  else{expect(Math.abs(g.x-c.x)).toBeLessThan(2);expect(c.y).toBeGreaterThan(g.y+g.height);}
+ }
+ await width(page);
+});
+
+for(const [input] of services)test(input+' checkbox text alignment',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ const labels=form.locator('.jw2-options label:has(>input[type=checkbox]):visible');
+ expect(await labels.count()).toBeGreaterThan(0);
+ for(const label of await labels.all()){
+  const metrics=await label.evaluate(node=>{
+   const input=node.querySelector('input');
+   const box=input.getBoundingClientRect(),row=node.getBoundingClientRect(),style=getComputedStyle(node);
+   const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+   let text;while((text=walker.nextNode())&&!text.textContent.trim()){}
+   if(!text)throw Error('missing label text');
+   const range=document.createRange();range.selectNodeContents(text);
+   const rect=range.getClientRects()[0];
+   return {width:box.width,height:box.height,gap:rect.left-box.right,offset:box.top-row.top-parseFloat(style.paddingTop),rowHeight:row.height,display:style.display};
+  });
+  expect(metrics.width).toBeCloseTo(20,0);expect(metrics.height).toBeCloseTo(20,0);
+  expect(metrics.gap).toBeGreaterThanOrEqual(9);expect(metrics.offset).toBeCloseTo(2,0);
+  expect(metrics.rowHeight).toBeGreaterThanOrEqual(44);expect(metrics.display).toBe('grid');
+ }
+ await width(page);
+});
+
+for(const [input] of services)test(input+' shared control geometry and tablet width',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ await expect(form.locator('[data-calendar-choice=solar]').first()).toBeVisible();
+ const metrics=await form.evaluate(node=>{
+  const visible=e=>e.getClientRects().length>0;
+  const fields=[...node.querySelectorAll('.jw2-input:not([type=checkbox]):not([type=radio]),.jw2-calendar-choice button')].filter(visible);
+  const buttons=[...node.querySelectorAll('.jw2-form-tools button,button[type=submit]')].filter(visible);
+  const sizes=els=>els.map(e=>({height:e.getBoundingClientRect().height,radius:getComputedStyle(e).borderTopLeftRadius,font:getComputedStyle(e).fontSize}));
+  const main=node.closest('main'),box=main.getBoundingClientRect();
+  return {fields:sizes(fields),buttons:sizes(buttons),width:box.width,left:box.left,right:innerWidth-box.right,viewport:innerWidth};
+ });
+ expect(metrics.fields.length).toBeGreaterThan(0);
+ for(const field of metrics.fields){expect(field.height).toBeCloseTo(52,0);expect(field.radius).toBe('4px');expect(field.font).toBe('16px');}
+ for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('4px');}
+ if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(680,0);
+ expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
+ await width(page);
+});
+
+const legacyInputs=['ohaeng','relationship','lucky-number','important-day','moving-day'];
+for(const input of legacyInputs)test(input+' shared legacy form and payload',async({page})=>{
+ await page.goto('/'+input+'.html');
+ const form=page.locator('main form');
+ await expect(form.locator('[data-calendar-choice=solar]')).toBeVisible();
+ await profile(form);
+ await form.locator('[name=birthTimeUnknown]').uncheck();
+ await form.locator('[data-birth-hour]').selectOption('14');
+ await form.locator('[data-birth-minute]').selectOption('23');
+ await expect(form.locator('[name=birthTime]')).toHaveValue('14:23');
+ await form.locator('[data-calendar-choice=lunar]').click();
+ await expect(form.locator('[data-leap]')).toBeVisible();
+ await form.locator('[data-calendar-choice=solar]').click();
+ await expect(form.locator('[data-leap]')).toBeHidden();
+ await form.locator('[name=day]').selectOption('29');
+ await form.locator('[name=city]').selectOption('인천광역시');
+ await width(page);
+ await form.locator('[name=consent]').check();
+ if(input==='important-day')await form.locator('#quick-purpose').selectOption('contract');
+ if(input==='ohaeng'||input==='relationship'){
+  await page.route('**/'+input+'-result.html',route=>route.fulfill({contentType:'text/html',body:'<html><body>QA payload boundary</body></html>'}));
+  await form.locator('[type=submit]').click();
+  await expect(page).toHaveURL(new RegExp('/'+input+'-result\\.html$'));
+  const data=await page.evaluate(k=>JSON.parse(sessionStorage.getItem(k)),'jungwoljae_'+input+'_input');
+  expect(data.birthDate).toBe('2000-02-29');expect(data.birthTime).toBe('14:23');expect(data.city).toBe('인천광역시');
+ }else{
+  await form.locator('[type=submit]').click();
+  await expect(page.locator('[data-quick-result]')).toBeVisible({timeout:25000});
+  await expect(page.locator('[data-quick-result-body]')).not.toBeEmpty();
+  await width(page);
+ }
+});
+
+test('homepage tablet portrait shell stays identical on larger screens',async({page})=>{
+ await page.goto('/');await width(page);
+ const hero=page.locator('.jw2-home-hero'),header=page.locator('.jw2-header-inner'),services=page.locator('#services'),footer=page.locator('.jw2-footer .jw2-shell');
+ const viewport=page.viewportSize().width;
+ if(viewport>=820){for(const item of [hero,header,services,footer]){const b=await item.boundingBox();expect(b.width).toBeCloseTo(756,0);expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);}}
+ if(viewport>=761){expect(await page.locator('.jw2-home-copy').evaluate(e=>getComputedStyle(e).paddingLeft)).toBe('32px');expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(2);}
+});

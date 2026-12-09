@@ -1,3 +1,4 @@
+import {loginDestination} from './v2/member-safety.mjs';
 import { firebaseConfig } from './firebase-config.js?v=20260907-1637';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
 import {
@@ -97,7 +98,7 @@ function setupLogin(){
     const email=emailInput.value.trim();const password=form.elements.password.value;
     if(!email||!password){setStatus(status,'이메일과 비밀번호를 입력해주세요.','error');return;}
     const button=form.querySelector('button[type="submit"]');button.disabled=true;button.textContent='로그인 중…';
-    try{await signInWithEmailAndPassword(auth,email,password);rememberEmail(email);const params=new URLSearchParams(location.search);location.href=params.get('next')||'./mypage.html';}
+    try{await signInWithEmailAndPassword(auth,email,password);rememberEmail(email);const params=new URLSearchParams(location.search);location.href=loginDestination(params.get('next'));}
     catch(error){setStatus(status,friendlyAuthError(error),'error');}
     finally{button.disabled=false;button.textContent='로그인';}
   });

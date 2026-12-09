@@ -261,3 +261,18 @@ select{padding-right:34px;background-image:linear-gradient(45deg,transparent 50%
   .field-name,.field-date,.field-time,.field-calendar,.field-gender,.field-place{width:100%;max-width:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* V3 tablet portrait shell: public legacy pages, not the admin dashboard. */
+@media screen and (min-width:601px){
+ html body:has(.site-header) :is(.container,.wide-container){width:min(calc(100% - 64px),756px)!important;max-width:756px!important;margin-inline:auto!important}
+ html body:has(.site-header) .site-header .header-inner{display:flex!important;min-height:68px!important;gap:16px!important;justify-content:space-between!important}
+ html body:has(.site-header) .site-header .desktop-nav{display:none!important}
+ html body:has(.site-header) .site-header .menu-button{display:grid!important;margin-left:auto!important}
+ html body:has(.site-header) .site-header .header-cta{display:inline-flex!important}
+ html body:has(.site-header) .site-header .mobile-menu:not([hidden]){display:block!important;inset:68px 0 0!important;overflow-y:auto}
+ html body:has(.site-header) .site-header .mobile-menu nav{max-width:756px!important}
+ html body:has(.site-header) :is(.quick-hero,.talisman-image-hero,.guide-image-hero,.home-image-hero){width:min(calc(100% - 64px),756px)!important;max-width:756px!important;margin-inline:auto!important}
+ html body:has(.site-header) :is(.page-layout,.quick-layout,.auth-shell,.mypage-grid){grid-template-columns:minmax(0,1fr)!important;gap:32px!important}
+ html body:has(.site-header) .service-visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+html body:has(.site-header) .site-header .mobile-menu[hidden]{display:none!important}

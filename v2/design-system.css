@@ -1,0 +1,110 @@
+/* Jungwoljae V2 — isolated foundation. Load on V2 pages only. */
+:root {
+  color-scheme:light;
+  --jw2-paper:#F7F3EC;
+  --jw2-surface:#FFFFFF;
+  --jw2-ink:#302723;
+  --jw2-brand:#543A3A;
+  --jw2-muted:#655C56;
+  --jw2-line:#DCD2C7;
+  --jw2-accent:#93613F;
+  --jw2-positive:#526A58;
+  --jw2-warning:#963F36;
+  --jw2-focus:#70513D;
+  --jw2-sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+  --jw2-serif:"Noto Serif KR","Nanum Myeongjo","Batang",serif;
+  --jw2-shell:756px;
+  --jw2-reading:720px;
+  --jw2-form:680px;
+  --jw2-gutter:32px;
+  --jw2-section:64px;
+  --jw2-radius:4px;
+  --jw2-control:52px;
+  --jw2-field-gap:8px;
+  --jw2-form-gap:24px;
+  --jw2-paragraph-gap:16px;
+  --jw2-chapter-gap:32px;
+  --jw2-border-control:#9B8D80;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--jw2-paper);scroll-padding-top:88px}
+body{margin:0;color:var(--jw2-ink);background:var(--jw2-paper);font:400 16px/1.75 var(--jw2-sans);letter-spacing:-.03em;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+img,svg{max-width:100%;height:auto;vertical-align:middle}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+:focus-visible{outline:2px solid var(--jw2-focus);outline-offset:4px}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-family:var(--jw2-serif);font-weight:600;line-height:1.35;letter-spacing:-.035em}
+h1{font-size:32px}
+h2{font-size:24px}
+h3{font-size:18px;line-height:1.5;font-weight:650}
+p+p{margin-top:var(--jw2-paragraph-gap)}
+.jw2-shell,.jw2-reading,.jw2-form{width:calc(100% - 2 * var(--jw2-gutter));margin-inline:auto;max-width:var(--jw2-shell)}
+.jw2-reading{max-width:var(--jw2-reading)}
+.jw2-form{max-width:var(--jw2-form)}
+.jw2-section{padding-block:var(--jw2-section)}
+.jw2-stack{display:grid;gap:24px}
+.jw2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.jw2-header{position:sticky;top:0;z-index:20;background:var(--jw2-paper);border-bottom:1px solid var(--jw2-line)}
+.jw2-header-inner{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.jw2-brand{display:inline-flex;align-items:center;gap:10px;color:var(--jw2-brand);font-weight:700;white-space:nowrap}
+.jw2-brand img{width:36px;height:36px;object-fit:contain}
+.jw2-nav{display:flex;align-items:center;gap:24px;flex-wrap:wrap;font-size:14px}
+.jw2-nav a[aria-current="page"]{font-weight:700;text-decoration:underline;text-underline-offset:6px}
+.jw2-button{display:inline-flex;align-items:center;justify-content:center;min-height:var(--jw2-control);padding:10px 20px;border:1px solid var(--jw2-brand);border-radius:var(--jw2-radius);background:var(--jw2-brand);color:#fff;font-size:15px;font-weight:600;text-align:center}
+.jw2-button:hover:not(:disabled){background:#432e2e}
+.jw2-button-secondary{background:transparent;color:var(--jw2-brand)}
+.jw2-button-secondary:hover:not(:disabled){background:#EEE7DD}
+.jw2-field{display:grid;gap:var(--jw2-field-gap);min-width:0}
+.jw2-field label,.jw2-label{font-size:14px;font-weight:650}
+.jw2-input{width:100%;min-width:0;min-height:var(--jw2-control);padding:10px 12px;border:1px solid var(--jw2-border-control);border-radius:var(--jw2-radius);background:var(--jw2-surface);font-size:16px}
+.jw2-input[aria-invalid="true"]{border-color:var(--jw2-warning)}
+.jw2-help{font-size:14px;color:var(--jw2-muted);line-height:1.6}
+.jw2-error{color:var(--jw2-warning);font-size:14px}
+.jw2-options{display:flex;flex-wrap:wrap;gap:12px 20px}
+.jw2-options label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.jw2-options input{accent-color:var(--jw2-brand);width:18px;height:18px}
+.jw2-service{display:block;padding:24px 0;border-top:1px solid var(--jw2-line)}
+.jw2-service:hover h3{text-decoration:underline;text-underline-offset:4px}
+.jw2-service p{margin-top:6px;color:var(--jw2-muted);font-size:15px}
+.jw2-report-section{padding:32px 0;border-top:1px solid var(--jw2-line)}
+.jw2-report-section h3{margin-bottom:12px}
+.jw2-report-section p{line-height:1.85}
+.jw2-report-intro{padding:32px 0 40px}
+.jw2-report-intro p{margin-top:16px}
+.jw2-notice{border-left:2px solid var(--jw2-accent);padding:8px 0 8px 16px;font-size:14px;color:var(--jw2-muted)}
+.jw2-footer{border-top:1px solid var(--jw2-line);padding:32px 0;font-size:14px;color:var(--jw2-muted)}
+.jw2-skip{position:fixed;left:12px;top:12px;z-index:100;transform:translateY(-150%);background:var(--jw2-brand);color:white;padding:8px 16px}
+.jw2-skip:focus{transform:none}
+@media(min-width:601px){.jw2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.jw2-nav{gap:16px}}
+@media(max-width:600px){:root{--jw2-gutter:20px;--jw2-section:40px}.jw2-grid{grid-template-columns:1fr;gap:0}.jw2-header-inner{min-height:60px;flex-wrap:wrap;gap:8px;padding-block:10px}.jw2-nav{width:100%;gap:12px;font-size:13px}.jw2-report-section{padding:24px 0}.jw2-stack{gap:20px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{.jw2-header,.jw2-footer,.jw2-button,.jw2-skip{display:none!important}body{background:#fff;color:#000}.jw2-reading{width:100%;max-width:none}.jw2-report-section{break-inside:avoid}}
+
+/* V2-27-05 shared spacing and navigation refinements */
+.jw2-nav a{display:inline-flex;align-items:center;min-height:44px;white-space:nowrap}.jw2-options input{flex:0 0 18px;margin:0}.jw2-options label{min-width:0;line-height:1.5}.jw2-button{max-width:100%;white-space:normal}.jw2-footer a:hover{text-decoration:underline;text-underline-offset:3px}.jw2-header-inner>*{min-width:0}
+@media(max-width:600px){html{scroll-padding-top:126px}.jw2-header-inner{display:grid;gap:0;grid-template-columns:minmax(0,1fr);padding-block:8px 2px}.jw2-brand img{width:30px;height:30px}.jw2-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:18px;padding-bottom:3px}.jw2-nav a{flex-shrink:0}.jw2-footer{padding:24px 0}}
+
+/* QA-03: shrinkable tracks and predictable touch targets. */
+.jw2-stack{grid-template-columns:minmax(0,1fr)}
+.jw2-stack>*,.jw2-grid>*{min-width:0}
+.jw2-header-inner .jw2-nav{min-width:0;max-width:100%}
+.jw2-nav a:focus-visible{outline-offset:-3px}
+.jw2-options label{max-width:100%;overflow-wrap:anywhere}
+.jw2-button{overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:360px){:root{--jw2-gutter:16px;--jw2-section:32px}.jw2-brand{font-size:15px}.jw2-nav{gap:14px}}
+
+/* V3-02 shared control and text standards */
+.jw2-input{line-height:1.5;max-width:100%}.jw2-input::placeholder{color:var(--jw2-muted);opacity:1}.jw2-input:focus{border-color:var(--jw2-brand)}.jw2-input:disabled{background:#F0EBE4;color:var(--jw2-muted)}.jw2-options label{font-size:15px;font-weight:400}.jw2-options input[type=checkbox],.jw2-options input[type=radio]{width:20px;height:20px;flex-basis:20px;accent-color:var(--jw2-brand)}.jw2-button{font-size:15px;line-height:1.5}.jw2-button:focus-visible,.jw2-input:focus-visible{outline-offset:2px}
+@media(max-width:600px){:root{--jw2-form-gap:20px;--jw2-paragraph-gap:14px;--jw2-chapter-gap:24px}}
+
+/* V3-06A Tablet First: identical editorial scale on tablet and desktop. */
+@media screen and (min-width:601px){:root{--jw2-gutter:32px;--jw2-section:48px}.jw2-stack{gap:var(--jw2-form-gap)}.jw2-reading h1,.jw2-form h1{font-size:32px}.jw2-report-section h2{font-size:24px}}
+@media screen and (max-width:600px){h1{font-size:26px}h2{font-size:21px}}
+.jw2-options label{display:flex;align-items:center;gap:10px;line-height:1.5}.jw2-options input[type=checkbox],.jw2-options input[type=radio]{flex:0 0 20px;width:20px;height:20px;margin:0;align-self:center}
+
+/* V3-17 tablet portrait reference: 820px viewport minus two 32px gutters. */
+@media screen and (min-width:601px){.jw2-header-inner{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:4px;padding-block:12px 4px}.jw2-header-inner .jw2-nav{justify-content:center;flex-wrap:wrap;gap:4px 18px}.jw2-brand{justify-self:center}html{scroll-padding-top:124px}}

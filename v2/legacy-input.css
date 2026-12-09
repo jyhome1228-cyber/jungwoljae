@@ -1,0 +1,14 @@
+/* V3-06D transitional legacy layout */
+body[data-jw2-legacy] .container,body[data-jw2-legacy] .wide-container{max-width:756px;margin-inline:auto}
+body[data-jw2-legacy] .page-layout,body[data-jw2-legacy] .quick-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:32px!important;max-width:680px;margin-inline:auto}
+body[data-jw2-legacy] .page-layout>*,body[data-jw2-legacy] .quick-layout>*{min-width:0;width:100%;max-width:100%}
+body[data-jw2-legacy] .jw2-form,body[data-jw2-legacy] .quick-form{width:100%;max-width:680px;margin:0 auto;padding:0;border:0;box-shadow:none;background:transparent}
+body[data-jw2-legacy] .quick-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+body[data-jw2-legacy] .quick-field.full{grid-column:1/-1}
+body[data-jw2-legacy] .quick-field>input:not([type=checkbox]),body[data-jw2-legacy] .quick-field>select{box-sizing:border-box;width:100%;height:52px;min-height:52px;border:1px solid #9B8D80;border-radius:4px;font-size:16px;background:white;padding:10px 12px}
+body[data-jw2-legacy] .quick-check,body[data-jw2-legacy] .quick-consent{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;column-gap:10px;min-height:44px;padding-block:10px;font-size:15px;line-height:24px;font-weight:400}
+body[data-jw2-legacy] .quick-check input,body[data-jw2-legacy] .quick-consent input{width:20px;height:20px;min-width:20px;margin:2px 0 0;accent-color:#543A3A}
+body[data-jw2-legacy] .quick-submit button{min-height:52px;width:100%;border-radius:4px}
+body[data-jw2-legacy] [hidden]{display:none!important}
+body[data-jw2-legacy] .quick-result{max-width:720px;width:100%;margin-inline:auto}
+@media(max-width:480px){body[data-jw2-legacy] .quick-fields{grid-template-columns:minmax(0,1fr);gap:20px}}
