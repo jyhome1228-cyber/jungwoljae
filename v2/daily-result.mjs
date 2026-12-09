@@ -4,7 +4,7 @@ import {generateDailyReport,reportToText} from './daily-report.mjs';
 import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs';
 import {auditReport} from './report-quality.mjs';
 import {seoulDate} from './calculation-rules.mjs';
-import {buildReadingRecord,saveReading} from './member-records.mjs';
+import {buildReadingRecord} from './member-records.mjs';
 const root=document.querySelector('[data-fortune-result]');
 const status=root.querySelector('[data-status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]');
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -38,7 +38,7 @@ async function run(){
   reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';if(saveButton){saveButton.disabled=false;saveButton.textContent='정월록에 저장';}
+  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
   void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
  }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
@@ -46,12 +46,5 @@ async function run(){
 }
 root.querySelector('[data-retry]').addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record||!reportText)return;try{await navigator.clipboard.writeText(reportText);status.textContent='운세 내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 인쇄 기능을 이용해 주세요.';}});
-const saveButton=root.querySelector('[data-save-reading]');
-saveButton?.addEventListener('click',async()=>{
- if(!record||!recordId||saveButton.disabled)return;
- saveButton.disabled=true;status.textContent='기록을 저장하고 있습니다.';
- try{const id=await saveReading(record,recordId);if(activeAttempt)void recordStage(activeService,'saved',activeAttempt);status.textContent='정월록에 저장했습니다. ';const a=node('a','저장한 기록 보기');a.href='./archive.html?reading='+encodeURIComponent(id);status.append(a);saveButton.textContent='저장 완료';}
- catch(e){if(activeAttempt)void recordStage(activeService,'save-failed',activeAttempt,e.message==='login-required'?'login':'storage');saveButton.disabled=false;if(e.message==='login-required'){status.textContent='기록을 저장하려면 로그인해 주세요. ';const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./fortune-result.html');status.append(a);}else status.textContent='기록을 저장하지 못했습니다. 연결 상태를 확인해 주세요.';}
-});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
 run();
