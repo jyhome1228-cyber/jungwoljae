@@ -2,8 +2,7 @@ import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs';
 import {auditService} from './service-quality.mjs';
-import {saveReading} from './member-records.mjs';
-const root=document.querySelector('[data-work-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]'),save=root.querySelector('[data-save]');
+const root=document.querySelector('[data-work-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,attempt=null;
 const contexts={employee:'직장인',business:'사업자',freelancer:'프리랜서',jobseeker:'취업·이직 준비',student:'학생',general:'상황 미선택'};
@@ -14,7 +13,7 @@ function render(r){
  const groups=[['선택한 관심 분야',r.sections.filter(x=>x.id.startsWith('focus-'))],['명리에서 보는 일과 재물',r.sections.filter(x=>!x.id.startsWith('focus-')&&!x.evidenceIds.includes('user.context'))],['현재 직업 상황에 맞춘 참고 내용',r.sections.filter(x=>x.evidenceIds.includes('user.context'))]];
  for(const [title,sections] of groups){if(!sections.length)continue;const group=node('section','','jw2-report-section');group.append(node('h2',title));for(const s of sections){const a=node('article','','jw2-work-detail');a.append(node('h3',s.title));for(const p of s.paragraphs)a.append(node('p',p));group.append(a);}f.append(group);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
- output.replaceChildren(f);output.hidden=false;actions.hidden=false;save.disabled=false;save.textContent='정월록에 저장';
+ output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('work-money','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='일과 재물운을 준비하고 있습니다.';
@@ -34,5 +33,4 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
-save.addEventListener('click',async()=>{if(!record||save.disabled)return;save.disabled=true;try{const saved=await saveReading(record,id);void recordStage('work-money','saved',attempt);status.textContent='정월록에 저장했습니다. ';const a=node('a','기록 보기');a.href='./archive.html?reading='+encodeURIComponent(saved);status.append(a);save.textContent='저장 완료';}catch(e){void recordStage('work-money','save-failed',attempt,e.message==='login-required'?'login':'storage');save.disabled=false;status.textContent=e.message==='login-required'?'로그인 후 저장할 수 있습니다.':'저장하지 못했습니다. 다시 시도해 주세요.';if(e.message==='login-required'){const a=node('a','로그인');a.href='./login.html?next='+encodeURIComponent('./work-money-result.html');status.append(' ',a);}}});
 run();
