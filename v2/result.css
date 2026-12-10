@@ -212,3 +212,12 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
 [data-fortune-result] .jw4-share-button:hover{background:#F2DA00;color:#302723}
 .jw4-share-button span{font-size:12px;font-weight:400}
 @media print{[data-fortune-result] .jw4-reading-analysis{background:#F7F4EF;padding:3mm;margin-top:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}[data-fortune-result] .jw4-reading-card .jw4-reading-analysis p{font-size:9pt;line-height:1.6}[data-fortune-result] .jw2-result-details{background:none;padding:0}}
+
+/* Collapsible evidence: native keyboard accessible details. */
+[data-fortune-result] .jw4-reading-analysis{padding:0 16px}
+[data-fortune-result] .jw4-reading-analysis summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;cursor:pointer;list-style:none;font-size:14px;font-weight:600;color:#543A3A}
+[data-fortune-result] .jw4-reading-analysis summary::-webkit-details-marker{display:none}
+[data-fortune-result] .jw4-reading-analysis summary::after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px;flex-shrink:0}
+[data-fortune-result] .jw4-reading-analysis[open] summary::after{transform:rotate(225deg)}
+[data-fortune-result] .jw4-reading-analysis[open]{padding-bottom:16px}
+@media print{[data-fortune-result] .jw4-reading-analysis summary::after{display:none}[data-fortune-result] .jw4-reading-analysis summary{min-height:0;margin-bottom:2mm}}
