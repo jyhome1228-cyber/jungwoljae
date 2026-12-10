@@ -17,7 +17,7 @@ try{
   await setDoc(doc(db,'users','qa-owner'),{name:'synthetic fixture'});
  });
  const anon=env.unauthenticatedContext().firestore(),owner=env.authenticatedContext('qa-owner').firestore(),other=env.authenticatedContext('qa-other').firestore(),admin=env.authenticatedContext('qa-admin').firestore();
- const services=['today','tomorrow','guide','saju','compatibility','work-money','annual'];
+ const services=SERVICES;
  const stages=['request','calculated','partial','failed','rendered','saved','save-failed'];
  for(const service of services){
   const attempt='qa-fixture-'+service+'-000001';
@@ -71,7 +71,7 @@ for(const service of SERVICES){
  check(await writer(service,'save-failed',partial,'login'),'save failure');
 }
 const persisted=(await getDocs(collection(admin,'reading_events_v2'))).docs.map(d=>d.data()).filter(d=>attempts.has(d.attempt));
-check(persisted.length===70,'persisted writer events');
+check(persisted.length===SERVICES.length*10,'persisted writer events');
 const summary=summarizeTelemetry(persisted);
 for(const service of SERVICES){
  const c=summary.services[service];
