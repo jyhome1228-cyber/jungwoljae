@@ -12,3 +12,5 @@ body[data-jw2-legacy] .quick-submit button{min-height:52px;width:100%;border-rad
 body[data-jw2-legacy] [hidden]{display:none!important}
 body[data-jw2-legacy] .quick-result{max-width:720px;width:100%;margin-inline:auto}
 @media(max-width:480px){body[data-jw2-legacy] .quick-fields{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+@media screen{body[data-jw2-legacy] .quick-field>input:not([type=checkbox]),body[data-jw2-legacy] .quick-field>select{border-radius:8px;border-color:#D8D2CA;background:#FAF9F7}body[data-jw2-legacy] .quick-submit button{min-height:54px;border-radius:8px}}
