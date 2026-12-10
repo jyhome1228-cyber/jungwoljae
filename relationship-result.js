@@ -1,17 +1,11 @@
 import { calculateFourPillars } from 'https://cdn.jsdelivr.net/npm/manseryeok@2.0.0/+esm';
-import { firebaseConfig } from './firebase-config.js?v=20260907-1645';
-import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js';
 
 const raw=sessionStorage.getItem('jungwoljae_relationship_input');
 if(!raw){location.href='./relationship.html';throw new Error('missing relationship input');}
 const input=JSON.parse(raw);
 const root=document.querySelector('[data-relationship-result]');
 const $=s=>root.querySelector(s);
-const app=getApps().length?getApp():initializeApp(firebaseConfig);
-const auth=getAuth(app);const db=getFirestore(app);
-let currentUser=null,saved=false,resultData=null;
+let resultData=null;
 
 const stemElement={갑:'wood',을:'wood',병:'fire',정:'fire',무:'earth',기:'earth',경:'metal',신:'metal',임:'water',계:'water'};
 const branchElement={인:'wood',묘:'wood',사:'fire',오:'fire',진:'earth',술:'earth',축:'earth',미:'earth',신:'metal',유:'metal',자:'water',해:'water'};
@@ -98,7 +92,5 @@ function render(d){
 }
 try{resultData=calc();render(resultData);}catch(error){root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
 
-const copyBtn=$('[data-copy]'),pdfBtn=$('[data-pdf]'),saveBtn=$('[data-save]'),actionStatus=$('[data-action-status]');
+const copyBtn=$('[data-copy]'),pdfBtn=$('[data-pdf]'),actionStatus=$('[data-action-status]');
 copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});pdfBtn.addEventListener('click',()=>window.print());
-onAuthStateChanged(auth,user=>{currentUser=user;saveBtn.textContent=!user?'로그인 후 저장':saved?'저장 완료':'마이페이지에 저장';});
-saveBtn.addEventListener('click',async()=>{if(saved){actionStatus.innerHTML='이미 저장된 분석입니다. <a href="./mypage.html">마이페이지에서 보기</a>';return;}if(!currentUser){location.href='./login.html?next=./relationship-result.html';return;}saveBtn.disabled=true;saveBtn.textContent='저장 중…';try{const data={type:'relationship',title:`${input.name}님의 연애와 인연`,input,summary:summary(resultData),dayStem:resultData.dayStem,dayBranch:resultData.dayBranch,strongest:elementInfo[resultData.strongest].name,weakest:elementInfo[resultData.weakest].name,relationshipStatus:input.relationshipStatus,yearFlow:resultData.yearFlow,reportText:reportText(resultData),createdAt:serverTimestamp()};const ref=await addDoc(collection(db,'users',currentUser.uid,'readings'),data);saved=true;saveBtn.textContent='저장 완료';actionStatus.innerHTML=`정월록과 마이페이지에 저장했습니다. <a href="./archive.html?reading=${encodeURIComponent(ref.id)}">저장한 분석 보기</a>`;}catch(e){saveBtn.disabled=false;saveBtn.textContent='마이페이지에 저장';actionStatus.textContent='저장하지 못했습니다. 잠시 후 다시 시도해주세요.';}});
