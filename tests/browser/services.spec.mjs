@@ -239,3 +239,15 @@ for(const service of ['fortune','tomorrow'])test(service+' Korean mobile wrappin
  await accordions.first().locator('summary').click();await expect(accordions.first()).toHaveJSProperty('open',false);
  await width(page);
 });
+
+test('V5 pair report actions, evidence and responsive layout',async({page})=>{
+ await page.goto('/compatibility.html');const form=page.locator('main form');
+ for(const person of await form.locator('[data-person]').all())await profile(person,'data-field');
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const notes=page.locator('.jw4-reading-analysis');await expect(notes).toHaveCount(11);
+ await expect(page.locator('.jw4-action-group.recommended li')).toHaveCount(33);
+ await expect(page.locator('.jw4-action-group.avoid li')).toHaveCount(33);
+ for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
+ await expect(page.locator('[data-share]')).toBeVisible();await width(page);
+});
