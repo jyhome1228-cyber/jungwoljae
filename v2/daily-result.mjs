@@ -1,3 +1,4 @@
+import {dailyIndices,indicesToText} from './daily-indices.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs';
 import {generateDailyReport,reportToText} from './daily-report.mjs';
@@ -12,7 +13,7 @@ let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
-function render(core,preparation){
+function render(core,preparation,indices){
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
@@ -21,6 +22,20 @@ function render(core,preparation){
  const pdf=node('button','PDF 저장','jw2-button jw2-button-secondary jw4-top-pdf');pdf.type='button';pdf.addEventListener('click',()=>window.print());heading.append(headingCopy,pdf);intro.append(heading);
  const hero=node('div','','jw4-daily-hero');hero.append(node('p',input.mode==='tomorrow'?'내일의 한마디':'오늘의 한마디','jw4-hero-label'),node('h2',core.headline),node('p',input.name+'님을 위한 운세 리포트','jw4-hero-name'));intro.append(hero);
  fragment.append(intro);
+ const dashboard=node('section','','jw4-index-panel');dashboard.setAttribute('aria-label','운세 참고 지표');
+ dashboard.append(node('h2','운세 한눈에 보기'));
+ const grid=node('div','','jw4-index-grid'),overall=indices.rows.find(r=>r.id==='overall');
+ const dial=node('div','','jw4-index-dial');
+ const ring=node('div','','jw4-index-ring');ring.style.setProperty('--index-progress',(overall.score??0)+'%');
+ const inner=node('div','','jw4-index-ring-inner');inner.append(node('span','총운'),node('strong',overall.score===null?'—':String(overall.score)),node('small',overall.score===null?'미산정':'/ 100'));ring.append(inner);
+ dial.append(ring,node('p',overall.description,'jw4-index-description'));grid.append(dial);
+ const list=node('div','','jw4-index-bars');
+ for(const row of indices.rows.filter(r=>r.id!=='overall')){
+  const item=node('div','','jw4-index-row'),line=node('div','','jw4-index-row-label');
+  line.append(node('span',row.label),node('span',row.score===null?'미산정':String(row.score),'jw4-index-value'));
+  const track=node('div','','jw4-index-track');if(row.score!==null){const bar=node('div','','jw4-index-fill');bar.style.width=row.score+'%';track.append(bar);track.setAttribute('role','meter');track.setAttribute('aria-label',row.label+' 참고 지표');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(row.score));}else track.setAttribute('aria-hidden','true');
+  item.append(line,track,node('p',row.description,'jw4-index-description'));list.append(item);
+ }grid.append(list);dashboard.append(grid,node('p',indices.notice,'jw4-index-note'));fragment.append(dashboard);
  const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
  const nav=node('nav','','jw2-result-nav jw4-section-nav');nav.setAttribute('aria-label','운세 영역');
  for(const [index,section] of core.sections.entries()){const a=node('a',section.label);a.href='#reading-'+section.id;if(index===0)a.setAttribute('aria-current','location');a.addEventListener('click',()=>{for(const link of nav.querySelectorAll('a'))link.removeAttribute('aria-current');a.setAttribute('aria-current','location');});nav.append(a);}fragment.append(nav);
@@ -42,10 +57,11 @@ async function run(){
   const tomorrow=input.mode==='tomorrow'?generateTomorrowReport(data,{now}):null;
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
-  reportText=(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
+  const indices=dailyIndices(core);
+  reportText=indicesToText(indices)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation,indices);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
   void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
  }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
