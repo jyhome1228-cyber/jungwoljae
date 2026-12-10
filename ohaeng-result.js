@@ -1,3 +1,4 @@
+import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import { calculateFourPillars } from 'https://cdn.jsdelivr.net/npm/manseryeok@2.0.0/+esm';
 
 const inputRaw=sessionStorage.getItem('jungwoljae_ohaeng_input');
@@ -141,11 +142,13 @@ function render(data){
   $('[data-evidence]').innerHTML=evidence(data);
 }
 
+const attempt=newAttempt();let phase='calculator';void recordStage('ohaeng','request',attempt);
 try{
   reportData=calc();
+  void recordStage('ohaeng','calculated',attempt);phase='render';
   render(reportData);
-}catch(error){
-  root.innerHTML=`<div class="result-container"><section class="report-section"><p class="section-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">오행 계산을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력한 날짜가 지원 범위를 벗어났거나 음력 정보가 올바르지 않을 수 있습니다. 입력 정보를 다시 확인해주세요.</p><a href="./ohaeng.html" class="result-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;
+  void recordStage('ohaeng','rendered',attempt);
+}catch(error){void recordStage('ohaeng','failed',attempt,phase);root.innerHTML=`<div class="result-container"><section class="report-section"><p class="section-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">오행 계산을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력한 날짜가 지원 범위를 벗어났거나 음력 정보가 올바르지 않을 수 있습니다. 입력 정보를 다시 확인해주세요.</p><a href="./ohaeng.html" class="result-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;
   throw error;
 }
 
