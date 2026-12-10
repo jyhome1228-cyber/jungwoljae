@@ -1,3 +1,4 @@
+import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs';
 import {mountBasicProfile} from './v2/basic-profile-controls.mjs';
 
@@ -176,13 +177,15 @@ function runMoving(){
 
 form.addEventListener('submit',async e=>{
   e.preventDefault();const submit=form.querySelector('[type=submit]');if(submit.disabled)return;result.hidden=true;status.textContent='';
+  let attempt=null,phase='calculator';const service=tool==='moving'?'moving-day':tool;
   try{
     if(!form.elements.consent.checked)throw Error('정보 사용에 동의해 주세요.');
-    currentProfile=profile.read();submit.disabled=true;status.textContent='계산하고 있습니다.';
-    calculateFourPillars=await loadCalculator();const data=calculateNatalInput(currentProfile,calculateFourPillars);const p=data.natal.day;verifiedNatal={pillar:p,stem:[...p][0],branch:[...p][1]};status.textContent='';
+    currentProfile=profile.read();if(service!=='tomorrow'){attempt=newAttempt();void recordStage(service,'request',attempt);}submit.disabled=true;status.textContent='계산하고 있습니다.';
+    calculateFourPillars=await loadCalculator();const data=calculateNatalInput(currentProfile,calculateFourPillars);const p=data.natal.day;verifiedNatal={pillar:p,stem:[...p][0],branch:[...p][1]};status.textContent='';if(attempt)void recordStage(service,data.natal.year&&data.natal.month?'calculated':'partial',attempt);phase='render';
     if(tool==='tomorrow')runTomorrow();
     else if(tool==='lucky-number')runLucky();
     else if(tool==='important-day')runImportant();
     else if(tool==='moving')runMoving();
-  }catch(err){console.error(err);status.textContent=err instanceof RangeError||err.message==='정보 사용에 동의해 주세요.'?err.message:'입력 정보와 날짜를 다시 확인해 주세요.';}finally{submit.disabled=false;}
+    if(attempt)void recordStage(service,result.hidden?'failed':'rendered',attempt,result.hidden?'render':'none');
+  }catch(err){if(attempt)void recordStage(service,'failed',attempt,phase);console.error(err);status.textContent=err instanceof RangeError||err.message==='정보 사용에 동의해 주세요.'?err.message:'입력 정보와 날짜를 다시 확인해 주세요.';}finally{submit.disabled=false;}
 });
