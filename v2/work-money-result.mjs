@@ -1,3 +1,4 @@
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs';
@@ -13,6 +14,7 @@ function render(r){
  const groups=[['선택한 관심 분야',r.sections.filter(x=>x.id.startsWith('focus-'))],['명리에서 보는 일과 재물',r.sections.filter(x=>!x.id.startsWith('focus-')&&!x.evidenceIds.includes('user.context'))],['현재 직업 상황에 맞춘 참고 내용',r.sections.filter(x=>x.evidenceIds.includes('user.context'))]];
  for(const [title,sections] of groups){if(!sections.length)continue;const group=node('section','','jw2-report-section');group.append(node('h2',title));for(const s of sections){const a=node('article','','jw2-work-detail');a.append(node('h3',s.title));for(const p of s.paragraphs)a.append(node('p',p));group.append(a);}f.append(group);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
+ upgradeReport(f,{title:'일과 재물',summary:'나의 일과 재물운',facts:[['현재 상황',contexts[r.context]],['관심 분야',r.focus.map(k=>FOCUS_LABELS[k]).join(' · ')||'전체 분야']]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -33,4 +35,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+bindReportPDF(root,'일과 재물');
 run();
