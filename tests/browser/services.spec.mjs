@@ -189,3 +189,21 @@ test('homepage tablet portrait shell stays identical on larger screens',async({p
  if(viewport>=820){for(const item of [hero,header,services,footer]){const b=await item.boundingBox();expect(b.width).toBeCloseTo(756,0);expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);}}
  if(viewport>=761){expect(await page.locator('.jw2-home-copy').evaluate(e=>getComputedStyle(e).paddingLeft)).toBe('32px');expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(2);}
 });
+
+test('daily PDF actual Chromium export',async({page,browserName},testInfo)=>{
+ test.skip(browserName!=='chromium','PDF export API is Chromium only');
+ await page.goto('/fortune.html');const form=page.locator('main form');await profile(form);
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ await page.emulateMedia({media:'print'});
+ await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+ await expect(page.locator('.jw4-print-brand')).toBeVisible();
+ await expect(page.locator('.jw4-lucky-ball')).toHaveCount(6);
+ await expect(page.locator('.jw4-reading-card')).toHaveCount(6);
+ await expect(page.locator('.jw2-result-details')).toHaveJSProperty('open',true);
+ const pdf=await page.pdf({path:testInfo.outputPath('synthetic-daily-report.pdf'),format:'A4',preferCSSPageSize:true,printBackground:true});
+ expect(pdf.subarray(0,5).toString()).toBe('%PDF-');expect(pdf.length).toBeGreaterThan(5000);
+ await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+ await page.emulateMedia({media:'screen'});
+ await expect(page.locator('.jw4-print-brand')).toBeHidden();
+});
