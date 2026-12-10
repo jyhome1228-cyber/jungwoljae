@@ -14,14 +14,21 @@ function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
 function render(core,preparation){
  const fragment=document.createDocumentFragment();
- const intro=node('section','','jw2-report-intro');intro.append(node('p',core.targetDate,'jw2-help'),node('h1',input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),node('p',core.headline,'jw2-daily-summary'));
+ const intro=node('section','','jw2-report-intro jw4-daily-intro');
+ const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
+ const heading=node('div','','jw4-result-heading'),headingCopy=node('div','','jw4-heading-copy');
+ headingCopy.append(node('p',date,'jw4-result-date'),node('h1',input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'));
+ const pdf=node('button','PDF 저장','jw2-button jw2-button-secondary jw4-top-pdf');pdf.type='button';pdf.addEventListener('click',()=>window.print());heading.append(headingCopy,pdf);intro.append(heading);
+ const hero=node('div','','jw4-daily-hero');hero.append(node('p',input.mode==='tomorrow'?'내일의 한마디':'오늘의 한마디','jw4-hero-label'),node('h2',core.headline),node('p',input.name+'님을 위한 운세 리포트','jw4-hero-name'));intro.append(hero);
+ fragment.append(intro);
  const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
- intro.append(node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이','jw2-help'));
- const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'));for(const text of limits)disclosure.append(node('p',text));intro.append(disclosure);fragment.append(intro);
- const nav=node('nav','','jw2-result-nav');nav.setAttribute('aria-label','운세 영역');for(const s of core.sections){const a=node('a',s.label);a.href='#reading-'+s.id;nav.append(a);}fragment.append(nav);
- for(const s of core.sections){const section=node('article','','jw2-report-section');section.id='reading-'+s.id;section.append(node('p',s.label,'jw2-result-label'),node('h2',s.headline));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
+ const nav=node('nav','','jw2-result-nav jw4-section-nav');nav.setAttribute('aria-label','운세 영역');
+ for(const [index,section] of core.sections.entries()){const a=node('a',section.label);a.href='#reading-'+section.id;if(index===0)a.setAttribute('aria-current','location');a.addEventListener('click',()=>{for(const link of nav.querySelectorAll('a'))link.removeAttribute('aria-current');a.setAttribute('aria-current','location');});nav.append(a);}fragment.append(nav);
+ const chapters=node('div','','jw4-chapters');
+ for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));chapters.append(article);}fragment.append(chapters);
+ const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'),node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이'));for(const text of limits)disclosure.append(node('p',text));
  if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
- fragment.append(node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
+ fragment.append(disclosure,node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;activeAttempt=null;activeService=null;record=null;reportText='';output.hidden=true;actions.hidden=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
