@@ -116,10 +116,32 @@ class PageParser(HTMLParser):
 
 
 js_files = sorted(
-    p for p in ROOT.rglob("*.js")
+    p for p in ROOT.rglob("*")
+    if p.is_file() and p.suffix in {".js", ".mjs"}
     if not any(part in SKIP_DIRS for part in p.parts)
 )
 js_by_name = {p.name: p.read_text(encoding="utf-8") for p in js_files}
+
+def module_graph(entry: Path) -> str:
+    """Inspect local module imports, resolving paths relative to the importer."""
+    seen = set()
+    parts = []
+    def visit(path):
+        if path in seen or not path.is_file() or path.suffix not in {".js", ".mjs"}:
+            return
+        seen.add(path)
+        source = path.read_text(encoding="utf-8")
+        parts.append(source)
+        for value in re.findall(r"""(?:from\s+|import\(\s*|import\s+)['"](\.[^'"]+)['"]""", source):
+            target = local_target(path, value)
+            if target is not None:
+                if not target.is_file():
+                    errors.append(f"{rel(path)}: missing imported module {value}")
+                else:
+                    visit(target)
+    visit(entry)
+    return "\n".join(parts)
+
 app_dynamic_scripts = [
     "auth.js", "qa-hardening.js", "basic-profile.js", "quick-profile.js",
     "birth-input-unified.js", "birth-time-unified.js", "gender-unified.js",
@@ -184,7 +206,16 @@ for page in html_files:
         if src.startswith("./"):
             script_names.append(urlsplit(src).path.split("/")[-1])
 
-    action_text = "\n".join(js_by_name.get(name, "") for name in script_names)
+    action_text = "\n".join(module_graph(target) for script in parser.scripts
+                            if (target := local_target(page, script.get("src", ""))) is not None)
+    for value in re.findall(r"""import\(\s*['"](\.[^'"]+)['"]""", text):
+        target = local_target(page, value)
+        if target is not None:
+            if not target.is_file():
+                errors.append(f"{rel(page)}: missing result entry {value}")
+            else:
+                script_names.append(target.name)
+                action_text += "\n" + module_graph(target)
     if "app.js" in script_names:
         action_text += "\n" + "\n".join(js_by_name.get(name, "") for name in app_dynamic_scripts)
     for match in re.finditer(r'<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)[^>]*>(.*?)</script>', text, re.I | re.S):
@@ -237,7 +268,26 @@ for page in html_files:
         "서비스 종료" in text or "location.replace('./index.html')" in text
     )
     is_result_page = (page.name.endswith("-result.html") or page.name == "compatibility-report.html") and not retired_result
-    if is_result_page:
+    v2_result_entries = {
+        "fortune-result.html": "daily-result.mjs",
+        "saju-result.html": "natal-result.mjs",
+        "compatibility-report.html": "compatibility-result.mjs",
+        "work-money-result.html": "work-money-result.mjs",
+        "annual-result.html": "annual-result.mjs",
+        "guide-result.html": "guide-result.mjs",
+    }
+    v2_result = is_result_page and page.name in v2_result_entries and v2_result_entries[page.name] in script_names
+    if v2_result:
+        if "analytics.js" not in script_names:
+            errors.append(f"{rel(page)}: result page must load analytics.js directly")
+        if "result-watchdog.js" not in script_names:
+            errors.append(f"{rel(page)}: V2 result missing watchdog")
+        for marker in ("recordStage", "data-final-state", "failed", "rendered"):
+            if marker not in action_text and marker not in text:
+                errors.append(f"{rel(page)}: V2 result missing lifecycle marker {marker}")
+        if "aria-busy" not in action_text or "data-report" not in text:
+            errors.append(f"{rel(page)}: V2 result missing accessible loading state")
+    if is_result_page and not v2_result:
         if "analytics.js" not in script_names:
             errors.append(f"{rel(page)}: result page must load analytics.js directly")
         if "reading-event.js" not in script_names:
