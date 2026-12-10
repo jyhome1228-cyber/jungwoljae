@@ -96,3 +96,22 @@ body:has([data-fortune-result]){background:#fff;color:#302723}
 @media screen and (max-width:600px){.jw4-index-panel{padding:18px}.jw4-index-grid{grid-template-columns:106px minmax(0,1fr);gap:16px}.jw4-index-ring{width:100px}.jw4-index-ring-inner{width:84px}.jw4-index-ring-inner strong{font-size:27px}}
 @media screen and (max-width:360px){.jw4-index-grid{grid-template-columns:minmax(0,1fr);gap:20px}}
 @media print{.jw4-index-panel{break-inside:avoid;padding:12px 0;border:0}.jw4-index-grid{grid-template-columns:138px minmax(0,1fr)}.jw4-index-ring,.jw4-index-track,.jw4-index-fill{print-color-adjust:exact;-webkit-print-color-adjust:exact}.jw4-index-ring{border:1px solid #D8D2CA}}
+
+/* V4-04: compact daily lucky elements */
+.jw4-lucky-keywords{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.jw4-lucky-keywords span{font-size:12px;line-height:1.5;padding:4px 10px;border:1px solid #ffffff55;border-radius:20px;color:#fff}
+.jw4-lucky-panel{margin:0 0 20px;min-width:0}
+[data-fortune-result] .jw4-lucky-panel h2{font-size:19px;color:#302723;margin:0 0 14px}
+.jw4-lucky-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.jw4-lucky-card{padding:18px;border-radius:10px;background:#F7F4EF;min-width:0}
+.jw4-lucky-number-card{grid-column:1/-1}
+[data-fortune-result] .jw4-lucky-card h3{font-size:13px;font-weight:500;color:#655C56;margin:0 0 12px}
+.jw4-lucky-card strong{font-size:15px;color:#302723;font-weight:650;line-height:1.6}
+.jw4-lucky-balls{display:flex;flex-wrap:wrap;gap:8px}
+.jw4-lucky-ball{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid #DCD2C7;font-size:17px;font-weight:650;color:#543A3A;font-variant-numeric:tabular-nums}
+.jw4-lucky-ball.is-center{background:#543A3A;color:white;border-color:#543A3A}
+.jw4-lucky-card .jw4-lucky-small{font-size:12px;color:#655C56;margin-top:10px}
+.jw4-lucky-color{display:flex;align-items:center;gap:10px}.jw4-lucky-swatch{width:28px;height:28px;flex-shrink:0;border-radius:50%;border:1px solid #30272322}
+.jw4-lucky-panel .jw4-index-note{font-size:12px;line-height:1.6;color:#655C56;margin:12px 0 0}
+@media screen and (max-width:600px){.jw4-lucky-card{padding:15px}.jw4-lucky-ball{width:34px;height:34px;font-size:15px}.jw4-lucky-balls{gap:6px}}
+@media print{.jw4-lucky-panel{break-inside:avoid}.jw4-lucky-card,.jw4-lucky-ball,.jw4-lucky-swatch{print-color-adjust:exact;-webkit-print-color-adjust:exact}.jw4-lucky-card{border:1px solid #DCD2C7}}
