@@ -115,7 +115,7 @@ service cloud.firestore {
     match /reading_events_v2/{eventId} {
       allow create: if request.resource.data.keys().hasOnly(['service','stage','attempt','errorCode','version','createdAt'])
         && request.resource.data.keys().hasAll(['service','stage','attempt','errorCode','version','createdAt'])
-        && (request.resource.data.get('service', '') == 'today' || request.resource.data.get('service', '') == 'tomorrow' || request.resource.data.get('service', '') == 'guide' || request.resource.data.get('service', '') == 'saju' || request.resource.data.get('service', '') == 'compatibility' || request.resource.data.get('service', '') == 'work-money' || request.resource.data.get('service', '') == 'annual')
+        && (request.resource.data.get('service', '') == 'today' || request.resource.data.get('service', '') == 'tomorrow' || request.resource.data.get('service', '') == 'guide' || request.resource.data.get('service', '') == 'saju' || request.resource.data.get('service', '') == 'compatibility' || request.resource.data.get('service', '') == 'work-money' || request.resource.data.get('service', '') == 'annual' || request.resource.data.get('service', '') in ['ohaeng','relationship','lucky-number','important-day','moving-day'])
         && (request.resource.data.stage == 'request' || request.resource.data.stage == 'calculated' || request.resource.data.stage == 'partial' || request.resource.data.stage == 'failed' || request.resource.data.stage == 'rendered' || request.resource.data.stage == 'saved' || request.resource.data.stage == 'save-failed')
         && request.resource.data.attempt is string
         && request.resource.data.attempt.matches('^[a-zA-Z0-9_-]{16,80}$')
