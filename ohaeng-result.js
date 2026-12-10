@@ -1,20 +1,11 @@
 import { calculateFourPillars } from 'https://cdn.jsdelivr.net/npm/manseryeok@2.0.0/+esm';
-import { firebaseConfig } from './firebase-config.js?v=20260907-1645';
-import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
-import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js';
 
 const inputRaw=sessionStorage.getItem('jungwoljae_ohaeng_input');
 if(!inputRaw){location.href='./ohaeng.html';throw new Error('missing input');}
 const input=JSON.parse(inputRaw);
 const root=document.querySelector('[data-ohaeng-result]');
 const $=(s)=>root.querySelector(s);
-const app=getApps().length?getApp():initializeApp(firebaseConfig);
-const auth=getAuth(app);
-const db=getFirestore(app);
-let currentUser=null;
 let reportData=null;
-let saved=false;
 
 const elementInfo={
   wood:{key:'목',hanja:'木',name:'목',keywords:'확장 · 시작 · 방향',base:'새로운 방향을 만들고 자라나게 하는 힘입니다.',strong:'새로운 일을 시작하고 방향을 잡는 과정에서 힘이 잘 붙는 편입니다. 다만 너무 앞서가면 시작에 비해 정리와 마무리가 늦어질 수 있습니다.',weak:'새로운 방향을 잡거나 먼저 움직이는 일에 에너지가 더 필요할 수 있습니다. 작은 시작을 분명하게 정하고 반복 가능한 방식으로 이어가는 것이 도움이 됩니다.'},
@@ -134,7 +125,7 @@ function render(data){
   $('[data-summary-name]').textContent=input.name;
   $('[data-summary]').textContent=buildSummary(data);
   $('[data-meta]').innerHTML=`<span>${input.birthDate}</span><span>${input.calendarType==='lunar'?'음력':'양력'}</span><span>${data.timeKnown?input.birthTime:'출생시간 미입력'}</span><span>균형 지표 ${data.balance}/100</span>`;
-  $('[data-element-chart]').innerHTML=data.order.map(k=>`<div class="element-bar"><div class="label"><span class="hanja">${elementInfo[k].hanja}</span>${elementInfo[k].name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,data.pct[k]*3.4)}%"></div></div><div class="score">${data.pct[k]}%</div></div>`).join('');
+  $('[data-element-chart]').innerHTML=data.order.map(k=>`<div class="element-bar"><div class="label"><span class="hanja">${elementInfo[k].hanja}</span>${elementInfo[k].name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,data.pct[k])}%"></div></div><div class="score">${data.pct[k]}%</div></div>`).join('');
   $('[data-element-cards]').innerHTML=Object.keys(elementInfo).map(k=>`<article class="element-card"><strong>${elementInfo[k].hanja} ${elementInfo[k].name} · ${elementInfo[k].keywords}</strong><p>${elementInfo[k].base}</p></article>`).join('');
   $('[data-strong-text]').innerHTML=buildStrong(data);
   $('[data-weak-text]').innerHTML=buildWeak(data);
@@ -160,7 +151,6 @@ try{
 
 const copyBtn=$('[data-copy]');
 const pdfBtn=$('[data-pdf]');
-const saveBtn=$('[data-save]');
 const actionStatus=$('[data-action-status]');
 
 copyBtn.addEventListener('click',async()=>{
@@ -169,39 +159,3 @@ copyBtn.addEventListener('click',async()=>{
 });
 pdfBtn.addEventListener('click',()=>window.print());
 
-onAuthStateChanged(auth,user=>{
-  currentUser=user;
-  saveBtn.textContent=!user?'로그인 후 저장':saved?'저장 완료':'마이페이지에 저장';
-});
-
-saveBtn.addEventListener('click',async()=>{
-  if(saved){actionStatus.innerHTML='이미 저장된 분석입니다. <a href="./mypage.html">마이페이지에서 보기</a>';return;}
-  if(!currentUser){location.href='./login.html?next=./ohaeng-result.html';return;}
-  saveBtn.disabled=true;
-  saveBtn.textContent='저장 중…';
-  try{
-    const total=totalSummary(reportData);
-    const data={
-      type:'ohaeng',
-      title:`${input.name}님의 오행 분석`,
-      input,
-      summary:buildSummary(reportData),
-      totalSummary:`${total.highlight} ${total.p1} ${total.p2}`,
-      pillars:reportData.pillars,
-      elements:reportData.pct,
-      strongest:reportData.strongest.map(k=>elementInfo[k].name),
-      weakest:elementInfo[reportData.weakest].name,
-      balanceIndex:reportData.balance,
-      reportText:reportText(reportData),
-      createdAt:serverTimestamp()
-    };
-    const ref=await addDoc(collection(db,'users',currentUser.uid,'readings'),data);
-    saved=true;
-    saveBtn.textContent='저장 완료';
-    actionStatus.innerHTML=`정월록과 마이페이지에 저장했습니다. <a href="./archive.html?reading=${encodeURIComponent(ref.id)}">저장한 분석 보기</a>`;
-  }catch(e){
-    saveBtn.disabled=false;
-    saveBtn.textContent='마이페이지에 저장';
-    actionStatus.textContent='저장하지 못했습니다. 잠시 후 다시 시도해주세요.';
-  }
-});
