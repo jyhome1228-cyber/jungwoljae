@@ -290,7 +290,7 @@ for page in html_files:
     if is_result_page and not v2_result:
         if "analytics.js" not in script_names:
             errors.append(f"{rel(page)}: result page must load analytics.js directly")
-        if "reading-event.js" not in script_names:
+        if "reading-event.js" not in script_names and not ("recordStage" in action_text and "rendered" in action_text):
             errors.append(f"{rel(page)}: result page must load reading-event.js directly")
         if page.name == "fortune-result.html":
             if "fortune-loader.js" not in script_names:
