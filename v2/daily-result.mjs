@@ -1,3 +1,4 @@
+import {explainDailySection,readingScope} from './daily-explanation.mjs';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
 import {dailyIndices,indicesToText} from './daily-indices.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
@@ -10,7 +11,7 @@ import {buildReadingRecord} from './member-records.mjs';
 const root=document.querySelector('[data-fortune-result]');
 const status=root.querySelector('[data-status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]');
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
-let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=null,activeService=null;
+let shareText='',input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=null,activeService=null;
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
@@ -20,7 +21,7 @@ function restorePrint(){if(!printState)return;document.title=printState.title;if
 window.addEventListener('beforeprint',()=>{if(root.dataset.finalState!=='ready'||printState)return;const details=output.querySelector('details');printState={title:document.title,details,wasOpen:details?.open};if(details)details.open=true;document.title='정월재_'+(input.mode==='tomorrow'?'내일의운세':'오늘의운세')+'_'+input.targetDate;});
 window.addEventListener('afterprint',restorePrint);
 async function exportPDF(){if(printBusy||root.dataset.finalState!=='ready')return;printBusy=true;try{if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]);window.print();}catch{status.textContent='인쇄 창을 열지 못했습니다. 브라우저의 인쇄 메뉴를 이용해 주세요.';}finally{printBusy=false;}}
-function render(core,preparation,indices,lucky){
+function render(core,preparation,indices,lucky,data){
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
@@ -53,12 +54,12 @@ function render(core,preparation,indices,lucky){
  card('추천 행동').append(node('strong',lucky.action));
  card('주의할 행동').append(node('strong',lucky.caution));
  luck.append(luckGrid,node('p',lucky.notice,'jw4-index-note'));fragment.append(luck);
- const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
+ const limits=readingScope(data);
  const nav=node('nav','','jw2-result-nav jw4-section-nav');nav.setAttribute('aria-label','운세 영역');
  for(const [index,section] of core.sections.entries()){const a=node('a',section.label);a.href='#reading-'+section.id;if(index===0)a.setAttribute('aria-current','location');a.addEventListener('click',()=>{for(const link of nav.querySelectorAll('a'))link.removeAttribute('aria-current');a.setAttribute('aria-current','location');});nav.append(a);}fragment.append(nav);
  const chapters=node('div','','jw4-chapters');
- for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));chapters.append(article);}fragment.append(chapters);
- const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'),node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이'));for(const text of limits)disclosure.append(node('p',text));
+ for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));const analysis=node('aside','','jw4-reading-analysis');analysis.append(node('h3','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}fragment.append(chapters);
+ const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','운세 풀이 안내'));for(const text of limits)disclosure.append(node('p',text));
  if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
  fragment.append(disclosure,node('p',core.notice,'jw2-notice'),node('p','정월재 · jungwoljae.com','jw4-print-end'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
@@ -75,10 +76,11 @@ async function run(){
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
   const indices=dailyIndices(core),lucky=dailyLucky(input,data,core);
-  reportText=indicesToText(indices)+'\n\n'+luckyToText(lucky)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
+  shareText=[core.targetDate+' 정월재 '+(input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),core.headline,'행운의 숫자: '+lucky.numbers.join(', '),'행운의 컬러: '+lucky.color.name,'참고용 운세 콘텐츠'].join('\n');
+  reportText=indicesToText(indices)+'\n\n'+luckyToText(lucky)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n'+core.sections.map(s=>s.label+' 해석 근거\n'+explainDailySection(s,core,data).join('\n')).join('\n\n')+'\n\n'+readingScope(data).join('\n');
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation,indices,lucky);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation,indices,lucky,data);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
   void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
  }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
@@ -87,4 +89,10 @@ async function run(){
 root.querySelector('[data-retry]').addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record||!reportText)return;try{await navigator.clipboard.writeText(reportText);status.textContent='운세 내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 인쇄 기능을 이용해 주세요.';}});
 root.querySelector('[data-print]').addEventListener('click',exportPDF);
+root.querySelector('[data-share]').addEventListener('click',async()=>{
+ if(root.dataset.finalState!=='ready'||!shareText)return;
+ const url='https://jungwoljae.com/'+(input.mode==='tomorrow'?'tomorrow.html':'fortune.html');
+ if(navigator.share){try{await navigator.share({title:'정월재 운세',text:shareText,url});return;}catch(e){if(e.name==='AbortError')return;}}
+ try{await navigator.clipboard.writeText(shareText+'\n'+url);status.textContent='공유 문구를 복사했습니다. 카카오톡 대화창에 붙여넣어 주세요.';}catch{status.textContent='공유 기능을 사용할 수 없습니다. 내용 복사 버튼을 이용해 주세요.';}
+});
 run();
