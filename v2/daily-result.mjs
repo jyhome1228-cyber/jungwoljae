@@ -14,13 +14,20 @@ let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
+// The browser prints locally; no uploaded document or persisted reading is needed.
+let printBusy=false,printState=null;
+function restorePrint(){if(!printState)return;document.title=printState.title;if(printState.details)printState.details.open=printState.wasOpen;printState=null;}
+window.addEventListener('beforeprint',()=>{if(root.dataset.finalState!=='ready'||printState)return;const details=output.querySelector('details');printState={title:document.title,details,wasOpen:details?.open};if(details)details.open=true;document.title='정월재_'+(input.mode==='tomorrow'?'내일의운세':'오늘의운세')+'_'+input.targetDate;});
+window.addEventListener('afterprint',restorePrint);
+async function exportPDF(){if(printBusy||root.dataset.finalState!=='ready')return;printBusy=true;try{if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]);window.print();}catch{status.textContent='인쇄 창을 열지 못했습니다. 브라우저의 인쇄 메뉴를 이용해 주세요.';}finally{printBusy=false;}}
 function render(core,preparation,indices,lucky){
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
+ const printBrand=node('div','','jw4-print-brand');const printLogo=document.createElement('img');printLogo.src='./logo.svg';printLogo.alt='';printLogo.width=36;printLogo.height=36;const printBrandText=node('div');printBrandText.append(node('strong','정월재 正月齋'),node('small','JEONGWOLJAE · 개인 운세 리포트'));printBrand.append(printLogo,printBrandText);intro.append(printBrand);
  const heading=node('div','','jw4-result-heading'),headingCopy=node('div','','jw4-heading-copy');
  headingCopy.append(node('p',date,'jw4-result-date'),node('h1',input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'));
- const pdf=node('button','PDF 저장','jw2-button jw2-button-secondary jw4-top-pdf');pdf.type='button';pdf.addEventListener('click',()=>window.print());heading.append(headingCopy,pdf);intro.append(heading);
+ const pdf=node('button','PDF 저장','jw2-button jw2-button-secondary jw4-top-pdf');pdf.type='button';pdf.addEventListener('click',exportPDF);heading.append(headingCopy,pdf);intro.append(heading);
  const hero=node('div','','jw4-daily-hero');hero.append(node('p',input.mode==='tomorrow'?'내일의 한마디':'오늘의 한마디','jw4-hero-label'),node('h2',core.headline),node('p',input.name+'님을 위한 운세 리포트','jw4-hero-name'));const keywords=node('div','','jw4-lucky-keywords');for(const word of lucky.keywords)keywords.append(node('span',word));hero.append(keywords);intro.append(hero);
  fragment.append(intro);
  const dashboard=node('section','','jw4-index-panel');dashboard.setAttribute('aria-label','운세 참고 지표');
@@ -53,7 +60,7 @@ function render(core,preparation,indices,lucky){
  for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));chapters.append(article);}fragment.append(chapters);
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','해석 범위와 참고 사항'),node('p',core.calculationStatus==='partial'?'일주 중심의 제한적 풀이':'확인된 간지 기반 풀이'));for(const text of limits)disclosure.append(node('p',text));
  if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
- fragment.append(disclosure,node('p',core.notice,'jw2-notice'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
+ fragment.append(disclosure,node('p',core.notice,'jw2-notice'),node('p','정월재 · jungwoljae.com','jw4-print-end'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;activeAttempt=null;activeService=null;record=null;reportText='';output.hidden=true;actions.hidden=true;const attempt=newAttempt();let service=null,phase='expired';state('loading');status.textContent='입력 정보를 바탕으로 운세를 준비하고 있습니다.';root.querySelector('[data-retry]').hidden=true;
@@ -79,5 +86,5 @@ async function run(){
 }
 root.querySelector('[data-retry]').addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record||!reportText)return;try{await navigator.clipboard.writeText(reportText);status.textContent='운세 내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 인쇄 기능을 이용해 주세요.';}});
-root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+root.querySelector('[data-print]').addEventListener('click',exportPDF);
 run();
