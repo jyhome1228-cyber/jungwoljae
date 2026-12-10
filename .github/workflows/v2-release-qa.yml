@@ -1,7 +1,7 @@
 name: V2 release gates (no deployment)
 on:
   push:
-    branches: ['renewal/v2']
+    branches: ['renewal/v2', 'main']
   workflow_dispatch:
 permissions:
   contents: read
