@@ -1,3 +1,4 @@
+import {dailyLucky,luckyToText} from './daily-lucky.mjs';
 import {dailyIndices,indicesToText} from './daily-indices.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs';
@@ -13,14 +14,14 @@ let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
-function render(core,preparation,indices){
+function render(core,preparation,indices,lucky){
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
  const heading=node('div','','jw4-result-heading'),headingCopy=node('div','','jw4-heading-copy');
  headingCopy.append(node('p',date,'jw4-result-date'),node('h1',input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'));
  const pdf=node('button','PDF 저장','jw2-button jw2-button-secondary jw4-top-pdf');pdf.type='button';pdf.addEventListener('click',()=>window.print());heading.append(headingCopy,pdf);intro.append(heading);
- const hero=node('div','','jw4-daily-hero');hero.append(node('p',input.mode==='tomorrow'?'내일의 한마디':'오늘의 한마디','jw4-hero-label'),node('h2',core.headline),node('p',input.name+'님을 위한 운세 리포트','jw4-hero-name'));intro.append(hero);
+ const hero=node('div','','jw4-daily-hero');hero.append(node('p',input.mode==='tomorrow'?'내일의 한마디':'오늘의 한마디','jw4-hero-label'),node('h2',core.headline),node('p',input.name+'님을 위한 운세 리포트','jw4-hero-name'));const keywords=node('div','','jw4-lucky-keywords');for(const word of lucky.keywords)keywords.append(node('span',word));hero.append(keywords);intro.append(hero);
  fragment.append(intro);
  const dashboard=node('section','','jw4-index-panel');dashboard.setAttribute('aria-label','운세 참고 지표');
  dashboard.append(node('h2','운세 한눈에 보기'));
@@ -36,6 +37,15 @@ function render(core,preparation,indices){
   const track=node('div','','jw4-index-track');if(row.score!==null){const bar=node('div','','jw4-index-fill');bar.style.width=row.score+'%';track.append(bar);track.setAttribute('role','meter');track.setAttribute('aria-label',row.label+' 참고 지표');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(row.score));}else track.setAttribute('aria-hidden','true');
   item.append(line,track,node('p',row.description,'jw4-index-description'));list.append(item);
  }grid.append(list);dashboard.append(grid,node('p',indices.notice,'jw4-index-note'));fragment.append(dashboard);
+ const luck=node('section','','jw4-lucky-panel');luck.setAttribute('aria-label','행운 요소');
+ luck.append(node('h2',input.mode==='tomorrow'?'내일의 행운':'오늘의 행운'));
+ const luckGrid=node('div','','jw4-lucky-grid');
+ const card=(label)=>{const e=node('article','','jw4-lucky-card');e.append(node('h3',label));luckGrid.append(e);return e;};
+ const numberCard=card('행운의 숫자');numberCard.classList.add('jw4-lucky-number-card');const balls=node('div','','jw4-lucky-balls');for(const n of lucky.numbers){const ball=node('span',String(n),'jw4-lucky-ball');if(n===lucky.center){ball.classList.add('is-center');ball.setAttribute('aria-label','중심 숫자 '+n);}balls.append(ball);}numberCard.append(balls,node('p','중심 숫자 '+lucky.center,'jw4-lucky-small'));
+ const colorCard=card('행운의 컬러'),colorRow=node('div','','jw4-lucky-color');const swatch=node('span','','jw4-lucky-swatch');swatch.style.backgroundColor=lucky.color.hex;swatch.setAttribute('aria-hidden','true');colorRow.append(swatch,node('strong',lucky.color.name));colorCard.append(colorRow);
+ card('추천 행동').append(node('strong',lucky.action));
+ card('주의할 행동').append(node('strong',lucky.caution));
+ luck.append(luckGrid,node('p',lucky.notice,'jw4-index-note'));fragment.append(luck);
  const limits=[...core.limitations,'출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.'];
  const nav=node('nav','','jw2-result-nav jw4-section-nav');nav.setAttribute('aria-label','운세 영역');
  for(const [index,section] of core.sections.entries()){const a=node('a',section.label);a.href='#reading-'+section.id;if(index===0)a.setAttribute('aria-current','location');a.addEventListener('click',()=>{for(const link of nav.querySelectorAll('a'))link.removeAttribute('aria-current');a.setAttribute('aria-current','location');});nav.append(a);}fragment.append(nav);
@@ -57,11 +67,11 @@ async function run(){
   const tomorrow=input.mode==='tomorrow'?generateTomorrowReport(data,{now}):null;
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
-  const indices=dailyIndices(core);
-  reportText=indicesToText(indices)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
+  const indices=dailyIndices(core),lucky=dailyLucky(input,data,core);
+  reportText=indicesToText(indices)+'\n\n'+luckyToText(lucky)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n출생지역 보정과 정밀한 명리 해석은 아직 검증되지 않았습니다.';
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
-  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation,indices);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
+  if(root.dataset.bootExpired==='true')return;phase='render';render(core,tomorrow?.preparation,indices,lucky);activeAttempt=attempt;activeService=service;state('ready');root.dataset.calculationStatus=core.calculationStatus==='partial'?'partial':'success';status.textContent='';
   void recordStage(service,'rendered',attempt);
   window.dispatchEvent(new CustomEvent('jw:fortune-rendered'));window.dispatchEvent(new CustomEvent('jw:result-ready'));
  }catch(e){if(service)void recordStage(service,'failed',attempt,phase);fail(['expired-input','expired-date'].includes(e.message)?'입력 정보가 없거나 날짜가 변경되었습니다. 다시 입력해 주세요.':'운세를 불러오지 못했습니다. 연결 상태와 입력 정보를 확인한 뒤 다시 시도해 주세요.');}
