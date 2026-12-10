@@ -232,3 +232,28 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
 [data-fortune-result] .jw4-action-group li:before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:#92847A}
 @media screen and (max-width:480px){[data-fortune-result] .jw4-action-guide{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px;padding-top:16px}}
 @media print{[data-fortune-result] .jw4-action-guide{margin-top:3mm;padding-top:3mm;gap:4mm;break-inside:avoid}[data-fortune-result] .jw4-action-group h3{font-size:10pt}[data-fortune-result] .jw4-action-group li{font-size:9pt;line-height:1.5}}
+
+/* Mobile reading QA: wrap at Korean word boundaries, with emergency wrapping
+   for long names, technical terms and unbroken strings. Never hide overflow. */
+@media screen{
+ [data-fortune-result] :is(.jw4-reading-card,.jw4-action-guide,.jw4-action-group,.jw4-reading-analysis,.jw4-index-panel,.jw4-index-grid,.jw4-index-bars,.jw4-lucky-panel,.jw4-lucky-grid,.jw4-lucky-card,.jw4-heading-copy){min-width:0;max-width:100%}
+ [data-fortune-result] :is(.jw4-reading-card,.jw4-daily-hero,.jw4-lucky-card,.jw2-result-details) :is(p,h2,h3,li,strong,summary){word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
+ [data-fortune-result] .jw4-action-group li{padding-left:12px}
+ [data-fortune-result] .jw4-reading-analysis summary{white-space:normal;overflow-wrap:anywhere}
+ [data-fortune-result] .jw4-section-nav a{min-width:0}
+ [data-fortune-result] .jw2-result-actions>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
+@media screen and (max-width:480px){
+ [data-fortune-result].jw2-reading{width:calc(100% - 2 * var(--jw2-gutter))}
+ [data-fortune-result] .jw4-reading-card{padding:18px}
+ [data-fortune-result] .jw4-reading-card p:not(.jw2-result-label){font-size:15px;line-height:1.85}
+ [data-fortune-result] .jw4-reading-card .jw4-reading-analysis p{font-size:13px;line-height:1.75}
+ [data-fortune-result] .jw4-reading-analysis{padding-inline:12px}
+ [data-fortune-result] .jw4-action-guide{grid-template-columns:minmax(0,1fr)}
+ [data-fortune-result] .jw4-action-group li{font-size:14px;line-height:1.7}
+ [data-fortune-result] .jw4-lucky-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ [data-fortune-result] .jw4-lucky-grid>.jw4-lucky-card:not(.jw4-lucky-number-card){grid-column:1/-1}
+ [data-fortune-result] .jw4-index-panel{padding:16px}
+ [data-fortune-result] .jw4-lucky-balls{gap:6px}
+ [data-fortune-result] .jw4-result-heading{flex-wrap:wrap}
+}
