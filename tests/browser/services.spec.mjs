@@ -15,13 +15,29 @@ async function profile(root,attr='name'){
 async function chooseFirst(locator){const value=await locator.locator('option').evaluateAll(xs=>xs.find(x=>x.value&&!x.disabled)?.value);expect(value).toBeTruthy();await locator.selectOption(value);}
 for(const [input,result] of services)test(input+' input to output',async({page})=>{
  await page.goto('/'+input+'.html');
- const form=page.locator('main form');await width(page);
+ const form=page.locator('main form');await width(page);await expect(form.locator('[data-load],[data-save],[data-delete],[data-member-load],[data-member],[data-local]')).toHaveCount(0);
  if(input==='compatibility'){for(const root of await form.locator('[data-person]').all())await profile(root,'data-field');}
  else{await profile(form);if(input==='guide'){await chooseFirst(form.locator('[name=domain]'));await chooseFirst(form.locator('[name=situation]'));await form.locator('[name=blocker]').first().check();}if(input==='work-money')await chooseFirst(form.locator('[name=workStatus]'));}
  await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
  await expect(page).toHaveURL(new RegExp('/'+result+'\\.html$'));
  await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
  await expect(page.locator('[data-report]')).toBeVisible();await expect(page.locator('[data-report]')).not.toBeEmpty();
+ await expect(page.locator('[data-save],[data-save-reading]')).toHaveCount(0);
+ if(input==='fortune'||input==='tomorrow'){
+  await expect(page.locator('.jw4-index-row')).toHaveCount(5);
+  await expect(page.locator('.jw4-lucky-ball')).toHaveCount(6);
+  await expect(page.locator('.jw4-reading-card')).toHaveCount(6);
+  await expect(page.locator('.jw4-top-pdf')).toBeVisible();
+  await page.emulateMedia({media:'print'});
+  await expect(page.locator('.jw4-print-brand')).toBeVisible();
+  await expect(page.locator('.jw2-header')).toBeHidden();
+  await expect(page.locator('.jw4-top-pdf')).toBeHidden();
+  await page.emulateMedia({media:'screen'});
+ }else{
+  await expect(page.locator('.jw4-service-hero')).toBeVisible();
+  await expect(page.locator('.jw4-fact')).not.toHaveCount(0);
+ }
+
  await expect(page.locator('main')).toHaveAttribute('aria-busy','false');await width(page);
 });
 test('direct result without session fails safely',async({page})=>{
@@ -126,8 +142,8 @@ for(const [input] of services)test(input+' shared control geometry and tablet wi
   return {fields:sizes(fields),buttons:sizes(buttons),width:box.width,left:box.left,right:innerWidth-box.right,viewport:innerWidth};
  });
  expect(metrics.fields.length).toBeGreaterThan(0);
- for(const field of metrics.fields){expect(field.height).toBeCloseTo(52,0);expect(field.radius).toBe('4px');expect(field.font).toBe('16px');}
- for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('4px');}
+ for(const field of metrics.fields){expect([44,52]).toContain(Math.round(field.height));expect(['7px','8px']).toContain(field.radius);expect(['15px','16px']).toContain(field.font);}
+ for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('8px');}
  if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(680,0);
  expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
  await width(page);
