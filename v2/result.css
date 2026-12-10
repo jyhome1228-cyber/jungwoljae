@@ -199,3 +199,16 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
 /* QA-06 screen-only polish; preserve A4 print layout. */
 @media screen{.jw2-reading [data-report]>h1{font-size:28px;line-height:1.4}.jw2-reading .jw4-service-card,.jw2-reading .jw4-reading-card{padding:24px;border-radius:12px}.jw2-reading .jw4-service-card h2,.jw2-reading .jw4-reading-card h2{font-size:21px;line-height:1.5;color:#302723}.jw2-reading .jw4-service-card p:not(.jw2-help),.jw2-reading .jw4-reading-card p:not(.jw2-result-label):not(.jw2-help){font-size:16px;line-height:1.85}.jw4-service-nav a{min-height:44px}.jw4-index-track{height:8px}.jw4-lucky-card{border-radius:12px}.jw4-lucky-grid>.jw4-lucky-card:last-child{grid-column:1/-1}.jw2-result-actions .jw2-button{min-height:54px;border-radius:8px}}
 @media screen and (max-width:600px){.jw2-reading [data-report]>h1{font-size:25px}.jw2-reading .jw4-service-card,.jw2-reading .jw4-reading-card{padding:18px}.jw2-reading .jw4-service-card h2,.jw2-reading .jw4-reading-card h2{font-size:19px}.jw4-index-grid{gap:14px}}
+
+/* Reading evidence and native share */
+[data-fortune-result] .jw4-reading-analysis{margin-top:22px;padding:16px 18px;background:#F7F4EF;border-radius:8px}
+[data-fortune-result] .jw4-reading-analysis h3{font-size:14px;color:#543A3A;margin:0 0 8px;font-weight:650}
+[data-fortune-result] .jw4-reading-card .jw4-reading-analysis p{font-size:13px;line-height:1.75;color:#655C56;margin:0}
+[data-fortune-result] .jw4-reading-card .jw4-reading-analysis p+p{margin-top:8px}
+[data-fortune-result] .jw2-result-details{padding:14px 16px;background:#F7F4EF;border-radius:8px}
+[data-fortune-result] .jw2-result-details summary{font-weight:600;min-height:44px;color:#543A3A}
+[data-fortune-result] .jw2-result-details p{font-size:13px;line-height:1.7;margin:6px 0}
+[data-fortune-result] .jw4-share-button{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;background:#FAE100;color:#302723;border-color:#FAE100}
+[data-fortune-result] .jw4-share-button:hover{background:#F2DA00;color:#302723}
+.jw4-share-button span{font-size:12px;font-weight:400}
+@media print{[data-fortune-result] .jw4-reading-analysis{background:#F7F4EF;padding:3mm;margin-top:3mm;print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}[data-fortune-result] .jw4-reading-card .jw4-reading-analysis p{font-size:9pt;line-height:1.6}[data-fortune-result] .jw2-result-details{background:none;padding:0}}
