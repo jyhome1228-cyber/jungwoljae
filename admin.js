@@ -267,7 +267,7 @@ async function loadV2Telemetry(){
  const panel=document.querySelector('[data-v2-telemetry]'),status=document.querySelector('[data-v2-telemetry-status]');
  if(!panel||!status||!adminAuthorized)return;
  const uid=auth.currentUser?.uid;
- panel.replaceChildren();status.textContent='V2 처리 기록을 확인하고 있습니다.';
+ panel.replaceChildren();status.textContent='서비스별 이용 기록을 확인하고 있습니다.';
  try{
   const [start,end]=seoulDayBounds();
   const ref=collection(db,'reading_events_v2');
@@ -278,13 +278,13 @@ async function loadV2Telemetry(){
   for(const [service,label] of Object.entries(LABELS)){
    const counts=summary.services[service];
    const tr=document.createElement('tr');
-   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.saved,counts['save-failed'],counts.unresolved,counts.orphan,counts.conflicting,Object.entries(counts.errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
+   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.request?((counts.rendered/counts.request)*100).toFixed(1)+'%':'—',counts.unresolved,counts.orphan,counts.conflicting,Object.entries(counts.errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
     const td=document.createElement('td');td.textContent=String(value);tr.append(td);
    }
    panel.append(tr);
   }
   status.textContent='오늘 한국시간 기준 · '+snap.size+'개 단계 기록'+(snap.size===5000?' · 최근 5,000건 제한 적용':'')+' · '+summary.attempts+'개 처리 시도 · 중복 '+summary.duplicates+'건 · 형식 오류 '+summary.invalid+'건. 미종료·요청 누락은 이탈, 전송 지연, 날짜 경계 또는 조회 제한을 포함할 수 있습니다.';
- }catch(error){if(!adminAuthorized||auth.currentUser?.uid!==uid)return;status.textContent='V2 로그 조회 실패: '+firestoreHint(error);}
+ }catch(error){if(!adminAuthorized||auth.currentUser?.uid!==uid)return;status.textContent='운세 로그 조회 실패: '+firestoreHint(error);}
 }
 
 async function loadDashboard(){
