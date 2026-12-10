@@ -164,3 +164,34 @@ body:has([data-fortune-result]){background:#fff;color:#302723}
  [data-fortune-result] .jw2-notice{font-size:8pt;margin-top:2mm}
  .jw4-print-end{display:block;text-align:right;border-top:1px solid #DCD2C7;padding-top:3mm;margin-top:4mm;color:#655C56;font-size:8pt}
 }
+
+/* V4-06: shared editorial report for the five additional core services. */
+html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result])),body:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result])){background:#fff}
+:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]).jw2-reading{max-width:720px;padding-block:32px 48px}
+:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]) [data-report] :is(h1,h2,h3){font-family:var(--jw2-sans);letter-spacing:-.035em;font-weight:700}
+.jw4-service-hero{position:relative;isolation:isolate;overflow:hidden;background:#543A3A;color:#fff;border-radius:12px;padding:24px;margin:20px 0}
+.jw4-service-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#221817ed,#221817ad),url('https://nineworksdatabase.planus253.workers.dev/cdn/test/20260907-061515-3-30b351f3.webp') center/cover no-repeat}
+.jw4-service-hero .jw4-service-kicker,.jw4-service-hero .jw4-service-name{font-size:13px;color:#EEE4DA;margin:0;line-height:1.6}
+.jw4-service-hero h2{font-size:22px;line-height:1.5;color:#fff;margin:6px 0 12px}
+.jw4-fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.jw4-fact{display:grid;gap:4px;border:1px solid #ffffff38;background:#ffffff12;border-radius:8px;padding:12px;min-width:0}
+.jw4-fact span{font-size:12px;line-height:1.5;color:#EEE4DA}
+.jw4-fact strong{font-size:16px;line-height:1.5;color:#fff;overflow-wrap:anywhere}
+.jw4-service-nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}
+.jw4-service-nav a{display:inline-flex;align-items:center;min-height:36px;background:#F3F0EC;color:#543A3A;border-radius:7px;padding:6px 10px;font-size:13px;line-height:1.5}
+.jw4-service-nav a:hover{background:#EDE5D9}
+.jw2-reading .jw4-service-card{border:1px solid #E8E2DA!important;border-radius:12px;background:#fff;padding:24px;margin:0 0 14px;scroll-margin-top:12px}
+.jw2-reading .jw4-service-card h2{font-size:21px;color:#302723}
+.jw4-service-card .jw2-pillar{background:#F7F4EF;border-radius:8px;padding:16px 6px}
+.jw4-service-card .jw2-pillar strong{font-family:var(--jw2-sans);font-size:23px}
+.jw4-service-card .jw2-element-row meter{appearance:none;-webkit-appearance:none;height:9px;border-radius:10px;overflow:hidden;background:#EEE8E1}
+.jw4-service-card .jw2-element-row meter::-webkit-meter-bar{background:#EEE8E1;border:0;border-radius:10px}
+.jw4-service-card .jw2-element-row meter::-webkit-meter-optimum-value{background:#80615A;border-radius:10px}
+.jw4-service-card .jw2-element-row meter::-moz-meter-bar{background:#80615A;border-radius:10px}
+.jw4-month-plan .jw2-work-detail{padding:16px;background:#F7F4EF;border-radius:8px;margin-top:12px}
+.jw4-month-plan .jw2-work-detail h3{font-size:16px}
+.jw4-service-print-brand{display:none}
+:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]) .jw2-result-actions [data-print]{background:#543A3A;border-color:#543A3A;color:white}
+:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]) .jw2-result-actions .jw2-button{border-radius:8px}
+@media screen and (max-width:600px){.jw4-service-hero{padding:18px}.jw4-service-hero h2{font-size:19px}.jw4-fact{padding:10px}.jw4-fact strong{font-size:14px}.jw2-reading .jw4-service-card{padding:18px}.jw2-reading .jw4-service-card h2{font-size:19px}.jw4-service-card .jw2-pillar strong{font-size:18px}}
+@media print{.jw4-service-nav{display:none!important}.jw4-service-print-brand{display:flex;align-items:center;gap:10px;border-bottom:1px solid #DCD2C7;padding-bottom:4mm;margin-bottom:5mm;color:#543A3A}.jw4-service-hero{background:#F7F4EF;color:#302723;border:1px solid #DCD2C7;padding:4mm;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.jw4-service-hero:before{display:none}.jw4-service-hero :is(h2,.jw4-service-kicker,.jw4-service-name,.jw4-fact span,.jw4-fact strong){color:#302723}.jw4-fact{border:1px solid #DCD2C7}.jw2-reading .jw4-service-card{border:0!important;border-bottom:1px solid #DCD2C7!important;border-radius:0;padding:4mm 0;break-inside:auto}.jw2-reading .jw4-service-card h2{font-size:14pt}.jw2-reading .jw4-service-card p:not(.jw2-help){font-size:10.5pt;line-height:1.7}.jw4-month-plan .jw2-work-detail{break-inside:avoid}.jw4-service-card .jw2-pillar-grid,.jw4-service-card .jw2-element-row{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
