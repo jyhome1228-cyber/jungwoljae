@@ -1,3 +1,4 @@
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateCompatibilityReport,compatibilityToText} from './compatibility-report.mjs';
@@ -13,6 +14,7 @@ function render(r){
  chart.append(grid);f.append(chart);
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
+ upgradeReport(f,{title:'사주 궁합',summary:'두 사람의 관계 이야기',facts:[['내가 상대를 보는 관계',String(r.evidence.find(e=>e.id==='a.to.b')?.value??'미확인')],['상대가 나를 보는 관계',String(r.evidence.find(e=>e.id==='b.to.a')?.value??'미확인')],['일지의 관계',r.evidence.find(e=>e.id==='day.relations')?.value?.join(' · ')||'특정 관계 없음']]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -33,4 +35,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+bindReportPDF(root,'사주 궁합');
 run();
