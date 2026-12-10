@@ -8,6 +8,6 @@ for(const service of Object.keys(LABELS)){
  for(const [k,v] of Object.entries({request:4,calculated:2,partial:2,failed:2,rendered:3,saved:1,'save-failed':1,unresolved:1,orphan:1,conflicting:1}))check(s[k]===v,service+' '+k);
  check(r.attempts===5,'attempts');check(r.duplicates===1,'duplicates');check(r.invalid===2,'invalid');check(s.errors.calculator===1&&s.errors.render===1&&s.errors.login===1,'errors');
 }
-const empty=summarizeTelemetry([]);check(empty.attempts===0,'empty');check(Object.keys(empty.services).length===7,'all services');
+const empty=summarizeTelemetry([]);check(empty.attempts===0,'empty');check(Object.keys(empty.services).length===12,'all services');
 
 console.log('Passed '+count+' assertions');
