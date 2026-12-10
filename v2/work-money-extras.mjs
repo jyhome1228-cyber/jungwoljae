@@ -1,0 +1,44 @@
+// V5-03: practical suggestions based on existing work-money evidence, not financial forecasts.
+const gods={
+비견:['독립적인 판단','업무의 결정권과 책임을 문서로 확인하기','필요한 협업을 구체적으로 요청하기','혼자 모든 업무를 떠안기','주변 기대에 맞춰 예산을 초과하기'],
+겁재:['협력과 경쟁','공동 목표와 기여 기준을 합의하기','공동 비용과 개인 비용을 나누기','동료의 성과 때문에 무리하게 경쟁하기','친분만으로 비용이나 책임을 떠안기'],
+식신:['꾸준한 결과물','결과물의 완료 기준과 마감 정하기','구매 전 실제 사용 빈도 확인하기','완성도만 높이다 전달 시기 놓치기','편의 비용을 기록 없이 늘리기'],
+상관:['표현과 개선','개선안을 근거와 함께 제안하기','구매 목적과 필요성을 기록하기','기존 방식을 설명 없이 부정하기','기분 전환을 위한 계획 밖 지출'],
+편재:['외부 기회와 교류','새로운 제안의 범위와 납기 확인하기','확정 수입과 예상 수입 구분하기','감당할 수 없는 거래를 동시에 수락하기','미확정 수입을 미리 지출하기'],
+정재:['실속과 지속','산출물과 마감 기준 점검하기','정산일과 고정비 기록하기','변경된 조건을 무시하고 절차 고집하기','작은 반복 비용을 방치하기'],
+편관:['책임과 긴장','권한과 책임 범위를 합의하기','추가 지출 전 부담 한도 확인하기','마감이 겹쳐도 모든 요청 수락하기','압박에 밀려 비용 확정하기'],
+정관:['기준과 신뢰','평가와 보고 기준 확인하기','계약 및 자동 갱신 조건 읽기','현실과 맞지 않는 규칙을 무조건 따르기','약관을 확인하지 않고 계약하기'],
+편인:['탐색과 관찰','조사할 질문과 종료 기준 정하기','비용과 조건의 출처 비교하기','정보 수집만 계속하며 실행 미루기','이해하기 어려운 조건에 바로 동의하기'],
+정인:['학습과 준비','준비한 자료를 작은 실무에 적용하기','교육비와 활용 계획 함께 기록하기','준비만 반복하며 시작 미루기','사용하지 않은 자료를 계속 구매하기']
+};
+const contexts={
+employee:['업무 요청과 완료 기준을 합의하기','확정 급여와 정기 지출 기록하기','담당 범위를 확인하지 않은 채 업무 수락하기','변동 성과급을 확정 수입처럼 계산하기'],
+business:['수주 전 인력과 납기 검토하기','미수금과 고정비, 지급일 구분하기','매출만 보고 수행 능력 이상 계약하기','입금 전 예상 매출을 지출하기'],
+freelancer:['수정 횟수와 납기 명확히 하기','프로젝트별 비용과 입금일 기록하기','계약 범위 밖 수정 무제한 수락하기','수입 변동을 무시하고 고정비 늘리기'],
+jobseeker:['지원 직무와 근무 조건 비교하기','구직 기간 필수 생활비 계산하기','직무 이름만 보고 지원 여부 판단하기','불안해서 준비 비용을 무리하게 늘리기'],
+student:['직무에 필요한 역량을 작은 과제로 경험하기','학습비와 생활비 구분하기','타인의 진로를 그대로 따라가기','활용 계획 없이 교재나 강의 결제하기'],
+general:['현재 맡은 일의 결정 범위 확인하기','반복 지출과 일회성 지출 나누기','업무 환경을 경험 없이 단정하기','수입과 지출을 추측으로 관리하기']
+};
+const focus={
+career:['실제 담당 업무와 평가 기준 비교하기','경험에서 완성한 결과를 정리하기','직함만으로 적합한 직무 판단하기'],
+organization:['조직의 지원과 독립의 책임 비교하기','결정권과 비용을 구체적으로 기록하기','독립 여부를 운세만으로 결정하기'],
+change:['변화를 원하는 이유와 필요한 조건 구분하기','수입 공백과 계약 조건 확인하기','대안 없이 성급하게 퇴사 결정하기'],
+business:['예상 수요와 확정 계약을 구분하기','운영비와 책임 범위를 계산하기','근거 없는 매출 예상으로 계약 확대하기'],
+money:['정기 지출과 공동 비용 분류하기','실제 지출 내역 점검하기','분위기에 휩쓸려 과도하게 지출하기'],
+growth:['추가 수입에 필요한 시간과 비용 기록하기','확정 금액과 기대 금액 구분하기','수익을 보장한다는 말만 믿고 결정하기']
+};
+const value=(r,id)=>r.evidence.find(e=>e.id===id)?.value;
+export function workSummary(r){const g=value(r,'month.tenGod');return {headline:gods[g]?.[0]||'나의 업무 기준 돌아보기',god:g||null};}
+export function workSectionExtras(s,r){
+ const g=value(r,'month.tenGod'),t=gods[g],c=contexts[r.context]||contexts.general;
+ const money=s.id.includes('money')||s.id==='focus-growth';const isFocus=s.id.startsWith('focus-'),isContext=s.evidenceIds.includes('user.context'),isGod=s.evidenceIds.includes('month.tenGod');
+ const f=isFocus?focus[s.id.slice(6)]:null;
+ let recommended,avoid,evidence=[];
+ if(f){recommended=[f[0],f[1],money?c[1]:c[0]];avoid=[f[2],money?c[3]:c[2],'실제 조건을 검토하지 않고 중요한 결정 내리기'];evidence.push('입력하신 관심 분야에 맞춘 현실적인 생활 제안입니다. 명리 계산과는 구분합니다.');}
+ else if(isContext){recommended=[money?c[1]:c[0],money?'다음 결제일과 가용 예산 확인하기':'오늘 완료할 업무와 필요한 협조 정리하기',money?'예상 비용과 확정 비용 구분하기':'진행 상황을 기록하고 점검하기'];avoid=[money?c[3]:c[2],money?'조건이 불명확한 금전 약속':'확인 없이 마감이나 책임 약속하기',money?'감당할 수 없는 비용 부담':'휴식 없이 일정 계속 늘리기'];evidence.push('선택하신 직업 상황에 따른 일반적인 참고 조언입니다. 사주로 직업이나 재산을 판정하지 않습니다.');}
+ else if(isGod&&t){recommended=[money?t[2]:t[1],money?c[1]:c[0],money?'기존 지출과 새 지출의 실제 부담 비교하기':'업무 목표와 완료 기준 확인하기'];avoid=[money?t[4]:t[3],money?c[3]:c[2],money?'충분한 검토 없는 금전 약속':'업무 범위를 확인하지 않고 약속 늘리기'];evidence.push('태어난 날의 일간과 태어난 달의 월간을 비교한 '+g+' 관계를 '+t[0]+'이라는 전통 명리의 상징으로 풀이했습니다.');}
+ else{recommended=['실제로 즐거웠던 업무와 부담스러운 업무 기록하기','자신이 결정할 수 있는 범위 정리하기',c[0]];avoid=['명리 상징만으로 직업을 확정하기','경험과 조건 확인 없이 중요한 선택 하기','다른 사람의 기준을 무조건 따르기'];evidence.push('일간 '+(value(r,'day.stem')||'')+'의 기질 상징을 참고한 해석입니다.');}
+ if(s.evidenceIds.includes('work.month-day.relations'))evidence.push('일지와 월지 비교 결과: '+((value(r,'work.month-day.relations')||[]).join(' · ')||'주요 관계 없음')+'. 이를 업무 조건을 조율하는 참고 관점으로 활용했습니다.');
+ return {recommended:[...new Set(recommended)],avoid:[...new Set(avoid)],evidence};
+}
+export function workExtrasText(r){return r.sections.map(s=>{const x=workSectionExtras(s,r);return [s.title,'추천 행동: '+x.recommended.join(' / '),'피하면 좋은 행동: '+x.avoid.join(' / '),...x.evidence].join('\n');}).join('\n\n');}
