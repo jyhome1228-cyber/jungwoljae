@@ -251,3 +251,14 @@ test('V5 pair report actions, evidence and responsive layout',async({page})=>{
  for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
  await expect(page.locator('[data-share]')).toBeVisible();await width(page);
 });
+
+test('V5 work-money practical guidance and responsive evidence',async({page})=>{
+ await page.goto('/work-money.html');const form=page.locator('main form');await profile(form);
+ await form.locator('[name=workStatus]').selectOption('business');
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const notes=page.locator('.jw4-reading-analysis');expect(await notes.count()).toBeGreaterThan(0);
+ await expect(page.locator('.jw4-action-guide')).toHaveCount(await notes.count());
+ for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
+ await expect(page.locator('[data-share]')).toBeVisible();await width(page);
+});
