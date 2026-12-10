@@ -58,3 +58,7 @@ body:has(.jw2-form){background:#fff;color:#302723}
 .jw2-form button[type=submit]{border-radius:8px;min-height:54px;font-weight:650}
 .jw2-form .jw2-help{font-size:13px;line-height:1.65}
 @media(max-width:600px){.jw2-form-header h1,.jw2-form h2{font-size:25px}.jw2-form-header{margin-bottom:24px;padding-bottom:20px}}
+
+/* QA-06: consistent field rhythm, responsive title and accessible submit. */
+@media screen{.jw2-form{--jw2-form-gap:24px;--jw2-field-gap:8px}.jw2-form .jw2-form-header h1{font-size:28px;line-height:1.4}.jw2-form [data-person]>h2{font-size:21px;line-height:1.45}.jw2-form .jw2-input:not([type=checkbox]):not([type=radio]){height:52px;min-height:52px;border-radius:8px}.jw2-form button[type=submit]{min-height:54px;border-radius:8px}.jw2-form .jw2-options label{font-size:15px}.jw2-form .jw2-calendar-choice{gap:4px}.jw2-form .jw2-calendar-choice button{height:44px;min-height:44px;border-radius:7px}}
+@media screen and (max-width:600px){.jw2-form{--jw2-form-gap:20px}.jw2-form .jw2-form-header h1{font-size:25px}.jw2-form [data-person]>h2{font-size:19px}}
