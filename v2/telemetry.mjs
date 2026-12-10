@@ -1,6 +1,10 @@
 // Operational events only. Never pass a profile, report body or user identifier.
-import {memberConnection} from './member-records.mjs';
-export const SERVICES=Object.freeze(['today','tomorrow','guide','saju','compatibility','work-money','annual']);
+let connection;
+async function operationalConnection(){
+ if(!connection)connection=Promise.all([import('../firebase-config.js?v=20260907-1645'),import('https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js')]).then(([config,app,api])=>({db:api.getFirestore(app.getApps().length?app.getApp():app.initializeApp(config.firebaseConfig)),api})).catch(e=>{connection=null;throw e;});
+ return connection;
+}
+export const SERVICES=Object.freeze(['today','tomorrow','guide','saju','compatibility','work-money','annual','ohaeng','relationship','lucky-number','important-day','moving-day']);
 export const STAGES=Object.freeze(['request','calculated','partial','failed','rendered','saved','save-failed']);
 export const ERROR_CODES=Object.freeze(['none','expired','calculator','content','render','unknown','storage','login']);
 export function eventFields(service,stage,attempt,errorCode='none'){
@@ -9,7 +13,7 @@ export function eventFields(service,stage,attempt,errorCode='none'){
  return {service,stage,attempt,errorCode,version:2};
 }
 export function newAttempt(){return globalThis.crypto?.randomUUID?.()||('attempt-'+Date.now()+'-'+Math.random().toString(36).slice(2));}
-export function createStageWriter(connect=memberConnection){
+export function createStageWriter(connect=operationalConnection){
  return async function recordStage(service,stage,attempt,errorCode='none'){
  try{
   const fields=eventFields(service,stage,attempt,errorCode);
