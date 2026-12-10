@@ -85,6 +85,49 @@ function detailedStatusSections(d){
 function totalSummary(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],s=elementInfo[d.strongest],w=elementInfo[d.weakest];return `<p>${input.name}님의 관계 구조는 ${e.name}의 ‘${e.label}’을 중심으로 움직입니다. 마음을 주고받는 과정에서는 나만의 분명한 리듬이 있고, 가까워질수록 ${p.name}의 ‘${p.label}’이 중요한 기준으로 작동합니다.</p><p>이미 잘 쓰이는 ${s.name}의 힘은 관계의 장점이지만, 같은 방식이 반복되면 상대와의 속도 차이가 커질 수 있습니다. 반대로 ${w.name}의 ‘${w.label}’은 관계를 안정시키기 위해 의식적으로 넣어볼 요소입니다. 좋은 인연은 내 부족한 부분을 대신 채워주는 사람이 아니라 서로 다른 방식을 설명하고 조율할 수 있는 관계에 가깝습니다.</p><p>정월재는 연애 결과를 단정하기보다, 내가 어떤 관계에서 편안해지고 어떤 상황에서 반복해서 지치는지를 이해하는 데 초점을 둡니다. 그 패턴을 알면 새로운 인연에서도 현재 관계에서도 선택의 기준이 조금 더 분명해질 수 있습니다.</p>`;}
 function evidence(d){return `<p><strong>기본 명식</strong> ${Object.entries(d.pillars).map(([k,v])=>`${k} ${pillarString(v)}`).join(' · ')}</p><p><strong>일간</strong> ${d.dayStem}의 오행 ${elementInfo[d.dayElement].name}을 감정 표현과 관계 중심 성향의 주요 기준으로 사용했습니다.</p><p><strong>일지</strong> ${d.dayBranch}의 오행 ${elementInfo[d.palaceElement].name}을 가까운 관계와 친밀감의 반응을 읽는 보조 기준으로 사용했습니다.</p><p><strong>오행 구조</strong> 명식의 목·화·토·금·수 상대 분포에서 강한 기운과 약한 기운을 관계 패턴 해석에 함께 반영했습니다.</p><p><strong>올해 흐름</strong> 현재 연도의 지지와 일지의 합·충·해·파 여부를 관계 리듬의 참고 요소로 사용했습니다.</p><p><strong>해석 범위</strong> 특정 상대의 마음이나 미래 사건을 단정하지 않으며, 전통 명리학을 바탕으로 관계 방식과 선택 기준을 정리한 콘텐츠입니다.</p>`;}
 function reportText(d){const lines=['정월재 연애와 인연 리포트',`대상: ${input.name}`,`생년월일: ${input.birthDate}`,`관계 상태: ${statusInfo[input.relationshipStatus]?.title||input.relationshipStatus}`,'',summary(d),'','관계의 중심'];coreCards(d).forEach(x=>lines.push(`${x[1]}: ${x[2]} — ${x[3]}`));lines.push('','마음을 표현하는 방식',emotionText(d).replace(/<[^>]+>/g,' '),'','가까워질수록 필요한 거리',distanceText(d).replace(/<[^>]+>/g,' '),'','반복되는 관계 패턴',patternText(d).replace(/<[^>]+>/g,' '),'','현재 상태에 맞춘 인연 풀이');detailedStatusSections(d).forEach(([title,copy])=>lines.push('',title,copy));lines.push('','올해의 인연 흐름',yearText(d).replace(/<[^>]+>/g,' '),'','정월재 관계 총평',totalSummary(d).replace(/<[^>]+>/g,' '),'','※ 본 리포트는 전통 명리학을 바탕으로 한 해석 콘텐츠이며 특정 관계의 결과를 보장하지 않습니다.');return lines.join('\n');}
+
+// V5-02: suggestions tied to the current relationship state and symbolic element.
+const elementActions={
+ wood:['원하는 관계의 방향을 차분히 설명하기','상대에게 생각할 시간을 주기','관계의 진전을 재촉하기'],
+ fire:['고마운 마음을 구체적으로 표현하기','감정이 높아지면 잠시 쉬기','화난 상태에서 즉시 연락하기'],
+ earth:['작은 약속을 꾸준히 지키기','불편함을 쌓기 전에 말하기','익숙함 때문에 상대 의견을 생략하기'],
+ metal:['서로의 기준과 경계를 확인하기','판단보다 감정을 먼저 들어주기','맞고 틀림만 따지기'],
+ water:['궁금한 점을 직접 물어보기','생각을 정리한 뒤 마음을 표현하기','침묵이나 답장 속도로 마음을 단정하기']
+};
+const stateActions={
+ single:['공통 관심사로 대화 시작하기','편안하고 안전한 만남 정하기','첫인상만으로 관계를 확정하기'],
+ dating:['서로 원하는 연락 빈도 확인하기','함께 보내는 시간과 개인 시간 나누기','상대 동의 없이 계획 정하기'],
+ complicated:['원하는 관계와 기다릴 범위 정하기','말과 행동이 일치하는지 확인하기','답을 얻기 위해 반복 연락하거나 시험하기'],
+ breakup:['회복에 필요한 시간을 확보하기','지난 관계에서 배운 점 정리하기','거절 의사 이후 연락을 반복하기']
+};
+function practicalSections(d){
+ const e=elementActions[d.dayElement],p=elementActions[d.palaceElement],st=stateActions[input.relationshipStatus]||stateActions.single;
+ const base=[
+ ['data-core-grid',e,'일간 '+d.dayStem+'의 오행 '+elementInfo[d.dayElement].name+'을 기본 관계 성향의 상징으로 적용했습니다.'],
+ ['data-emotion-text',e,'일간의 '+elementInfo[d.dayElement].label+'이라는 상징을 감정 표현에 적용했습니다.'],
+ ['data-distance-text',p,'일지 '+d.dayBranch+'의 오행 '+elementInfo[d.palaceElement].name+'을 가까운 관계의 거리와 친밀감에 관한 참고 관점으로 사용했습니다.'],
+ ['data-condition-grid',p,'일지의 상징과 기존 오행 구성 해석을 바탕으로 편안한 관계의 조건을 돌아봅니다.'],
+ ['data-pattern-text',e,'일간과 오행 구성의 상징을 반복되는 반응 방식에 연결한 참고 해석입니다.'],
+ ['data-status-result',st,'입력하신 관계 상태에 맞춘 생활 조언입니다. 상대의 마음을 계산한 결과는 아닙니다.'],
+ ['data-year-text',st,d.yearFlow.year+'년의 연간 지지 '+d.yearFlow.yearBranch+'와 일지 '+d.dayBranch+'의 관계를 '+d.yearFlow.label+'으로 분류한 전통적 해석입니다.'],
+ ['data-guide-grid',e,'일간의 상징과 현재 관계 상태를 바탕으로 실제 대화와 약속에서 참고할 행동을 정리했습니다.'],
+ ['data-total-summary',p,'일간과 일지, 확인된 오행 구성의 상징을 종합한 참고용 해석입니다.']
+ ];
+ return base.map(([hook,a,reason])=>({hook,reason,recommended:[...new Set([a[0],a[1],st[0],st[1],'상대의 선택을 존중하기'])].slice(0,3),avoid:[...new Set([a[2],st[2],'상대의 감정이나 미래를 추측으로 단정하기','동의 없는 연락이나 만남 강요하기'])].slice(0,3)}));
+}
+function addPractical(d){
+ const make=(tag,text,cls)=>{const el=document.createElement(tag);if(text)el.textContent=text;if(cls)el.className=cls;return el;};
+ for(const item of practicalSections(d)){
+ const anchor=$('['+item.hook+']');if(!anchor)continue;
+ const guide=make('div','','jw5-rel-actions');
+ for(const [label,items,cls] of [['추천 행동',item.recommended,'recommended'],['피하면 좋은 행동',item.avoid,'avoid']]){
+ const group=make('div','','jw5-rel-group '+cls),ul=make('ul');group.append(make('h3',label));for(const t of items)ul.append(make('li',t));group.append(ul);guide.append(group);}
+ const details=make('details','','jw5-rel-evidence');details.append(make('summary','이렇게 해석했어요'),make('p',item.reason));
+ anchor.after(guide,details);
+ }
+}
+function practicalText(d){return practicalSections(d).map(item=>['추천 행동: '+item.recommended.join(' / '),'피하면 좋은 행동: '+item.avoid.join(' / '),item.reason].join('\n')).join('\n\n');}
+
 function render(d){
   $('[data-name]').textContent=input.name;$('[data-summary]').textContent=summary(d);$('[data-meta]').innerHTML=`<span>${input.birthDate}</span><span>${input.birthTimeUnknown?'출생시간 모름':(input.birthTime||'출생시간 미입력')}</span><span>${input.calendarType==='lunar'?'음력':'양력'}</span><span>${statusInfo[input.relationshipStatus]?.title||'관계 흐름'}</span>`;
   $('[data-core-grid]').innerHTML=coreCards(d).map(([n,l,v,p])=>`<article class="relationship-core-card"><span>${n} · ${l}</span><strong>${v}</strong><p>${p}</p></article>`).join('');
@@ -92,7 +135,11 @@ function render(d){
   const st=statusInfo[input.relationshipStatus]||statusInfo.single;$('[data-status-title]').textContent=st.title;$('[data-status-result]').innerHTML=detailedStatusSections(d).map(([t,p])=>`<article class="relationship-status-box"><strong>${t}</strong><p>${p}</p></article>`).join('');$('[data-year-text]').innerHTML=yearText(d);$('[data-guide-grid]').innerHTML=guideCards(d).map(([n,t,v,p])=>`<article class="relationship-guide-card"><span>${n}</span><h3>${t} · ${v}</h3><p>${p}</p></article>`).join('');$('[data-total-summary]').innerHTML=totalSummary(d);$('[data-evidence]').innerHTML=evidence(d);
 }
 const attempt=newAttempt();let phase='calculator';void recordStage('relationship','request',attempt);
-try{resultData=calc();void recordStage('relationship','calculated',attempt);phase='render';render(resultData);void recordStage('relationship','rendered',attempt);}catch(error){void recordStage('relationship','failed',attempt,phase);root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
+try{resultData=calc();void recordStage('relationship','calculated',attempt);phase='render';render(resultData);addPractical(resultData);root.dataset.finalState='ready';void recordStage('relationship','rendered',attempt);}catch(error){void recordStage('relationship','failed',attempt,phase);root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
 
 const copyBtn=$('[data-copy]'),pdfBtn=$('[data-pdf]'),actionStatus=$('[data-action-status]');
-copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});pdfBtn.addEventListener('click',()=>window.print());
+copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData)+'\n\n'+practicalText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});pdfBtn.addEventListener('click',()=>window.print());
+
+const shareBtn=$('[data-share]');
+shareBtn?.addEventListener('click',async()=>{const text='정월재 연애와 인연 · '+elementInfo[resultData.dayElement].label+'\n관계 성찰을 위한 전통 명리 이야기',url='https://jungwoljae.com/relationship.html';if(navigator.share){try{await navigator.share({title:'정월재 연애와 인연',text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);actionStatus.textContent='공유 문구를 복사했습니다. 카카오톡에 붙여넣어 주세요.';}catch{actionStatus.textContent='공유 기능을 사용할 수 없습니다.';}});
+let printStates=null;window.addEventListener('beforeprint',()=>{if(printStates)return;printStates=[...root.querySelectorAll('details')].map(d=>[d,d.open]);for(const [d] of printStates)d.open=true;});window.addEventListener('afterprint',()=>{if(!printStates)return;for(const [d,open] of printStates)d.open=open;printStates=null;});
