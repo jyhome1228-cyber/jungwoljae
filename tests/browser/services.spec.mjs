@@ -207,3 +207,35 @@ test('daily PDF actual Chromium export',async({page,browserName},testInfo)=>{
  await page.emulateMedia({media:'screen'});
  await expect(page.locator('.jw4-print-brand')).toBeHidden();
 });
+
+for(const service of ['fortune','tomorrow'])test(service+' Korean mobile wrapping and expanded analysis',async({page})=>{
+ await page.goto('/'+service+'.html');const form=page.locator('main form');await profile(form);
+ await form.locator('[name=name]').fill('가나다라마바사아자차카타파하가나다라마바사아자차카타파하');
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const cards=page.locator('.jw4-reading-card');await expect(cards).toHaveCount(6);
+ await expect(page.locator('.jw4-action-group.recommended li')).toHaveCount(18);
+ await expect(page.locator('.jw4-action-group.avoid li')).toHaveCount(18);
+ const accordions=page.locator('.jw4-reading-analysis');
+ await expect(accordions).toHaveCount(6);
+ for(const d of await accordions.all()){
+  await expect(d).toHaveJSProperty('open',false);
+  await d.locator('summary').click();await expect(d).toHaveJSProperty('open',true);
+ }
+ await width(page);
+ const issues=await page.locator('[data-report]').evaluate(root=>{
+  const problems=[];
+  const nodes=root.querySelectorAll('.jw4-reading-card,.jw4-reading-card p,.jw4-action-group li,.jw4-reading-analysis,.jw4-reading-analysis summary,.jw4-lucky-card,.jw4-index-panel,.jw4-daily-hero');
+  for(const e of nodes){if(!e.getClientRects().length)continue;const r=e.getBoundingClientRect();
+   if(e.scrollWidth>e.clientWidth+2||r.left<-1||r.right>innerWidth+1)problems.push(e.className||e.tagName);
+   if(e.matches('p,li,h2,h3,summary')&&getComputedStyle(e).whiteSpace==='nowrap')problems.push('nowrap '+e.tagName);
+  }return problems;
+ });
+ expect(issues).toEqual([]);
+ if(page.viewportSize().width<=480){
+  for(const g of await page.locator('.jw4-action-guide').all())expect(await g.evaluate(e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+ }
+ await expect(page.locator('[data-share]')).toBeVisible();
+ await accordions.first().locator('summary').click();await expect(accordions.first()).toHaveJSProperty('open',false);
+ await width(page);
+});
