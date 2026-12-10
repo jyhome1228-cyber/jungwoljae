@@ -1,3 +1,4 @@
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateNatalReport,natalToText} from './natal-report.mjs';
@@ -17,8 +18,9 @@ function render(data,r){
  const total=Object.values(counts).reduce((a,b)=>a+b,0);
  for(const [key,value] of Object.entries(counts)){const row=node('div','','jw2-element-row'),meter=document.createElement('meter');meter.min=0;meter.max=total;meter.value=value;meter.setAttribute('aria-label',key+' '+value+'개');row.append(node('span',key),meter,node('span',value+'개'));section.append(row);}
  section.append(node('p','확인된 천간과 지지의 단순 집계이며 오행의 실제 강약을 의미하지 않습니다.','jw2-help'));f.append(section);}
- for(const s of r.sections){if(s.id==='elements')continue;const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));f.append(section);}
+ for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
+ upgradeReport(f,{title:'나의 사주',summary:r.sections[0].title,facts:[['확인된 사주 기둥',r.usedPillars.length+' / 4'],['일주',data.natal.day]]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -39,4 +41,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+bindReportPDF(root,'나의 사주');
 run();
