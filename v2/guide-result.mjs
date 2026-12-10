@@ -1,3 +1,4 @@
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
 import {generateGuideReport,guideToText} from './guide-report.mjs';
@@ -16,6 +17,7 @@ async function run(){
  if(root.dataset.bootExpired==='true')return;phase='render';const fragment=document.createDocumentFragment();fragment.append(node('p','정월도감 · '+r.label,'jw2-result-label'),node('h1',r.headline));
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));fragment.append(section);}
  const limits=node('details','','jw2-result-details');limits.append(node('summary','해석 범위와 참고 사항'));for(const p of r.limitations)limits.append(node('p',p));fragment.append(limits,node('p',r.notice,'jw2-notice'));
+ upgradeReport(fragment,{title:'정월도감 · '+r.label,summary:r.headline,name:input.name,facts:[['고민 분야',r.label],['선택한 고려 조건',String(input.blockers.length)+'개']]});
  output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
  record={type:'guide',title:'정월도감 · '+r.label,summary:r.headline,reportText:guideToText(r),reportVersion:r.version,schemaVersion:2};id=globalThis.crypto?.randomUUID?.()||('guide-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  activeAttempt=attempt;root.dataset.finalState='ready';root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';void recordStage('guide','rendered',attempt);window.dispatchEvent(new CustomEvent('jw:result-ready'));
@@ -25,4 +27,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+bindReportPDF(root,'정월도감');
 run();
