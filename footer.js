@@ -102,35 +102,11 @@
   footer.dataset.enhanced='true';
   const year=new Date().getFullYear();
   footer.innerHTML=`
-    <div class="container footer-shell">
-      <div class="footer-topline">
-        <div class="footer-brand-lockup">
-          <span class="footer-symbol-wrap"><img class="footer-symbol" src="./logo.svg" alt="정월재 심볼"></span>
-          <div class="footer-name"><strong>정월재</strong><span>JEONGWOLJAE · 正月齋</span></div>
-        </div>
-        <p class="footer-tagline">삶의 흐름을 읽는 곳.</p>
-      </div>
-
-      <div class="footer-main">
-        <section class="footer-identity" aria-label="정월재 소개">
-          <p class="footer-intro">정월재는 오래된 명리의 기준을 오늘의 언어로 정돈해 전하는 해석 서비스입니다. 오행과 오늘·내일의 흐름, 관계, 궁합, 일과 재물, 현실의 고민까지 하나의 기준으로 이어서 읽습니다.</p>
-          <p class="footer-intro sub">어려운 용어보다 실제 생활에서 이해하기 쉬운 말과 행동 기준으로 정리합니다.</p>
-          <div class="footer-service-tags" aria-label="정월재 제공 서비스">
-            <a href="./fortune.html">오늘의 운세</a><a href="./tomorrow.html">내일의 운세</a><a href="./relationship.html">연애와 인연</a><a href="./compatibility.html">궁합</a><a href="./work-money.html">일과 재물</a><a href="./guide.html">정월도감</a><a href="./talisman.html">정월부적</a><a href="./lucky-number.html">행운의 숫자</a><a href="./important-day.html">중요한 날</a><a href="./moving-day.html">이사 택일</a>
-          </div>
-        </section>
-
-        <div class="footer-links-grid">
-          <section class="footer-column"><h3>서비스</h3><nav aria-label="푸터 서비스 메뉴"><a href="./fortune.html">오늘의 운세</a><a href="./tomorrow.html">내일의 운세</a><a href="./relationship.html">연애와 인연</a><a href="./compatibility.html">궁합</a><a href="./work-money.html">일과 재물</a><a href="./guide.html">정월도감</a><a href="./talisman.html">정월부적</a></nav></section>
-          <section class="footer-column"><h3>생활운</h3><nav aria-label="푸터 생활운 메뉴"><a href="./lucky-number.html">행운의 숫자</a><a href="./important-day.html">중요한 날</a><a href="./moving-day.html">이사 택일</a></nav></section>
-          <section class="footer-column"><h3>정월재</h3><nav aria-label="푸터 정월재 메뉴"><a href="./reviews.html">후기</a><a href="./about.html">소개</a><a href="./privacy.html">개인정보처리방침</a></nav></section>
-        </div>
-      </div>
-
-      <div class="footer-bottom">
-        <p class="footer-disclaimer">정월재의 콘텐츠는 전통 명리학 이론과 상징 문화를 바탕으로 한 해석·시각 콘텐츠이며 과학적·의학적·법률적 판단이나 미래 결과, 특정 효험을 보장하지 않습니다. 택일과 숫자 기능은 실제 조건을 대신하지 않는 참고용 콘텐츠입니다.</p>
-        <div class="footer-legal"><span>대표자 박재영</span><a href="./privacy.html">개인정보처리방침</a><span>© ${year} JEONGWOLJAE</span></div>
-      </div>
+    <div class="container footer-shell jw4-legacy-footer">
+      <a class="jw4-footer-brand" href="./index.html"><img src="./logo.svg" alt="" width="30" height="30"><strong>정월재</strong></a>
+      <p class="jw4-footer-description">일상 속에서 만나는 전통 명리 이야기. 누구나 무료로 이용할 수 있습니다.</p>
+      <nav class="jw4-footer-links" aria-label="하단 메뉴"><a href="./index.html#services">전체 운세</a><a href="./about.html">정월재 소개</a><a href="./privacy.html">개인정보처리방침</a></nav>
+      <p class="jw4-footer-bottom">운세는 전통 명리의 상징을 바탕으로 한 참고 콘텐츠입니다.<br>© ${year} JEONGWOLJAE · 대표자 박재영</p>
     </div>`;
 
   // Explicit guard so the restored footer cannot be flattened by later global styles.
@@ -138,10 +114,10 @@
     const style=document.createElement('style');
     style.id='footer-restore-guard';
     style.textContent=`
-      .site-footer{display:block!important;visibility:visible!important;opacity:1!important;margin-top:88px!important;padding:0!important;background:#543a3a!important;color:#fff!important;border-top:0!important}
-      .site-footer .footer-shell{display:block!important}
-      @media(max-width:1023px){.site-footer{margin-top:72px!important}}
-      @media(max-width:767px){.site-footer{margin-top:60px!important}}
+      .site-footer{display:block!important;visibility:visible!important;opacity:1!important;margin-top:32px!important;padding:32px 0 24px!important;background:#F8F7F5!important;color:#655C56!important;border-top:1px solid #EEEAE5!important}
+      .site-footer .footer-shell{display:grid!important;gap:16px!important;width:min(calc(100% - 64px),756px)!important;max-width:756px!important;margin-inline:auto!important}.site-footer .jw4-footer-brand{display:flex!important;align-items:center;gap:10px;color:#543A3A!important;font-size:16px;font-weight:700}.site-footer .jw4-footer-brand img{width:30px;height:30px;object-fit:contain}.site-footer .jw4-footer-description{font-size:13px!important;line-height:1.65!important;color:#655C56!important;margin:0!important}.site-footer .jw4-footer-links{display:flex!important;flex-wrap:wrap;gap:10px 20px}.site-footer .jw4-footer-links a{font-size:13px!important;color:#302723!important}.site-footer .jw4-footer-bottom{border-top:1px solid #E6E1DB;padding-top:14px;font-size:11px!important;line-height:1.65!important;color:#655C56!important;margin:0!important}
+      
+      @media(max-width:600px){.site-footer{margin-top:24px!important;padding:28px 0 20px!important}.site-footer .footer-shell{width:calc(100% - 40px)!important}}
     `;
     document.head.appendChild(style);
   }
