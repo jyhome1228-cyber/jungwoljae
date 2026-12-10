@@ -20,7 +20,6 @@ CANONICAL_NAV = [
     ("./lucky-number.html", "행운의 숫자"),
     ("./important-day.html", "중요한 날"),
     ("./moving-day.html", "이사 택일"),
-    ("./archive.html", "정월록"),
     ("./reviews.html", "후기"),
     ("./about.html", "소개"),
 ]
@@ -35,28 +34,21 @@ for href, label in CANONICAL_NAV:
         if href not in source or label not in source:
             errors.append(f"{filename}: missing canonical nav item {label} ({href})")
 
-# Stable fortune pages intentionally avoid app.js, but they still need the same
-# shared header, auth affordances and mobile menu behavior as the rest of the site.
-for page_name in ("fortune.html", "tomorrow.html", "fortune-result.html"):
-    page = ROOT / page_name
-    text = page.read_text(encoding="utf-8")
-    if 'class="site-header' not in text:
-        errors.append(f"{page_name}: missing site-header")
-    if "service-shell.js" not in text:
-        errors.append(f"{page_name}: missing service-shell.js")
-    if re.search(r'<script[^>]+src=["\']\./app\.js', text, re.I):
-        errors.append(f"{page_name}: stable page must not load app.js")
-
-for token, description in (
-    (".auth-login-link", "desktop login control"),
-    (".auth-logout-button", "desktop logout control"),
-    ("header-cta", "member CTA"),
-    ("mobile-auth-item", "mobile auth controls"),
-    ("signOut", "logout action"),
-    ("aria-current", "active menu state"),
-):
-    if token not in shell:
-        errors.append(f"service-shell.js: missing {description} ({token})")
+# Guest-first static header: no retired member navigation or competing runtime.
+for page_name in ("index.html","fortune.html","tomorrow.html","fortune-result.html","saju.html","saju-result.html","compatibility.html","compatibility-report.html","annual.html","annual-result.html","work-money.html","work-money-result.html","guide.html","guide-result.html"):
+    text = (ROOT / page_name).read_text(encoding="utf-8")
+    header = re.search(r'<header\b[^>]*>.*?</header>', text, re.S)
+    if not header or 'jw2-header' not in header.group():
+        errors.append(f"{page_name}: missing current shared header")
+        continue
+    if not re.search(r'logo\.svg', header.group()):
+        errors.append(f"{page_name}: missing brand logo")
+    if re.search(r'href=["\'][^"\']*(?:login|signup|mypage|archive)\.html', header.group()):
+        errors.append(f"{page_name}: retired member link in public header")
+    if re.search(r'<script[^>]+src=["\']\./(?:app|service-shell)\.js', text):
+        errors.append(f"{page_name}: competing legacy runtime")
+    if not re.search(r'<link[^>]+rel=["\']icon["\']', text):
+        errors.append(f"{page_name}: missing static favicon")
 
 # Every public service linked from the canonical navigation must exist.
 for href, label in CANONICAL_NAV:
@@ -64,7 +56,7 @@ for href, label in CANONICAL_NAV:
     if not target.exists():
         errors.append(f"navigation target missing: {label} -> {href}")
 
-print(f"Header QA checked {len(CANONICAL_NAV)} canonical navigation items and 3 stable fortune pages")
+print(f"Header QA checked {len(CANONICAL_NAV)} canonical navigation items and 14 guest-first pages")
 for item in errors:
     print(f"ERROR: {item}")
 print(f"Header QA summary: {len(errors)} error(s)")
