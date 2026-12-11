@@ -262,3 +262,14 @@ test('V5 work-money practical guidance and responsive evidence',async({page})=>{
  for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
  await expect(page.locator('[data-share]')).toBeVisible();await width(page);
 });
+
+test('V5 guide practical guidance and responsive evidence',async({page})=>{
+ await page.goto('/guide.html');const form=page.locator('main form');await profile(form);
+ await form.locator('[name=domain]').selectOption('work');await form.locator('[name=situation]').selectOption('change');await form.locator('[name=blocker]').first().check();
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const notes=page.locator('.jw4-reading-analysis');await expect(notes).toHaveCount(5);
+ await expect(page.locator('.jw4-action-guide')).toHaveCount(5);
+ for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
+ await expect(page.locator('[data-share]')).toBeVisible();await width(page);
+});
