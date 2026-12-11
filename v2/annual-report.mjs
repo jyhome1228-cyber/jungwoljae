@@ -2,7 +2,7 @@ import {annualExpansion} from './annual-expansion.mjs';
 import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
 import {annualDepth} from './annual-depth.mjs';
 import {annualCalendarPlan} from './annual-calendar-plan.mjs';
-export const ANNUAL_VERSION='3.14.1';
+export const ANNUAL_VERSION='3.15.0';
 const topics={
   "비견": [
     "자신의 기준을 세우는 시기",
@@ -109,7 +109,14 @@ export function generateAnnualReport({natal,year,months=[]}){
   solarDateParts(m.startDate);solarDateParts(m.endDate);
   if(m.startDate>=m.endDate||m.startDate<previousEnd||Number(m.startDate.slice(0,4))!==year)throw new RangeError('invalid monthly interval');
   seen.add(m.month);previousEnd=m.endDate;
-  return {...periodReading(natal,m.pillar,'month-'+m.month),month:m.month,startDate:m.startDate,endDate:m.endDate,source:m.source};
+  const reading=periodReading(natal,m.pillar,'month-'+m.month);
+  const plan=annualCalendarPlan().find(x=>x.month===m.month);
+  const depth=annualDepth(reading.god);
+  reading.overview.push(m.month+'월 생활 점검의 주제는 '+plan.title+'입니다. '+plan.body);
+  reading.workParagraphs=[reading.work,depth[1]];
+  reading.moneyParagraphs=[reading.money,depth[2]];
+  reading.relationshipParagraphs=[reading.relationship,depth[3]];
+  return {...reading,month:m.month,startDate:m.startDate,endDate:m.endDate,source:m.source};
  });
  const periods=[annual,...monthly];
  const evidence=[{id:'natal.day',value:natal.day},...periods.flatMap(p=>[{id:p.id+'.pillar',value:p.pillar},{id:p.id+'.tenGod',value:p.god},{id:p.id+'.relations',value:p.relations}])];
