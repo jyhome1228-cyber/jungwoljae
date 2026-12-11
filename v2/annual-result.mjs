@@ -38,15 +38,30 @@ function periodActions(p){
  const a=themeActions[p.god],b=toneActions[p.tone];
  return {recommended:[a[0],b[0]],avoid:[a[1],b[1]]};
 }
+const stemInfo={갑:['甲','목','양'],을:['乙','목','음'],병:['丙','화','양'],정:['丁','화','음'],무:['戊','토','양'],기:['己','토','음'],경:['庚','금','양'],신:['辛','금','음'],임:['壬','수','양'],계:['癸','수','음']};
+const elementOrder=['목','화','토','금','수'];
+const godMeaning={비견:'자기 기준과 자율성',겁재:'경쟁과 협력',식신:'실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 약속',편인:'탐색과 관찰',정인:'학습과 준비'};
+const branchMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
+function periodEvidence(p,r,area){
+ const day=r.evidence.find(e=>e.id==='natal.day').value;
+ const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]],delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
+ const relation=[a[1]+'과 '+b[1]+'은 같은 오행',a[1]+'이 '+b[1]+'을 생하는 관계',a[1]+'이 '+b[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 생하는 관계'][delta];
+ const period=p.month?p.month+'월 절기 기준 월주':r.year+'년 입춘 이후 연주';
+ const lines=['계산 근거: 출생 일주 '+day+'의 일간 '+day[0]+'('+a.join(' · ')+')과 '+period+' '+p.pillar+'의 천간 '+p.pillar[0]+'('+b.join(' · ')+')을 비교했습니다. '+relation+'이며 음양이 '+(a[2]===b[2]?'같아':'달라')+' '+p.god+'에 해당합니다.',
+ '명리적 의미: '+p.god+'은 '+godMeaning[p.god]+'이라는 전통적 상징으로 풀이합니다.',
+ '지지 비교: 출생 일지 '+day[1]+'와 '+period+'의 지지 '+p.pillar[1]+'의 관계는 '+(p.relations.join(' · ')||'주요 관계 없음')+'입니다.'+(p.relations.length?' '+p.relations.map(x=>x+' — '+branchMeaning[x]).join(' / ')+'을 참고했습니다.':' 별도의 합·충 관계를 가정하지 않았습니다.'),
+ '적용 이유: '+godMeaning[p.god]+'의 상징을 '+area+'에 관한 참고 관점으로 연결했습니다.'];
+ if(p.month)lines.push('월별 생활 점검 항목은 달력상의 일반적인 계획이며 명리 계산에서 도출한 사건 예측이 아닙니다. 절입 시각은 참고 자료입니다.');
+ return lines;
+}
 function monthlyExtras(m,r){
- const a=periodActions(m),plan=r.calendarPlan.find(x=>x.month===m.month);
- return {...a,evidence:['출생 일주와 '+m.pillar+'의 천간 관계를 '+m.god+'으로 분류했습니다.','지지 관계: '+(m.relations.join(' · ')||'별도 관계 없음')+'. 이는 전통적인 상징 분류입니다.', '월별 생활 점검 주제: '+(plan?.title||'생활 점검')+'. 행동 제안은 실제 상황에 맞게 선택하세요.']};
+ const a=periodActions(m);
+ return {...a,evidence:periodEvidence(m,r,'월별 업무·금전생활·관계')};
 }
 function monthlyExtrasText(r){return r.monthly.map(m=>{const e=monthlyExtras(m,r);return m.month+'월 실천 가이드\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 function annualExtras(r,i){
- const p=r.annual, day=r.evidence.find(e=>e.id==='natal.day')?.value||'확인된 일주';
- const themed=periodActions(p);
- return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],evidence:i===4?['상·하반기 점검은 연간 해석을 참고한 생활 계획입니다. 특정 시기의 간지를 계산한 결과가 아닙니다.']:['출생 일주 '+day+'와 2027년 연간 간지 '+p.pillar+'의 상징 관계를 참고했습니다.','십성 '+p.god+'은 전통 명리에서 관계와 역할을 해석하는 분류입니다. 이번 연간 주제는 '+p.title+'입니다.','일반적인 실천 제안이며 실제 사건이나 결과를 예측하지 않습니다.']};
+ const p=r.annual,themed=periodActions(p);
+ return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['연간 주제에 맞춰 목표와 실제 생활 조건을 점검하는 일반 계획입니다. 상·하반기의 간지를 따로 계산한 결과는 아닙니다.']:periodEvidence(p,r,['연간 총운','직업과 사업','재물과 경제생활','애정과 인간관계'][i])};
 }
 function appendExtras(section,r,i){appendGuidance(section,annualExtras(r,i));}
 function appendGuidance(section,e){
@@ -54,7 +69,7 @@ function appendGuidance(section,e){
  for(const [label,items,cls] of [['추천 행동',e.recommended,'recommended'],['피하면 좋은 행동',e.avoid,'avoid']]){
   const g=node('div','','jw4-action-group '+cls),ul=node('ul');g.append(node('h3',label));for(const t of items)ul.append(node('li',t));g.append(ul);guide.append(g);
  }
- const details=node('details','','jw4-reading-analysis');details.append(node('summary','이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
+ const details=node('details','','jw4-reading-analysis');details.append(node('summary',e.basisTitle||'이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
 function annualExtrasText(r){return annualActions.map((_,i)=>{const e=annualExtras(r,i);return ['총운','직업과 사업','재물','애정과 인간관계','상·하반기 계획'][i]+'\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 function render(r){
