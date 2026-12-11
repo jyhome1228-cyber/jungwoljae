@@ -285,3 +285,55 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
 [data-work-result] .jw2-work-detail+.jw2-work-detail{border-top:1px solid #E8E2DA;padding-top:24px;margin-top:24px}
 [data-work-result] .jw2-work-detail h3{word-break:keep-all;overflow-wrap:anywhere}
 @media print{[data-work-result] .jw2-work-detail+.jw2-work-detail{padding-top:4mm;margin-top:4mm}}
+
+/* Unified result presentation — screen only; preserve existing A4 rules. */
+@media screen{
+ .jw2-reading[data-fortune-result],.jw2-reading:is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]){width:calc(100% - 2 * var(--jw2-gutter));max-width:var(--jw2-reading);margin-inline:auto}
+ .jw2-reading [data-report]{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+ .jw2-reading [data-report] :is(h1,h2,h3){font-family:var(--jw2-sans);letter-spacing:-.035em;white-space:normal}
+ .jw2-reading [data-report]>h1,.jw2-reading .jw4-result-heading h1{font-size:28px;line-height:1.4;font-weight:700}
+ .jw2-reading :is(.jw4-service-hero,.jw4-daily-hero){border-radius:12px;overflow:hidden}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card){min-width:0;padding:24px;border-radius:12px;border:1px solid #E8E2DA;background:#fff;box-shadow:none}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) h2{font-size:21px;line-height:1.45;font-weight:700;margin-bottom:16px}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) h3{line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) p:not(.jw2-help):not(.jw2-result-label){font-size:16px;line-height:1.85;letter-spacing:-.025em}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) p+p{margin-top:14px}
+ .jw2-reading [data-report] :is(.jw2-help,.jw2-result-label){font-size:13px;line-height:1.65}
+ .jw2-reading [data-report] :is(.jw4-action-guide,.jw4-action-group,.jw4-fact,.jw4-reading-analysis,.jw2-work-detail){min-width:0;max-width:100%}
+ .jw2-reading [data-report] .jw4-action-guide{gap:18px;margin-top:24px;padding-top:18px;border-top:1px solid #E8E2DA}
+ .jw2-reading [data-report] .jw4-action-group h3{font-size:14px;line-height:1.5;font-weight:650;margin:0 0 8px}
+ .jw2-reading [data-report] .jw4-action-group li{font-size:14px;line-height:1.7}
+ .jw2-reading [data-report] .jw4-reading-analysis{border:1px solid #E8E2DA;background:#F8F6F3;border-radius:8px;margin-top:20px;padding:0 14px}
+ .jw2-reading [data-report] .jw4-reading-analysis summary{min-height:48px;font-size:14px;line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+ .jw2-reading [data-report] .jw4-reading-analysis[open]{padding-bottom:14px}
+ .jw2-reading [data-report] .jw4-reading-analysis p{font-size:13px;line-height:1.75;margin:0;color:#655C56}
+ .jw2-reading [data-report] .jw4-reading-analysis p+p{margin-top:8px}
+ .jw2-reading [data-report] .jw4-month-plan .jw2-work-detail{padding:18px;background:#FAF9F7;border:1px solid #E8E2DA;border-radius:10px;margin-top:12px}
+ .jw2-reading [data-report] .jw4-month-plan .jw2-work-detail h3{font-size:17px;margin-bottom:8px}
+ .jw2-reading [data-report] .jw4-month-plan .jw2-work-detail h3:not(:first-child){margin-top:18px}
+ .jw2-reading [data-report] .jw4-month-plan .jw2-work-detail .jw4-action-group h3{font-size:14px;margin:0 0 8px}
+ .jw2-reading [data-report] .jw4-service-nav a{min-height:40px;padding:8px 12px;border-radius:8px;background:#F4F1ED;white-space:normal}
+ .jw2-reading [data-report] .jw4-service-nav a:focus-visible{outline-offset:2px}
+ .jw2-reading [data-report] .jw4-service-card{scroll-margin-top:16px}
+ .jw2-reading .jw2-result-actions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px}
+ .jw2-reading .jw2-result-actions .jw2-button{width:100%;min-width:0;min-height:54px;border-radius:8px;font-size:15px;line-height:1.5;white-space:normal}
+ .jw2-reading .jw2-result-actions [data-share]{grid-column:1/-1}
+ .jw2-reading .jw2-result-actions [data-print]{background:#543A3A;border-color:#543A3A;color:#fff}
+ .jw2-reading .jw2-result-actions [data-copy]{background:#fff;border-color:#D8D2CA;color:#543A3A}
+ .jw2-reading .jw2-result-actions [data-copy]:hover{background:#F4F1ED}
+ .jw2-reading .jw2-result-error{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .jw2-reading .jw2-result-error .jw2-button{min-height:44px;border-color:#D8D2CA;border-radius:8px}
+}
+@media screen and (max-width:600px){
+ .jw2-reading [data-report]>h1,.jw2-reading .jw4-result-heading h1{font-size:25px}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card){padding:18px}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) h2{font-size:19px;margin-bottom:12px}
+ .jw2-reading :is(.jw4-service-card,.jw4-reading-card) p:not(.jw2-help):not(.jw2-result-label){font-size:15px;line-height:1.85}
+ .jw2-reading [data-report] .jw4-reading-analysis p{font-size:13px;line-height:1.75}
+ .jw2-reading [data-report] .jw4-month-plan .jw2-work-detail{padding:14px}
+ .jw2-reading [data-report] .jw4-service-nav a{min-height:44px;padding:8px 10px}
+}
+@media screen and (max-width:480px){
+ .jw2-reading [data-report] .jw4-action-guide{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px;padding-top:16px}
+ .jw2-reading [data-report] .jw4-reading-analysis{padding-inline:12px}
+}
