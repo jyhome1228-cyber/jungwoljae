@@ -120,7 +120,7 @@ for(const [input] of services)test(input+' checkbox text alignment',async({page}
    if(!text)throw Error('missing label text');
    const range=document.createRange();range.selectNodeContents(text);
    const rect=range.getClientRects()[0];
-   return {width:box.width,height:box.height,gap:rect.left-box.right,offset:box.top-row.top-parseFloat(style.paddingTop),rowHeight:row.height,display:style.display};
+   return {width:box.width,height:box.height,gap:rect.left-box.right,offset:box.top-row.top-parseFloat(style.paddingTop)-parseFloat(style.borderTopWidth),rowHeight:row.height,display:style.display};
   });
   expect(metrics.width).toBeCloseTo(20,0);expect(metrics.height).toBeCloseTo(20,0);
   expect(metrics.gap).toBeGreaterThanOrEqual(9);expect(metrics.offset).toBeCloseTo(2,0);
