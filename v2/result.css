@@ -351,3 +351,25 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
  .jw2-reading [data-report] :is(.jw4-service-card,.jw4-reading-card) .jw4-reading-analysis>summary,
  .jw2-reading [data-report] .jw4-reading-analysis>summary{font-size:14px}
 }
+
+/* Consistent disclosure and local report actions. */
+@media screen{
+ .jw2-reading [data-report] .jw2-result-details{margin-top:16px;padding:0 14px;border:1px solid #E8E2DA;border-radius:8px;background:#F8F6F3}
+ .jw2-reading [data-report] .jw2-result-details>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-size:15px;font-weight:650;line-height:1.5;color:#543A3A;cursor:pointer;list-style:none}
+ .jw2-reading [data-report] .jw2-result-details>summary::-webkit-details-marker{display:none}
+ .jw2-reading [data-report] .jw2-result-details>summary:after{content:"";width:8px;height:8px;flex-shrink:0;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:3px}
+ .jw2-reading [data-report] .jw2-result-details[open]>summary:after{transform:rotate(225deg)}
+ .jw2-reading [data-report] .jw2-result-details[open]{padding-bottom:14px}
+ .jw2-reading [data-report] .jw2-result-details p{font-size:13px;line-height:1.75;margin:6px 0;color:#655C56}
+ .jw4-action-feedback{font-size:13px;line-height:1.65;color:#543A3A;margin:10px 0 0;overflow-wrap:anywhere}
+ .jw4-manual-copy{display:grid;gap:10px;padding:14px;margin-top:12px;border:1px solid #E8E2DA;border-radius:8px;font-size:13px;line-height:1.65}
+ .jw4-manual-copy textarea{width:100%;min-width:0;resize:vertical;font-size:16px;border:1px solid #D8D2CA;border-radius:8px;padding:10px;background:#FAF9F7;color:#302723}
+ .jw2-reading .jw2-result-actions [data-share]{background:#FBEA83;border-color:#FBEA83;color:#302723}
+ .jw2-reading .jw2-result-actions [data-share] span{font-size:12px}
+ .jw2-reading .jw2-result-actions .jw2-button{min-height:48px;font-size:14px}
+}
+@media screen and (max-width:600px){
+ .jw2-reading [data-report] .jw2-result-details>summary{font-size:14px}
+ .jw2-reading .jw2-result-actions{margin-top:20px}
+}
+@media print{.jw4-action-feedback,.jw4-manual-copy{display:none!important}}
