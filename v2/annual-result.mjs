@@ -25,16 +25,22 @@ function appendExtras(section,r,i){
  const details=node('details','','jw4-reading-analysis');details.append(node('summary','이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
 function annualExtrasText(r){return annualActions.map((_,i)=>{const e=annualExtras(r,i);return ['총운','직업과 사업','재물','애정과 인간관계','상·하반기 계획'][i]+'\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
+// Solar-term dates: KASI 2027 calendar reference (provisional); 2028 boundary cross-check: https://sajuapp.app/jeong-mi-2027
+const annualTerms=[["소한","2027-01-05","23:10","신축"],["입춘","2027-02-04","10:46","임인"],["경칩","2027-03-06","04:40","계묘"],["청명","2027-04-05","09:17","갑진"],["입하","2027-05-06","02:25","을사"],["망종","2027-06-06","06:26","병오"],["소서","2027-07-07","16:37","정미"],["입추","2027-08-08","02:27","무신"],["백로","2027-09-08","05:28","기유"],["한로","2027-10-08","21:17","경술"],["입동","2027-11-08","00:39","신해"],["대설","2027-12-07","17:38","임자"],["소한","2028-01-06","04:55","계축"]];
+const termSource='https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027';
+const monthlyPeriods=annualTerms.slice(0,12).map((t,i)=>({month:i+1,pillar:t[3],startDate:t[1],endDate:annualTerms[i+1][1],source:termSource}));
+const periodLabel=i=>annualTerms[i][0]+' '+annualTerms[i][1]+' '+annualTerms[i][2]+' ~ '+annualTerms[i+1][1]+' '+annualTerms[i+1][2]+' (한국시간, 종료 시각 미포함)';
 function render(r){
  const f=document.createDocumentFragment(),p=r.annual;
  f.append(node('p','정월재 · 신년운세','jw2-result-label'),node('h1',r.year+'년 신년운세'),node('p','정미년 丁未年 · 입춘 이후 연간 간지 기준','jw2-help'));
  const groups=[['올해의 총운 — '+p.title,p.overview],['직업과 사업',p.workParagraphs],['재물과 경제생활',p.moneyParagraphs],['애정과 인간관계',p.relationshipParagraphs],['상·하반기 점검 계획',[p.planning,'연간 주제에 따른 참고 계획이며 시기별 운세 예측이 아닙니다.']]];
  for(const [i,[title,paragraphs]] of groups.entries()){const section=node('section','','jw2-report-section');section.append(node('h2',title));for(const text of paragraphs)section.append(node('p',text));appendExtras(section,r,i);f.append(section);}
- const month=node('section','','jw2-report-section');month.append(node('h2','월별 운세'),node('p','절기와 월간지 자료 검증 후 제공할 예정입니다. 현재는 연간 해석만 확인할 수 있습니다.'));f.append(month);
+ const month=node('section','','jw2-report-section jw4-month-plan');month.append(node('h2','2027년 월별 운세'),node('p','양력 매월 1일이 아닌 절기 시작 기준입니다. 1월 소한 이전은 이 12개 기간에 포함되지 않습니다. 절입 시각은 참고 자료이며 최종 공식 자료와 다를 수 있습니다.','jw2-help'));
+ for(const m of r.monthly){const part=node('article','','jw2-work-detail');part.append(node('h3',m.month+'월 · '+m.title),node('p',periodLabel(m.month-1),'jw2-help'));for(const t of m.overview)part.append(node('p',t));for(const [label,t] of [['일과 사업',m.work],['재물관리',m.money],['애정과 관계',m.relationship]])part.append(node('h3',label),node('p',t));const d=node('details','','jw4-reading-analysis');d.append(node('summary','이렇게 해석했어요'),node('p','출생 일주와 '+m.pillar+'월의 상징 관계를 비교했습니다. 십성: '+m.god+'. 실제 사건을 예측하지 않습니다.'));part.append(d);month.append(part);}f.append(month);
  const plan=node('section','','jw2-report-section jw4-month-plan');plan.append(node('h2','월별 생활 점검 계획'),node('p','아래 내용은 모든 이용자가 참고할 수 있는 일반적인 월별 계획이며, 절기나 월간지로 계산한 운세가 아닙니다.','jw2-help'));
  for(const item of r.calendarPlan){const part=node('article','','jw2-work-detail');part.append(node('h3',item.month+'월 · '+item.title),node('p',item.body));plan.append(part);}f.append(plan);
- const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const text of [...r.limitations,'출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.'])details.append(node('p',text));f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{title:r.year+'년 신년운세',summary:p.title,facts:[['연간 간지','정미 丁未'],['해석 범위','연간 해석'],['월별 계획','일반 생활 점검']]});
+ const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));f.append(details,node('p',r.notice,'jw2-notice'));
+ upgradeReport(f,{title:r.year+'년 신년운세',summary:p.title,facts:[['연간 간지','정미 丁未'],['해석 범위','연간 해석'],['월별 해석','절기 기준 12개 기간']]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -45,9 +51,9 @@ async function run(){
  if(raw.year!==2027)throw Error('invalid year');
  phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
  if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
- const r=generateAnnualReport({natal:data.natal,year:2027});
+ const r=generateAnnualReport({natal:data.natal,year:2027,months:monthlyPeriods});
  if(!auditService('annual',r).valid)throw Error('invalid report');
- record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r)+'\n\n'+annualExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
+ record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r)+'\n\n절입 시각 참고 (한국시간)\n'+annualTerms.slice(0,12).map((_,i)=>periodLabel(i)).join('\n')+'\n\n'+annualExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('annual-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  if(root.dataset.bootExpired==='true')return;phase='render';render(r);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
  }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
