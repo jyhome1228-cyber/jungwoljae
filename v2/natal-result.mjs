@@ -22,13 +22,22 @@ social:['자신의 여력을 알리고 필요한 도움을 요청하기','관계
 relations:['반복되는 불편의 원인과 환경을 구분하기','간지 관계를 실제 갈등의 증거로 해석하기'],
 elements:['생활 습관을 실제 필요에 맞춰 점검하기','오행 수치만으로 건강이나 능력을 판단하기']
 };
+const stemMeaning={갑:'방향 설정과 시작',을:'유연한 조율',병:'표현과 확장',정:'집중과 세밀함',무:'기반과 안정',기:'관리와 조율',경:'판단과 기준',신:'정확성과 완성도',임:'탐색과 연결',계:'관찰과 숙고'};
+const godMeaning={비견:'자율성과 독립적 판단',겁재:'협력과 경쟁',식신:'꾸준한 실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 신뢰',편인:'탐색과 관찰',정인:'학습과 준비'};
+const pillarLabel={year:'연주',month:'월주',day:'일주',hour:'시주'};
+const relationMeaning={육합:'협력의 접점',반합:'공통된 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
+function explainEvidence(e,r){
+ const day=r.evidence.find(x=>x.id==='day.pillar')?.value;
+ if(e.id==='day.stem')return '출생 일주 '+day+'의 첫 글자인 일간 '+e.value+'을 기준으로, '+stemMeaning[e.value]+'이라는 전통적 상징을 활용했습니다.';
+ if(e.id.endsWith('.tenGod'))return pillarLabel[e.id.split('.')[0]]+'의 천간과 일간을 비교한 십성은 '+e.value+'입니다. 전통 명리에서 '+godMeaning[e.value]+'을 살피는 상징으로 읽습니다.';
+ if(e.id.endsWith('.relations')){const [a,b]=e.id.split('.');return pillarLabel[a]+'와 '+pillarLabel[b]+'의 지지 관계는 '+e.value.join('·')+'입니다. '+e.value.map(v=>relationMeaning[v]).filter(Boolean).join(', ')+'을 돌아보는 참고 관점입니다.';}
+ if(e.id==='visible.elements')return '확인된 '+r.usedPillars.length+'개 기둥의 천간과 지지를 분류한 결과: '+Object.entries(e.value).map(([k,v])=>k+' '+v+'개').join(' · ')+'. 지장간이나 계절에 따른 강약은 계산하지 않았습니다.';
+ return '확인된 일주: '+day+'.';
+}
 function guidance(s,r){
  const pair=guides[s.id]||['실제 경험을 기준으로 해석을 참고하기','해석을 확정적인 사실로 받아들이기'];
- const evidence=s.evidenceIds.map(id=>r.evidence.find(e=>e.id===id)).filter(Boolean).map(e=>{
- const label=e.id==='day.stem'?'일간':e.id==='visible.elements'?'겉으로 드러난 오행':e.id==='day.pillar'?'일주':e.id.replace('month.tenGod','월간과 일간의 십성').replace('year.tenGod','연간과 일간의 십성').replace('hour.tenGod','시간과 일간의 십성');
- const value=Array.isArray(e.value)?e.value.join(' · '):typeof e.value==='object'?Object.entries(e.value).map(([k,v])=>k+' '+v+'개').join(' · '):String(e.value);
- return label+': '+value;
- });
+ const evidence=s.evidenceIds.map(id=>r.evidence.find(e=>e.id===id)).filter(Boolean).map(e=>explainEvidence(e,r));
+ evidence.push('본문의 '+s.title+' 항목에서는 위 상징을 참고하여 실제 생활에서 돌아볼 조건을 설명했습니다. 추천 행동은 일반적인 실천 제안입니다.');
  return {pair,evidence};
 }
 function appendGuidance(section,s,r){
