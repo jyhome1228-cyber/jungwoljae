@@ -76,7 +76,7 @@ const domainLens={
 export function guideSymbolicBasis(natal,p,domain){
  const day=natal.day,stem=day[0],month=p.evidence.find(e=>e.id==='month.tenGod')?.value;
  const ids=['day.stem','day.pillar'];
- const paragraphs=['태어난 날의 간지인 '+day+'에서 첫 글자 '+stem+'을 일간으로 삼습니다. '+decisionCopy(stem)];
+ const paragraphs=['태어난 날의 간지인 '+day+'에서 첫 글자 '+stem+'을 일간으로 삼습니다.'];
  if(month&&godGuide[month]&&p.usedPillars.includes('month')){
   ids.push('month.tenGod');
   paragraphs.push('출생 월주의 천간 '+natal.month[0]+'과 일간 '+stem+'을 비교하면 십성은 '+month+'입니다. 전통 명리에서 '+month+'은 '+godGuide[month][0]+'의 상징으로 읽습니다. '+godGuide[month][1]);
