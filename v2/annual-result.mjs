@@ -1,3 +1,4 @@
+import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
 import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
@@ -55,11 +56,6 @@ function appendGuidance(section,e){
  const details=node('details','','jw4-reading-analysis');details.append(node('summary','이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
 function annualExtrasText(r){return annualActions.map((_,i)=>{const e=annualExtras(r,i);return ['총운','직업과 사업','재물','애정과 인간관계','상·하반기 계획'][i]+'\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
-// 2027 solar-term dates and times checked against KASI calendar data; 2028 boundary pending official verification.
-const annualTerms=[["소한","2027-01-05","23:10","신축"],["입춘","2027-02-04","10:46","임인"],["경칩","2027-03-06","04:40","계묘"],["청명","2027-04-05","09:17","갑진"],["입하","2027-05-06","02:25","을사"],["망종","2027-06-06","06:26","병오"],["소서","2027-07-07","16:37","정미"],["입추","2027-08-08","02:27","무신"],["백로","2027-09-08","05:28","기유"],["한로","2027-10-08","21:17","경술"],["입동","2027-11-08","00:39","신해"],["대설","2027-12-07","17:38","임자"],["소한","2028-01-06","04:55","계축"]];
-const termSource='https://astro.kasi.re.kr/kor/life/post/calendarData?year=2027';
-const monthlyPeriods=annualTerms.slice(0,12).map((t,i)=>({month:i+1,pillar:t[3],startDate:t[1],endDate:annualTerms[i+1][1],source:termSource}));
-const periodLabel=i=>annualTerms[i][0]+' '+annualTerms[i][1]+' '+annualTerms[i][2]+' ~ '+annualTerms[i+1][1]+' '+annualTerms[i+1][2]+' (한국시간, 종료 시각 미포함)';
 function render(r){
  const f=document.createDocumentFragment(),p=r.annual;
  f.append(node('p','정월재 · 신년운세','jw2-result-label'),node('h1',r.year+'년 신년운세'),node('p','정미년 丁未年 · 입춘 이후 연간 간지 기준','jw2-help'));
