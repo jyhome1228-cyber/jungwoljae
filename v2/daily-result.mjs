@@ -1,3 +1,4 @@
+import {copyReport,printReport} from './report-actions.mjs';
 import {dailyActions,actionsToText} from './daily-actions.mjs';
 import {explainDailySection,readingScope} from './daily-explanation.mjs';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
@@ -21,7 +22,7 @@ let printBusy=false,printState=null;
 function restorePrint(){if(!printState)return;document.title=printState.title;for(const [detail,open] of printState.states)detail.open=open;printState=null;}
 window.addEventListener('beforeprint',()=>{if(root.dataset.finalState!=='ready'||printState)return;const details=[...output.querySelectorAll('details')];printState={title:document.title,states:details.map(d=>[d,d.open])};for(const d of details)d.open=true;document.title='정월재_'+(input.mode==='tomorrow'?'내일의운세':'오늘의운세')+'_'+input.targetDate;});
 window.addEventListener('afterprint',restorePrint);
-async function exportPDF(){if(printBusy||root.dataset.finalState!=='ready')return;printBusy=true;try{if(document.fonts?.ready)await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,1500))]);window.print();}catch{status.textContent='인쇄 창을 열지 못했습니다. 브라우저의 인쇄 메뉴를 이용해 주세요.';}finally{printBusy=false;}}
+function exportPDF(){printReport(root);}
 function render(core,preparation,indices,lucky,data){
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
@@ -91,7 +92,7 @@ async function run(){
  finally{busy=false;}
 }
 root.querySelector('[data-retry]').addEventListener('click',run);
-root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record||!reportText)return;try{await navigator.clipboard.writeText(reportText);status.textContent='운세 내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다. 인쇄 기능을 이용해 주세요.';}});
+root.querySelector('[data-copy]').addEventListener('click',()=>{if(record&&reportText)void copyReport(root,reportText);});
 root.querySelector('[data-print]').addEventListener('click',exportPDF);
 root.querySelector('[data-share]').addEventListener('click',async()=>{
  if(root.dataset.finalState!=='ready'||!shareText)return;
