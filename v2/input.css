@@ -62,3 +62,23 @@ body:has(.jw2-form){background:#fff;color:#302723}
 /* QA-06: consistent field rhythm, responsive title and accessible submit. */
 @media screen{.jw2-form{--jw2-form-gap:24px;--jw2-field-gap:8px}.jw2-form .jw2-form-header h1{font-size:28px;line-height:1.4}.jw2-form [data-person]>h2{font-size:21px;line-height:1.45}.jw2-form .jw2-input:not([type=checkbox]):not([type=radio]){height:52px;min-height:52px;border-radius:8px}.jw2-form button[type=submit]{min-height:54px;border-radius:8px}.jw2-form .jw2-options label{font-size:15px}.jw2-form .jw2-calendar-choice{gap:4px}.jw2-form .jw2-calendar-choice button{height:44px;min-height:44px;border-radius:7px}}
 @media screen and (max-width:600px){.jw2-form{--jw2-form-gap:20px}.jw2-form .jw2-form-header h1{font-size:25px}.jw2-form [data-person]>h2{font-size:19px}}
+
+/* Shared compact dropdown, retaining original select values for form validation. */
+.jw-select{position:relative;min-width:0;width:100%}
+.jw-select:has(.jw-select-trigger[aria-expanded=true]){z-index:25}
+.jw-select>.jw-select-native{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.jw-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;height:52px;padding:10px 12px;border:1px solid #D8D2CA;border-radius:8px;background:#FAF9F7;color:#302723;font:inherit;font-size:16px;line-height:24px;text-align:left}
+.jw-select-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jw-select-trigger:after{content:"";flex:0 0 7px;width:7px;height:7px;border-right:1.5px solid #543A3A;border-bottom:1.5px solid #543A3A;transform:rotate(45deg);margin:0 3px 3px 0}
+.jw-select-trigger[aria-expanded=true]{background:#fff;border-color:#543A3A}
+.jw-select-trigger[aria-expanded=true]:after{transform:rotate(225deg);margin-bottom:-3px}
+.jw-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.jw-select-trigger.is-placeholder{color:#655C56}
+.jw-select-menu{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:30;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #D8D2CA;border-radius:8px;padding:4px;box-shadow:0 5px 16px #30272312;max-height:280px;scrollbar-width:thin}
+.jw-select.opens-up>.jw-select-menu{top:auto;bottom:calc(100% + 5px)}
+.jw-select-menu [role=option]{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px;min-height:40px;border-radius:5px;font-size:15px;line-height:1.5;cursor:pointer;overflow-wrap:anywhere}
+.jw-select-menu [role=option]:hover,.jw-select-menu [role=option].is-active{background:#F4F0EB}
+.jw-select-menu [aria-selected=true]{color:#543A3A;font-weight:650;background:#F2EDE7}
+.jw-select-menu [aria-selected=true]:after{content:"✓";flex-shrink:0;font-size:13px}
+@media(max-width:600px){.jw-select-menu [role=option]{min-height:44px}.jw-select-trigger{padding-inline:10px}.jw2-date-row .jw-select-trigger{padding-inline:6px}}
+@media print{.jw-select-menu{display:none!important}}
