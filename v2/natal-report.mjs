@@ -3,7 +3,7 @@ import {sectionText} from './editorial-format.mjs';
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {stemDepth,monthDepth} from './natal-depth.mjs';
 import {natalStemScenes,natalMonthScenes} from './natal-life-scenes.mjs';
-export const NATAL_VERSION='3.11.1';
+export const NATAL_VERSION='3.16.0';
 const profiles={
   "갑": [
     "큰 방향을 먼저 보는 사람",
@@ -152,6 +152,29 @@ const stems='갑을병정무기경신임계';
 const elements=['목','화','토','금','수'];
 const branchElements={자:'수',축:'토',인:'목',묘:'목',진:'토',사:'화',오:'화',미:'토',신:'금',유:'금',술:'토',해:'수'};
 const names={year:'연주',month:'월주',day:'일주',hour:'시주'};
+
+// Additional practical interpretation, kept distinct from empirical personality assessment.
+function practicalSections(p,month,year,counts){
+ const stem=p[2],caution=p[3];
+ return {
+ temperament:[`처음 만나는 환경에서는 자신이 어떤 방식으로 정보를 받아들이고 판단하는지 관찰할 수 있습니다. 특히 ${stem}에서 편안함을 느끼는지, 반대로 충분한 설명 없이 빠른 결론을 요구받을 때 어떤 반응이 나타나는지 실제 경험을 비교하는 것이 유용합니다. 같은 일간이라도 성장 환경과 익숙한 역할에 따라 행동은 달라집니다.`],
+ strength:[`강점을 활용한다는 것은 모든 상황에서 같은 방식을 고집하는 것과 다릅니다. 예를 들어 ${stem}에서는 자신의 접근을 활용하되, 다른 사람이 맡은 영역에서는 그 사람의 기준을 이해할 여지를 남기는 편이 좋습니다. 부담이 커진다면 ${caution}을 하나의 점검 기준으로 활용할 수 있습니다.`],
+ decision:[`중요한 선택 앞에서는 반드시 필요한 조건, 있으면 좋은 조건, 받아들이기 어려운 조건을 따로 적어보는 방법이 있습니다. 첫인상이나 주변의 기대에 따라 선택하기보다 실제로 감당할 시간과 책임을 비교하면 자신의 판단 방식을 이해하기 쉽습니다. 결정 후에는 결과뿐 아니라 당시의 정보와 판단 과정도 기록할 가치가 있습니다.`],
+ 'personal-growth':[`성장을 확인할 때에는 다른 사람보다 얼마나 앞서 있는가보다 이전에는 어려웠던 일을 지금 어떻게 처리하는지 살펴볼 수 있습니다. 익숙한 방법을 유지하면서 새로운 방식을 작은 규모로 시험하면 실패의 부담을 줄일 수 있습니다. 변화가 필요한 이유와 유지할 장점을 구분하는 것이 장기적인 자기 이해에 도움이 됩니다.`],
+ work:month?[`업무를 선택하는 과정에서 ${month[3]}이 실제로 가능한 환경인지 확인할 만합니다. 채용 공고나 새로운 사업 제안의 겉모습보다 하루의 업무 구성, 의사결정 권한, 함께 일할 사람, 평가 방법을 구체적으로 살피는 편이 현실적입니다. 이러한 조건은 사주보다 실제 직업 만족도를 판단하는 직접적인 자료가 됩니다.`]:[],
+ 'work-context':month?[`프로젝트를 시작할 때에는 맡은 역할과 완료 기준을 먼저 확인하고, 중간에 요구사항이 바뀌면 변경된 일정과 책임을 다시 논의하는 방법이 있습니다. ${month[0]}이라는 상징을 참고하되 익숙하지 않은 일을 무조건 피할 필요는 없습니다. 새로운 과제에서도 충분한 지원과 연습 기회가 있는지를 살피면 자신에게 맞는 성장 환경을 찾는 데 도움이 됩니다.`]:[],
+ money:month?[`재정생활에서는 ${month[2]}을 실제 기록으로 시험할 수 있습니다. 한 달 동안 필수비용과 선택적 지출을 구분하고, 정기적으로 나가는 돈 가운데 현재 필요하지 않은 항목이 있는지 살펴보는 방법입니다. 특정 시기에 돈이 들어온다는 기대보다 현재 확인된 수입과 지출을 기준으로 계획하는 것이 중요합니다.`]:[],
+ 'money-context':month?[`주변 사람과 금전적인 약속을 할 때에는 친분과 계약의 조건을 별개로 살펴야 합니다. 돈을 빌려주거나 공동 비용을 부담하는 상황이라면 반환 조건, 부담 한도, 계획이 달라졌을 때의 대응을 사전에 확인하는 것이 좋겠습니다. 경제적 선택은 이 풀이가 아니라 실제 재정 상태와 검증 가능한 정보를 기준으로 이루어져야 합니다.`]:[],
+ love:month?[`혼자 지내는 사람이라면 새로운 만남에서 어떤 대화와 생활 방식이 편안한지 알아가는 데 이 관점을 활용할 수 있습니다. 연인이나 배우자가 있다면 ${month[4]}이 서로에게 같은 의미인지 직접 확인할 만합니다. 상대의 마음을 사주로 단정하기보다는 실제 행동과 대화를 기준으로 관계를 이해하는 것이 중요합니다.`]:[],
+ 'love-context':month?[`가까운 관계에서 의견이 달라질 때에는 상대의 성격을 평가하기보다 어떤 상황에서 무엇이 불편했는지 구체적으로 전달하는 방법이 있습니다. 연락 빈도, 공동 일정, 개인 시간과 같은 생활 조건은 서로 협의할 수 있는 영역입니다. 합의가 어려울 때에는 충분히 생각할 시간을 갖고 각자의 안전과 선택을 존중하는 것이 우선입니다.`]:[],
+ social:year?[`친구나 동료와 함께 일할 때에는 ${year[5]}을 실제 관계에 적용할 수 있는지 돌아볼 만합니다. 부탁을 수락하기 전에 자신의 일정과 여력을 알리고, 도움을 받았을 때에는 어떤 점이 도움이 되었는지 표현하는 방식도 있습니다. 인간관계의 넓이나 인기가 개인의 가치를 결정하는 것은 아닙니다.`]:[],
+ 'social-context':[`새로운 조직에 적응하는 과정에서는 공식적인 역할과 실제로 기대받는 일이 다른 경우도 있습니다. 모호한 요구는 구체적인 사례를 들어 질문하고, 혼자 해결하기 어려운 일은 필요한 지원을 요청할 수 있습니다. 관계를 유지하려는 노력과 자신의 생활을 지키는 기준을 함께 고려하는 관점입니다.`],
+ 'hour-context':[`미래의 생활을 준비할 때에는 자신이 오래 유지하고 싶은 활동과 관계를 구체적으로 생각하는 방법이 있습니다. 지금의 관심이 시간이 지나 달라질 수도 있으므로 하나의 계획으로 모든 미래를 규정할 필요는 없습니다. 시주의 상징은 이러한 질문을 돌아보는 참고점일 뿐 구체적인 노후 상황을 알려주는 것은 아닙니다.`],
+ relations:[`서로 다른 역할을 동시에 수행할 때에는 각 역할에서 중요하게 여기는 기준이 다를 수 있습니다. 업무에서는 빠른 결정을 내리면서 가까운 관계에서는 충분한 대화를 원할 수도 있습니다. 이런 차이는 반드시 모순이나 갈등을 뜻하지 않습니다. 실제 생활에서 반복적으로 불편을 느끼는 상황을 발견했다면 요구와 환경을 구분해 살피는 편이 유용합니다.`],
+ elements:[`오행의 개수는 확인된 글자를 분류한 결과입니다. 특정 요소가 적다는 이유로 색깔이나 물건, 음식 등을 구매해야 한다고 판단할 근거는 없습니다. 실제 생활에서 휴식, 운동, 교류, 학습 등 자신에게 필요한 활동을 돌아보는 것은 가능하지만 오행 수치를 건강 상태나 능력의 점수처럼 해석해서는 안 됩니다.`]
+ };
+}
+
 export function generateNatalReport({natal,timeKnown=false}){
  if(!validPillar(natal?.day))throw new RangeError('invalid day pillar');
  const full=validPillar(natal.year)&&validPillar(natal.month);
@@ -193,6 +216,8 @@ export function generateNatalReport({natal,timeKnown=false}){
  const relationSummary=pairs.map(e=>{const [a,b]=e.id.split('.');return names[a]+'과 '+names[b]+' 사이의 '+e.value.join('·');});
  if(pairs.length)add('relations','서로 다른 성향이 만나는 지점',['명식에서 '+relationSummary.join(', ')+'의 상징을 확인했습니다. '+(pairs.some(e=>e.value.some(x=>['충','형','해','파','자형'].includes(x)))?'서로 다른 요구가 맞서는 상황과 반복되는 부담을 돌아보는 단서로 활용합니다.':'익숙한 방식과 협력의 접점을 돌아보는 단서로 활용합니다.'),'이 관계만으로 실제 갈등이나 특정 사건을 예언할 수는 없습니다.'],pairs.map(e=>e.id));
  add('elements','겉으로 드러난 오행 구성',[elements.map(e=>e+' '+counts[e]+'개').join(' · '),'확인된 '+used.length+'개 기둥의 천간과 지지를 단순 집계한 값입니다. 적게 나타난 오행이 반드시 부족하거나 보충해야 한다는 뜻은 아닙니다.'],['visible.elements']);
+ const extra=practicalSections(p,month,year,counts);
+ for(const section of sections)if(extra[section.id]?.length)section.paragraphs.push(...extra[section.id]);
  return {version:NATAL_VERSION,calculationStatus:full?'full':'partial',usedPillars:used,limitations:limits,evidence,sections,notice:'정월재의 전통 명리 해석은 자기 성찰을 위한 참고 콘텐츠이며 과학적 성격 진단이나 미래 예측이 아닙니다.'};
 }
 export function natalToText(r){return [...r.sections.map(s=>sectionText(s.title,s.paragraphs)), ...r.limitations,r.notice].join('\n\n');}
