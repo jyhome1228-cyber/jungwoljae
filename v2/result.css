@@ -337,3 +337,17 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
  .jw2-reading [data-report] .jw4-action-guide{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:20px;padding-top:16px}
  .jw2-reading [data-report] .jw4-reading-analysis{padding-inline:12px}
 }
+
+/* Evidence typography: override generic report paragraph rules, screen only. */
+@media screen{
+ .jw2-reading [data-report] :is(.jw4-service-card,.jw4-reading-card) .jw4-reading-analysis>summary,
+ .jw2-reading [data-report] .jw4-reading-analysis>summary{font-size:15px;line-height:1.5;font-weight:650;letter-spacing:-.03em}
+ .jw2-reading [data-report] :is(.jw4-service-card,.jw4-reading-card) .jw4-reading-analysis p:not(.jw2-help):not(.jw2-result-label),
+ .jw2-reading [data-report] .jw4-reading-analysis p:not(.jw2-help):not(.jw2-result-label){font-size:13px;line-height:1.75;font-weight:400;letter-spacing:-.025em;color:#655C56;margin:0}
+ .jw2-reading [data-report] :is(.jw4-service-card,.jw4-reading-card) .jw4-reading-analysis p+p{margin-top:8px}
+ .jw2-reading [data-report] .jw4-reading-analysis[open]>summary{margin-bottom:2px}
+}
+@media screen and (max-width:600px){
+ .jw2-reading [data-report] :is(.jw4-service-card,.jw4-reading-card) .jw4-reading-analysis>summary,
+ .jw2-reading [data-report] .jw4-reading-analysis>summary{font-size:14px}
+}
