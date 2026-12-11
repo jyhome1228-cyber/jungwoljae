@@ -2,7 +2,7 @@ import {annualExpansion} from './annual-expansion.mjs';
 import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
 import {annualDepth} from './annual-depth.mjs';
 import {annualCalendarPlan} from './annual-calendar-plan.mjs';
-export const ANNUAL_VERSION='3.15.0';
+export const ANNUAL_VERSION='3.18.0';
 const topics={
   "비견": [
     "자신의 기준을 세우는 시기",
@@ -90,6 +90,50 @@ function periodReading(natal,pillar,id){
  const note={mixed:'협력의 접점과 서로 다른 요구가 함께 나타나는 상징으로 읽습니다.',friction:'서로 다른 요구와 기존 계획을 조정하는 문제를 돌아보는 상징입니다.',connection:'함께할 수 있는 접점과 경험을 살피는 상징입니다.',familiar:'익숙한 방식이 지금도 필요한지 돌아보는 상징입니다.',neutral:'특정한 사건보다 실제 선택과 생활 조건을 중심으로 살펴볼 만합니다.'}[tone];
  return {id,pillar,god,relations:rel,tone,title:p[0],overview:[p[1],note],work:p[2],money:p[3],relationship:p[4],evidenceIds:[id+'.pillar',id+'.tenGod',id+'.relations']};
 }
+// Monthly scenarios are independently authored for each symbolic theme, not predictions.
+const monthThemes={
+ 비견:['내 기준과 협력의 균형','담당 업무를 나누고 직접 결정할 범위를 확인하는 달의 참고 주제입니다.','공동 지출과 개인 예산을 따로 살피는 관점입니다.','서로 다른 취향과 개인 시간을 인정하는 관계를 생각할 만합니다.'],
+ 겁재:['비교보다 공정한 협력','동료와 함께 맡는 과제에서 기여와 보상 기준을 확인하는 관점입니다.','친분으로 발생하는 비용과 본인의 필요를 구분할 만합니다.','상대의 성취를 자신의 가치와 비교하지 않는 태도를 돌아봅니다.'],
+ 식신:['작은 실행과 완성','준비한 기술을 결과물로 만들어 실제 반응을 확인하는 데 초점을 둡니다.','사용 가치와 유지비를 기준으로 소비의 실속을 살핍니다.','상대에게 필요한 배려가 무엇인지 일상 속에서 확인할 만합니다.'],
+ 상관:['새로운 표현과 개선','불편한 절차를 발견했다면 근거와 작은 개선 실험을 함께 검토하는 관점입니다.','취향을 위한 지출과 필수 비용의 균형을 살펴봅니다.','불편한 감정은 상대의 인격보다 구체적 상황을 중심으로 전달할 만합니다.'],
+ 편재:['기회의 범위 확인','외부 제안의 기대 효과와 납기 및 실제 수행 여력을 비교하는 데 초점을 둡니다.','예상 계약금과 실제 입금액을 분리하여 판단하는 관점입니다.','새로운 교류에서는 기존 약속과 각자의 속도를 존중할 만합니다.'],
+ 정재:['기존 약속의 마무리','진행 중인 업무의 완료 조건과 실제 산출물을 점검하는 흐름으로 해석합니다.','정산 예정일과 반복 비용을 실제 자료로 확인할 만합니다.','작은 약속을 지키는 방식이 서로에게 어떤 의미인지 돌아봅니다.'],
+ 편관:['책임의 경계 확인','마감이나 요구가 겹치는 경우 책임과 권한을 다시 합의하는 관점입니다.','갑작스러운 비용은 필수 생활비와 함께 검토할 문제입니다.','대화의 부담이 커지면 서로 생각할 시간을 존중하는 것이 중요합니다.'],
+ 정관:['합의와 기준 점검','평가 기준이나 담당 역할이 바뀌었다면 공식적인 합의 내용을 확인할 만합니다.','계약 갱신과 정기 납부 조건에 변화가 있는지 살펴봅니다.','연락과 만남에 관한 약속이 양쪽 모두에게 현실적인지 확인합니다.'],
+ 편인:['정보 탐색과 판단','새로운 자료를 모으기 전에 해결할 질문과 조사 범위를 정하는 관점입니다.','복잡한 비용 조건을 이해한 뒤 실제 필요를 비교할 만합니다.','상대의 행동을 해석하기 전에 직접 확인할 내용을 구분합니다.'],
+ 정인:['배움과 기반 구축','배운 내용을 활용할 작은 업무를 찾아 준비와 실행을 연결하는 관점입니다.','교육비를 검토할 때 활용 시간과 기존 자료를 함께 고려합니다.','조언을 건네기 전에 상대가 원하는 도움의 형태를 알아볼 만합니다.']
+};
+const monthlyContext=[
+ ['연초에 유지할 업무와 새로 맡을 역할','연간 고정비와 예정된 큰 지출','올해 서로 지키고 싶은 약속'],
+ ['새 과제의 준비 시간과 필요한 자료','교육비 및 새 활동의 초기 비용','새로운 일정에 맞춘 연락 방식'],
+ ['작은 시도의 결과와 다음 수정 범위','시험적 지출과 실제 활용 결과','함께 시작할 활동과 개인 일정'],
+ ['협업 과정의 역할 분담과 마감','공동 부담과 개인 비용의 구분','서로의 기대와 기존 약속'],
+ ['업무 시간의 배분과 반복되는 비효율','최근 소비 기록과 남은 예산','함께 보내는 시간과 휴식'],
+ ['상반기에 완료한 과제와 남은 책임','상반기 실제 수입 및 정산 내역','반년 동안 달라진 관계의 필요'],
+ ['하반기 업무의 우선순위와 지원','남은 기간의 필수 지출 계획','각자의 하반기 목표'],
+ ['업무 부담과 회복에 필요한 시간','휴가 및 비정기 비용','함께 쉬는 방식과 개인 공간'],
+ ['앞서 익힌 기술을 활용할 과제','학습과 경험에 지출한 비용의 활용','공유하고 싶은 경험과 관심사'],
+ ['진행 중인 과제의 마무리와 인수인계','미정산 비용과 연말 지출 준비','미뤄 둔 대화와 약속'],
+ ['다음 해까지 이어지는 계약과 역할','갱신 조건과 장기 비용','앞으로 유지할 관계의 합의'],
+ ['완료한 업무의 기록과 다음 해 준비','연간 수입과 지출의 실제 결과','한 해 동안 함께한 경험']
+];
+const monthTone={
+ mixed:'함께할 부분과 조정할 부분을 동시에 구분하는',
+ friction:'서로 다른 요구를 조정하고 부담의 범위를 점검하는',
+ connection:'협력 가능한 지점과 각자의 역할을 확인하는',
+ familiar:'익숙한 방식이 여전히 적절한지 살펴보는',
+ neutral:'현재 확인 가능한 조건에 집중하는'
+};
+function monthlyReading(natal,m){
+ const base=periodReading(natal,m.pillar,'month-'+m.month),theme=monthThemes[base.god],context=monthlyContext[m.month-1];
+ const prefix=m.month+'월';
+ // The calendar context is a general planning prompt; the ten-god theme is the symbolic interpretation.
+ return {...base,title:theme[0],overview:[prefix+' 월간의 십성 '+base.god+'은 '+theme[0]+'이라는 전통 명리의 주제로 풀이합니다. '+prefix+' 일지 비교는 '+monthTone[base.tone]+' 관점을 더합니다.'],
+ workParagraphs:[prefix+' 업무에서는 '+context[0]+'을 점검 항목으로 삼을 수 있습니다. '+theme[1]],
+ moneyParagraphs:[prefix+' 금전생활의 참고 항목은 '+context[1]+'입니다. '+theme[2]],
+ relationshipParagraphs:[prefix+' 관계에서는 '+context[2]+'을 대화 주제로 생각할 수 있습니다. '+theme[3]]};
+}
+
 export function generateAnnualReport({natal,year,months=[]}){
  if(!validPillar(natal?.day))throw new RangeError('invalid day pillar');
  if(!Array.isArray(months)||months.length>12)throw new RangeError('invalid months');
@@ -109,13 +153,7 @@ export function generateAnnualReport({natal,year,months=[]}){
   solarDateParts(m.startDate);solarDateParts(m.endDate);
   if(m.startDate>=m.endDate||m.startDate<previousEnd||Number(m.startDate.slice(0,4))!==year)throw new RangeError('invalid monthly interval');
   seen.add(m.month);previousEnd=m.endDate;
-  const reading=periodReading(natal,m.pillar,'month-'+m.month);
-  const plan=annualCalendarPlan().find(x=>x.month===m.month);
-  const depth=annualDepth(reading.god);
-  reading.overview.push(m.month+'월 생활 점검의 주제는 '+plan.title+'입니다. '+plan.body);
-  reading.workParagraphs=[reading.work,depth[1]];
-  reading.moneyParagraphs=[reading.money,depth[2]];
-  reading.relationshipParagraphs=[reading.relationship,depth[3]];
+  const reading=monthlyReading(natal,m);
   return {...reading,month:m.month,startDate:m.startDate,endDate:m.endDate,source:m.source};
  });
  const periods=[annual,...monthly];
