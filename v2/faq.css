@@ -1,0 +1,14 @@
+/* Shared FAQ typography and disclosure controls */
+html body .jw2-seo-faq{font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif!important;letter-spacing:-.025em;color:#302723;word-break:keep-all;overflow-wrap:anywhere}
+html body .jw2-seo-faq>h2{font-family:inherit!important;font-size:19px!important;font-weight:700!important;line-height:1.5!important;margin:0 0 12px!important}
+html body .jw2-seo-faq details{padding:0!important;border-bottom:1px solid #E8E2DC!important;background:transparent!important;border-radius:0!important}
+html body .jw2-seo-faq details>summary{display:flex!important;align-items:center;justify-content:space-between;gap:16px;list-style:none!important;cursor:pointer;font-family:inherit!important;font-size:15px!important;font-weight:600!important;line-height:1.6!important;min-height:48px;padding:12px 0;box-sizing:border-box;color:#302723!important}
+html body .jw2-seo-faq details>summary::-webkit-details-marker{display:none!important}
+html body .jw2-seo-faq details>summary::marker{content:""}
+html body .jw2-seo-faq details>summary::before{content:none!important}
+html body .jw2-seo-faq details>summary::after{content:"";display:block;position:static;flex:0 0 8px;width:8px;height:8px;border:0;border-right:1.5px solid #543A3A;border-bottom:1.5px solid #543A3A;transform:rotate(45deg);margin-right:4px;background:transparent}
+html body .jw2-seo-faq details[open]>summary::after{transform:rotate(225deg)}
+html body .jw2-seo-faq details:not([open])>p{display:none!important}
+html body .jw2-seo-faq details[open]>p{display:block!important;font-family:inherit!important;font-size:14px!important;font-weight:400!important;line-height:1.85!important;color:#655C56!important;margin:0!important;padding:0 24px 16px 0}
+html body .jw2-seo-faq>p{font-size:13px!important;line-height:1.8!important}
+@media(max-width:600px){html body .jw2-seo-faq>h2{font-size:18px!important}html body .jw2-seo-faq details>summary{font-size:14px!important}html body .jw2-seo-faq details[open]>p{padding-right:0}}
