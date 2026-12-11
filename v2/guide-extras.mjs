@@ -26,11 +26,20 @@ export function guideExtras(s,r){
  const stem=r.evidence.find(e=>e.id==='day.stem')?.value;
  let recommended=[specific,d[0],d[1]],avoid=[d[2],'확인되지 않은 추측을 사실처럼 받아들이기','감당하기 어려운 약속을 서둘러 확정하기'];
  let evidence=[];
- if(s.id==='concerns'){recommended=[...labels.map(l=>l+'에 대해 확인할 사실과 필요한 조건 적기'),d[0],d[1]].slice(0,3);evidence.push('직접 선택하신 고려 조건('+labels.join(' · ')+')에 맞춘 현실적인 점검 제안입니다.');}
- else if(s.evidenceIds.includes('day.stem')){evidence.push('일간 '+stem+'의 전통적 기질 상징('+ (stems[stem]||'기본 기질')+')을 참고했습니다. 실제 성격이나 고민의 원인을 판정하지 않습니다.');}
- else evidence.push('선택하신 고민 상황인 '+r.label+'에 맞춰 작성한 일반적인 생활 제안입니다.');
+ const value=id=>r.evidence.find(e=>e.id===id)?.value;
+ const symbolic=s.evidenceIds.includes('day.stem');
+ const basisTitle=symbolic?'이렇게 해석했어요':'조언의 기준';
+ if(s.id==='concerns'){recommended=[...labels.map(l=>l+'에 대해 확인할 사실과 필요한 조건 적기'),d[0],d[1]].slice(0,3);evidence.push('고려 조건: '+labels.join(' · ')+'.');evidence.push(...s.paragraphs.slice(0,labels.length));evidence.push('이 부분은 입력한 조건을 실제로 확인하기 위한 기준이며 사주 계산의 결과가 아닙니다.');}
+ else if(symbolic){
+ evidence.push('계산 근거: 출생 일주 '+value('day.pillar')+'에서 일간 '+stem+'을 확인했습니다.');
+ evidence.push('전통적 해석: '+(stems[stem]||'기본 기질')+'. '+(s.id==='temperament'?'본문의 일간별 기질 및 판단 방식 해석에 적용했습니다.':'본문의 일간별 판단 관점에 적용했습니다.'));
+ if(s.evidenceIds.includes('month.tenGod'))evidence.push('월간과 일간을 비교한 십성: '+value('month.tenGod')+'. 본문에 이 상징의 의미와 적용 방향을 설명했습니다.');
+ if(s.evidenceIds.includes('month.day.relations'))evidence.push('월지와 일지의 관계: '+value('month.day.relations').join('·')+'. 본문의 관계 조율 해석에 적용했습니다.');
+ evidence.push('명리의 전통적 상징에 따른 해석이며 실제 성격이나 고민의 원인을 입증하지 않습니다.');
+}
+ else {evidence.push('상황별 조언: '+specific+'.');evidence.push('검토 기준: '+d[0]+' / '+d[1]+'. 이 부분은 명식에서 도출한 예측이 아니라 입력한 고민에 맞춘 현실적 판단 기준입니다.');}
  if(s.id==='temperament'){recommended=['위 해석과 실제 경험에서 맞는 부분과 다른 부분 구분하기',d[0],d[1]];avoid=['명리 상징만으로 자신의 능력이나 성격을 단정하기',d[2],'다른 사람의 판단을 그대로 자신의 기준으로 삼기'];}
  if(r.domain==='mind'){evidence.push('마음의 어려움은 명리로 진단하지 않습니다. 불편이 지속되거나 일상에 영향을 준다면 의료진 또는 상담 전문가의 도움을 받는 것이 좋습니다.');avoid=['마음의 어려움을 운세 탓으로 돌리기','필요한 휴식이나 전문적인 도움을 미루기','자신의 가치를 일시적인 상태로 판단하기'];}
- return {recommended:[...new Set(recommended)],avoid:[...new Set(avoid)],evidence};
+ return {recommended:[...new Set(recommended)],avoid:[...new Set(avoid)],evidence,basisTitle};
 }
 export function guideExtrasText(r){return r.sections.map(s=>{const x=guideExtras(s,r);return [s.title,'추천 행동: '+x.recommended.join(' / '),'피하면 좋은 행동: '+x.avoid.join(' / '),...x.evidence].join('\n');}).join('\n\n');}
