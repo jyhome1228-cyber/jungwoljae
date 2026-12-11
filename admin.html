@@ -61,15 +61,15 @@
         <div class="admin-updated"><span>마지막 집계</span><strong data-admin-updated>—</strong></div>
       </div>
 
-      <nav class="admin-quick-nav" aria-label="운영 메뉴"><a href="#overview">방문 현황</a><a href="#operations">운세 이용 및 오류</a><a href="#legacy">이전 기록</a></nav><section class="admin-metrics" id="overview">
+      <nav class="admin-quick-nav" aria-label="운영 메뉴"><a href="#overview">방문 현황</a><a href="#operations">운세 이용 및 오류</a><a href="#recent-logs">최근 이용 로그</a></nav><section class="admin-metrics" id="overview">
         <article class="admin-metric"><span>오늘 페이지뷰</span><strong data-metric-pageviews>—</strong><small>오늘 열린 전체 페이지 수</small></article>
         <article class="admin-metric accent"><span>오늘 방문자</span><strong data-metric-visitors>—</strong><small>브라우저 기준 일일 순방문</small></article>
         <article class="admin-metric"><span>오늘 운세 생성</span><strong data-metric-readings-today>—</strong><small>결과 출력 성공 로그 기준</small></article>
         <article class="admin-metric"><span>누적 운세 생성</span><strong data-metric-readings-total>—</strong><small>V2 결과 출력 성공 로그 기준</small></article>
         <article class="admin-metric"><span>최근 7일 페이지뷰</span><strong data-metric-week-pageviews>—</strong><small>최근 7일 누적 페이지뷰</small></article>
         <article class="admin-metric"><span>최근 7일 방문합</span><strong data-metric-week-visitors>—</strong><small>일별 순방문자 수의 합계</small></article>
-        <article class="admin-metric"><span>누적 후기</span><strong data-metric-reviews>—</strong><small>실제 Firebase 후기</small></article>
-        <article class="admin-metric"><span>후기 평균</span><strong data-metric-rating>—</strong><small>5점 만점</small></article>
+        <article class="admin-metric"><span>오늘 실제 이용자</span><strong data-metric-users-today>—</strong><small>운세 출력 성공 브라우저 수</small></article>
+        <article class="admin-metric"><span>7일 이용자 합계</span><strong data-metric-users-week>—</strong><small>일별 순이용 브라우저 수의 합계</small></article>
       </section>
 
       <div class="admin-two-column">
@@ -91,58 +91,20 @@
       </section>
 
       <section class="admin-panel" id="operations"><div class="admin-panel-head"><div><h2>서비스별 운세 처리 현황</h2><p class="admin-caption" data-v2-telemetry-status>불러오는 중</p></div></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>서비스</th><th>요청</th><th>계산 완료</th><th>부분 계산</th><th>실패</th><th>결과 출력</th><th>출력/요청</th><th>미종료</th><th>요청 누락</th><th>상태 충돌</th><th>실패 단계</th></tr></thead><tbody data-v2-telemetry><tr><td colspan="11">집계 중</td></tr></tbody></table></div><p class="admin-caption">이름, 생년월일, 출생시간, 회원 ID를 수집하지 않는 운영 통계입니다. 기존 분석 기록과 별도 집계합니다. 요청은 처리 시도 기준입니다. 출력/요청 비율은 같은 날 수집된 단계별 건수의 단순 비율로, 날짜 경계와 기록 지연의 영향을 받을 수 있습니다. 미종료는 요청만 있고 성공·실패가 확인되지 않은 시도이며 실제 이탈로 단정하지 않습니다.</p></section>
-<details class="admin-panel admin-reading-panel" id="legacy"><summary class="admin-legacy-summary">이전 분석 이용자 기록 (보관 자료)</summary>
-        <div class="admin-panel-head admin-member-head">
-          <div><p class="admin-eyebrow">READING USERS</p><h2>기존 분석 이용자 기록</h2><p class="admin-panel-subcopy">오행·오늘/내일의 운세·인연·궁합·일·재물·정월도감 결과까지 실제로 본 기록입니다.</p></div>
-          <div class="admin-reading-tools">
-            <select class="admin-filter" data-reading-service-filter aria-label="서비스 필터">
-              <option value="">전체 서비스</option>
-              <option value="saju">종합 사주</option>
-              <option value="ohaeng">오행 분석</option>
-              <option value="fortune">오늘·내일 운세</option>
-              <option value="relationship">연애와 인연</option>
-              <option value="compatibility">궁합</option>
-              <option value="work-money">일과 재물</option>
-              <option value="guide">정월도감</option>
-            </select>
-            <input class="admin-search" type="search" placeholder="이름·지역·생년월일 검색" data-reading-search />
-          </div>
-        </div>
 
-        <div class="admin-private-state" data-reading-auth-state>
-          <strong>개인정보 영역 확인 중</strong>
-          <p>분석 이용자 정보는 Firebase 관리자 권한이 확인된 운영 계정에서만 표시합니다.</p>
-        </div>
-
-        <div data-reading-private-content hidden>
-          <div class="admin-reading-summary">
-            <span data-reading-summary>최근 기록 불러오는 중…</span>
-            <small>최근 200건을 빠르게 조회하며, 누적 수는 별도로 집계합니다.</small>
-          </div>
-          <div class="admin-table-wrap"><table class="admin-table admin-reading-table"><thead><tr><th>이용 일시</th><th>서비스</th><th>이름</th><th>생년월일</th><th>출생시간</th><th>성별</th><th>지역</th><th>구분</th><th></th></tr></thead><tbody data-reading-table><tr><td colspan="9">불러오는 중…</td></tr></tbody></table></div>
-        </div>
-      </details>
 
       <section class="admin-panel">
         <div class="admin-panel-head"><div><p class="admin-eyebrow">REVIEWS</p><h2>최근 후기</h2></div><a href="./reviews.html" class="admin-text-link">후기 페이지 →</a></div>
         <div class="admin-review-list" data-review-list></div>
       </section>
 
-      <section class="admin-notice">
+      <section class="admin-panel" id="recent-logs"><div class="admin-panel-head"><h2>최근 운세 이용 로그</h2></div><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>시간 (KST)</th><th>서비스</th><th>상태</th><th>오류 단계</th></tr></thead><tbody data-recent-ops><tr><td colspan="4">집계 중</td></tr></tbody></table></div><p class="admin-caption">이름, 생년월일, 브라우저 식별값을 표시하지 않습니다.</p></section><section class="admin-notice">
         <strong>집계 및 개인정보 안내</strong>
-        <p>방문 통계는 익명 집계만 사용합니다. 현재 운세 처리 통계는 이름과 생년월일을 수집하지 않습니다. 이전 버전의 보관 기록은 관리자 권한으로만 조회할 수 있습니다.</p>
+        <p>방문 통계는 익명 집계만 사용합니다. 운영 로그에는 이름과 생년월일을 기록하지 않습니다. 순이용자는 날짜별 브라우저 기준이며 실제 사람 수와 다를 수 있습니다.</p>
       </section>
     </div>
   </main>
 
-  <div class="admin-reading-modal" data-reading-modal hidden>
-    <div class="admin-reading-modal-backdrop" data-reading-modal-close></div>
-    <section class="admin-reading-modal-card" role="dialog" aria-modal="true" aria-labelledby="reading-modal-title">
-      <div class="admin-reading-modal-head"><div><p class="admin-eyebrow">READING DETAIL</p><h2 id="reading-modal-title">분석 이용자 상세</h2></div><button type="button" class="admin-modal-close" data-reading-modal-close aria-label="닫기">×</button></div>
-      <div class="admin-reading-detail" data-reading-detail></div>
-    </section>
-  </div>
-
-  <script type="module" src="./admin.js?v=20261211-ops-v1"></script>
+  <script type="module" src="./admin.js?v=20261211-private-ops-v2"></script>
 </body>
 </html>
