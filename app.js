@@ -11,13 +11,15 @@ const quickProfilePages=new Set(['tomorrow.html','lucky-number.html','important-
 const profilePages=new Set(['ohaeng.html','fortune.html','relationship.html','work-money.html','guide.html',...quickProfilePages]);
 const isResultLike=currentFile.endsWith('-result.html')||currentFile==='compatibility-report.html';
 const isFortuneResult=currentFile==='fortune-result.html';
+const modernProfile=Boolean(document.querySelector('form.jw2-form,form[data-jw2-daily-form],form[data-jw2-guide],form[data-quick-form].jw2-stack,form.jw2-stack'));
+const modernResult=Boolean(document.querySelector('main[data-ohaeng-result],main[data-relationship-result],main[data-fortune-result],main[data-natal-result],main[data-pair-result],main[data-work-result],main[data-guide-result],main[data-annual-result]'));
 
 function addStyle(href){if(document.querySelector(`link[href^="${href.split('?')[0]}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}
 [['./theme-dark.css'],['./theme-tuning.css'],['./theme-polish.css'],['./footer-fix.css?v=20260907-1548'],['./site-mobile.css?v=20260908-2106'],['./ui-fixes.css?v=20260911-1428'],['./friendly-content.css?v=20260908-1140']].forEach(([href])=>addStyle(href));
-if(profilePages.has(currentFile))addStyle('./basic-profile.css?v=20260908-2106');
+if(!modernProfile&&profilePages.has(currentFile))addStyle('./basic-profile.css?v=20260908-2106');
 if(isResultLike&&!isFortuneResult){addStyle('./result-readability.css?v=20260907-2257');addStyle('./result-quality-v7.css?v=20260910-2140');}
 addStyle('./universal-structure-v8.css?v=20260909-0404');
-addStyle('./birth-input-unified.css?v=20260909-2205');
+if(!modernProfile)addStyle('./birth-input-unified.css?v=20260909-2205');
 if(isResultLike&&!isFortuneResult)addStyle('./brand-contrast-v8.css?v=20260909-0404');
 if(document.body?.classList.contains('about-page'))addStyle('./about.css');
 addStyle('./qa-hardening.css?v=20260910-2150');
@@ -56,15 +58,15 @@ const reviewsSection=document.querySelector('#reviews');if(reviewsSection){const
 const footer=document.querySelector('.site-footer');if(footer&&!footer.dataset.enhanced){footer.dataset.enhanced='true';const s=document.createElement('script');s.src='./footer.js?v=20261210-v4';s.defer=true;document.body.appendChild(s);}
 if(['admin.html','login.html','signup.html','mypage.html','archive.html'].includes(currentFile)){const authScript=document.createElement('script');authScript.type='module';authScript.src='./auth.js?v=20261207-qa04';document.body.appendChild(authScript);}
 if(!document.querySelector('script[src*="analytics.js"]')){const analyticsScript=document.createElement('script');analyticsScript.type='module';analyticsScript.src='./analytics.js?v=20261109-01';document.body.appendChild(analyticsScript);}
-['./birth-input-unified.js?v=20260910-2005','./birth-time-unified.js?v=20260910-2005','./gender-unified.js?v=20260910-2005'].forEach(src=>{const s=document.createElement('script');s.src=src;s.defer=true;document.body.appendChild(s);});
+if(!modernProfile&&!modernResult)['./birth-input-unified.js?v=20260910-2005','./birth-time-unified.js?v=20260910-2005','./gender-unified.js?v=20260910-2005'].forEach(src=>{const s=document.createElement('script');s.src=src;s.defer=true;document.body.appendChild(s);});
 
-if(profilePages.has(currentFile)){
+if(!modernProfile&&profilePages.has(currentFile)){
   const s=document.createElement('script');s.type='module';
   s.src=quickProfilePages.has(currentFile)?'./quick-profile.js?v=20260909-2340':'./basic-profile.js?v=20260910-2035';
   document.body.appendChild(s);
 }
 
-if(isResultLike){
+if(isResultLike&&!modernResult){
   if((currentFile.endsWith('-result.html')||currentFile==='compatibility-report.html')&&!document.querySelector('script[src*="reading-event.js"]')){const e=document.createElement('script');e.type='module';e.src='./reading-event.js?v=20261109-01';document.body.appendChild(e);}
   if(!isFortuneResult){
     setTimeout(()=>{const q=document.createElement('script');q.src='./result-quality-v7.js?v=20260908-2235';q.defer=true;document.body.appendChild(q);},1800);
