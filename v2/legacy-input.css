@@ -39,3 +39,14 @@ body[data-jw2-legacy] .quick-result{max-width:720px;width:100%;margin-inline:aut
  body[data-jw2-legacy] .quick-hero{border-radius:10px}
  body[data-jw2-legacy] :is(.page-copy,.quick-copy){padding:16px}
 }
+
+/* Modern profile controls must not inherit decorative legacy button shapes. */
+body[data-jw2-legacy] .jw2-form .jw-select-trigger{appearance:none;-webkit-appearance:none;position:relative;background-image:none;box-shadow:none;transform:none;height:52px;min-height:52px}
+body[data-jw2-legacy] .jw2-form .jw-select-trigger::before{content:none!important;display:none!important}
+body[data-jw2-legacy] .jw2-form .jw-select-trigger::after{content:"";position:static;display:block;flex:0 0 7px;width:7px;height:7px;background:transparent;border:0;border-right:1.5px solid #543A3A;border-bottom:1.5px solid #543A3A;transform:rotate(45deg);margin:0 3px 3px 0;box-shadow:none}
+body[data-jw2-legacy] .jw2-form .jw-select-trigger[aria-expanded=true]::after{transform:rotate(225deg)}
+body[data-jw2-legacy] .jw2-form .jw-select-trigger:disabled{background:#F0EEEB!important;background-image:none!important;color:#8A817B!important;opacity:1;cursor:not-allowed;transform:none}
+body[data-jw2-legacy] .jw2-form .jw-select-trigger:disabled::after{border-color:#8A817B}
+body[data-jw2-legacy] .jw2-form .jw-select-menu[hidden]{display:none!important}
+body[data-jw2-legacy] .jw2-form .jw2-options label:has(>input[type=checkbox]){display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px}
+body[data-jw2-legacy] .jw2-form .jw2-options label>input[type=checkbox]{width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;margin:2px 0 0!important;flex:none}
