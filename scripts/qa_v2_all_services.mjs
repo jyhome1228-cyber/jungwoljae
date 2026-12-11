@@ -1,3 +1,4 @@
+import {monthlyPeriods} from '../v2/annual-periods-2027.mjs';
 import {generateDailyReport} from '../v2/daily-report.mjs';
 import {generateTomorrowReport} from '../v2/tomorrow-report.mjs';
 import {generateNatalReport} from '../v2/natal-report.mjs';
@@ -22,7 +23,7 @@ for(let i=0;i<60;i++)for(let j=0;j<20;j++){
  record('natal',generateNatalReport(base));
  record('compatibility',generateCompatibilityReport({a:base,b:{natal:{day:pillar((i+11*j)%60)}}}));
  record('workMoney',generateWorkMoneyReport({...base,context:['employee','business','freelancer','student','jobseeker','general'][j%6],focus:['career','organization','change','business','money','growth'].slice(j%5,j%5+2)}));
- record('annual',generateAnnualReport({natal,year:2027+j%10}));
+ record('annual',generateAnnualReport({natal,year:2027,months:monthlyPeriods}));
  const domains=Object.keys(GUIDE_OPTIONS),domain=domains[(i+j)%domains.length],opt=GUIDE_OPTIONS[domain];
  record('guide',generateGuideReport({...base,domain,situation:opt.situations[(i+j)%opt.situations.length][0],blockers:[opt.blockers[j%8][0],opt.blockers[(j+1)%8][0]]}));
 }
