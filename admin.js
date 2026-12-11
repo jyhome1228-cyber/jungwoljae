@@ -54,6 +54,7 @@ const resultServices={
   '/compatibility-result.html':'궁합',
   '/compatibility-report.html':'궁합',
   '/work-money-result.html':'일과 재물',
+  '/annual-result.html':'신년운세',
   '/guide-result.html':'정월도감'
 };
 const readingServiceLabels={saju:'종합 사주',ohaeng:'오행 분석',fortune:'오늘·내일 운세',relationship:'연애와 인연',compatibility:'궁합','work-money':'일과 재물',guide:'정월도감'};
@@ -109,7 +110,7 @@ async function openDashboard(){
   if(dashboard)dashboard.hidden=false;
   document.body.classList.add('admin-unlocked');
   if(!dashboardLoaded){dashboardLoaded=true;await loadDashboard();}
-  else if(!readingsLoaded)await loadReadingData();
+  else await loadDashboard();
 }
 
 async function doSignOut(){
@@ -206,17 +207,11 @@ async function loadReadingData(){
     const todayQuery=query(ref,where('createdAt','>=',start),where('createdAt','<',end));
     const [recentSnap,totalSnap,todaySnap]=await Promise.all([getDocs(recentQuery),getCountFromServer(ref),getCountFromServer(todayQuery)]);
     readingEvents=recentSnap.docs.map(s=>({id:s.id,...s.data()}));
-    const todayMetric=document.querySelector('[data-metric-readings-today]');
-    const totalMetric=document.querySelector('[data-metric-readings-total]');
     const todayCount=Number(todaySnap.data().count||0);
     const totalCount=Number(totalSnap.data().count||0);
-    if(todayMetric)todayMetric.textContent=n(todayCount);
-    if(totalMetric)totalMetric.textContent=n(totalCount);
     readingsLoaded=true;
     renderReadingTable();
-    if(readingSummary&&resultPageViewsToday>0&&todayCount===0){
-      readingSummary.textContent=`오늘 결과 페이지는 ${n(resultPageViewsToday)}회 열렸으며 기존 분석 기록은 0건입니다. V2 이용 기록은 별도 표에서 확인해주세요.`;
-    }
+    if(readingSummary)readingSummary.textContent+=' · 기존 기록 누적 '+n(totalCount)+'건 (오늘 '+n(todayCount)+'건)';
   }catch(error){
     console.error('[Jungwoljae Admin readings]',error);
     readingsLoaded=false;
@@ -257,6 +252,7 @@ async function openReadingDetail(id){
   readingDetail.innerHTML=rows.join('');
 }
 function closeReadingModal(){if(!readingModal)return;readingModal.hidden=true;document.body.style.overflow='';}
+document.querySelector('#legacy')?.addEventListener('toggle',event=>{if(event.currentTarget.open&&adminAuthorized&&!readingsLoaded)void loadReadingData();});
 readingSearch?.addEventListener('input',renderReadingTable);
 readingServiceFilter?.addEventListener('change',renderReadingTable);
 document.addEventListener('click',event=>{const detail=event.target.closest('[data-reading-detail-id]');if(detail){openReadingDetail(detail.dataset.readingDetailId);return;}if(event.target.closest('[data-reading-modal-close]'))closeReadingModal();});
@@ -267,18 +263,23 @@ async function loadV2Telemetry(){
  const panel=document.querySelector('[data-v2-telemetry]'),status=document.querySelector('[data-v2-telemetry-status]');
  if(!panel||!status||!adminAuthorized)return;
  const uid=auth.currentUser?.uid;
+ for(const key of ['today','total']){const el=document.querySelector('[data-metric-readings-'+key+']');if(el)el.textContent='—';}
  panel.replaceChildren();status.textContent='서비스별 이용 기록을 확인하고 있습니다.';
  try{
   const [start,end]=seoulDayBounds();
   const ref=collection(db,'reading_events_v2');
-  const snap=await getDocs(query(ref,where('createdAt','>=',start),where('createdAt','<',end),orderBy('createdAt','desc'),limit(5000)));
+  const [snap,todayCount,totalCount]=await Promise.all([getDocs(query(ref,where('createdAt','>=',start),where('createdAt','<',end),orderBy('createdAt','desc'),limit(5000))),getCountFromServer(query(ref,where('stage','==','rendered'),where('createdAt','>=',start),where('createdAt','<',end))).catch(()=>null),getCountFromServer(query(ref,where('stage','==','rendered'))).catch(()=>null)]);
   if(!adminAuthorized||auth.currentUser?.uid!==uid)return;
   const rows=snap.docs.map(d=>d.data());
   const summary=summarizeTelemetry(rows);
+  const countRendered=Object.values(summary.services).reduce((sum,c)=>sum+c.rendered,0);
+  const todayMetric=document.querySelector('[data-metric-readings-today]'),totalMetric=document.querySelector('[data-metric-readings-total]');
+  if(todayMetric)todayMetric.textContent=todayCount?n(todayCount.data().count):snap.size===5000?n(countRendered)+'+':n(countRendered);
+  if(totalMetric)totalMetric.textContent=totalCount?n(totalCount.data().count):'조회 실패';
   for(const [service,label] of Object.entries(LABELS)){
    const counts=summary.services[service];
    const tr=document.createElement('tr');
-   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.request?((counts.rendered/counts.request)*100).toFixed(1)+'%':'—',counts.unresolved,counts.orphan,counts.conflicting,Object.entries(counts.errors).map(([k,v])=>k+' '+v).join(' · ')||'—']){
+   for(const value of [label,counts.request,counts.calculated,counts.partial,counts.failed,counts.rendered,counts.request?((counts.rendered/counts.request)*100).toFixed(1)+'%':'—',counts.unresolved,counts.orphan,counts.conflicting,Object.entries(counts.errors).map(([k,v])=>({expired:'입력 만료',calculator:'계산',content:'콘텐츠',render:'화면 출력',unknown:'기타',storage:'저장',login:'로그인'}[k]||k)+' '+v).join(' · ')||'—']){
     const td=document.createElement('td');td.textContent=String(value);tr.append(td);
    }
    panel.append(tr);
@@ -291,6 +292,7 @@ async function loadDashboard(){
   if(!adminAuthorized)return;
   if(refreshBtn){refreshBtn.disabled=true;refreshBtn.textContent='집계 중…';}
   setSync('','Firebase 연결 중',firebaseConfig.projectId||'');
+  const telemetryTask=loadV2Telemetry();
   try{
     const dates=[-6,-5,-4,-3,-2,-1,0].map(seoulDateKey);
     const reviewPromise=getDocs(collection(db,'reviews'));
@@ -312,7 +314,7 @@ async function loadDashboard(){
     renderTraffic(days);renderServiceUsage(days);renderPages(today.pages,today.pageViews);renderReviews(reviews);
     const anyTraffic=weekPageViews>0||weekVisitors>0;
     setSync('ok',anyTraffic?'Firebase 연동 정상':'Firebase 연결 정상 · 집계 대기',`${firebaseConfig.projectId} · ${seoulDateKey()}`);
-    await Promise.all([loadReadingData(),loadV2Telemetry()]);
+    
   }catch(error){
     console.error('[Jungwoljae Admin]',error);
     const updated=document.querySelector('[data-admin-updated]');
@@ -321,9 +323,10 @@ async function loadDashboard(){
     const traffic=document.querySelector('[data-traffic-chart]');
     if(traffic)traffic.innerHTML=`<div class="admin-data-empty" style="grid-column:1/-1"><strong>Firebase 데이터를 읽지 못했습니다.</strong>${esc(firestoreHint(error))}</div>`;
   }finally{
+    await telemetryTask;
     if(refreshBtn){refreshBtn.disabled=false;refreshBtn.textContent='새로고침';}
   }
 }
-refreshBtn?.addEventListener('click',async()=>{if(!adminAuthorized)return;readingsLoaded=false;await loadDashboard();});
+refreshBtn?.addEventListener('click',async()=>{if(!adminAuthorized)return;readingsLoaded=false;await loadDashboard();if(document.querySelector('#legacy')?.open)await loadReadingData();});
 
 setGate('checking');
