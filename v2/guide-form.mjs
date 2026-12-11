@@ -3,10 +3,10 @@ import {GUIDE_OPTIONS} from './guide-report.mjs';
 const form=document.querySelector('[data-jw2-guide]'),el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]');
 const fill=(node,items,placeholder='선택')=>{node.replaceChildren(new Option(placeholder,''));for(const [v,t] of items)node.add(new Option(t,v));};
 const profile=mountBasicProfile(el,form);
-fill(el('domain'),Object.entries(GUIDE_OPTIONS).map(([k,c])=>[k,c.label]));
+fill(el('domain'),Object.entries(GUIDE_OPTIONS).map(([k,c])=>[k,c.label]),'고민 분야를 선택하세요');
 function updateChoices(){
  const c=GUIDE_OPTIONS[el('domain').value];
- fill(el('situation'),c?c.situations.map(x=>[x[0],x[1]]):[]);
+ fill(el('situation'),c?c.situations.map(x=>[x[0],x[1]]):[],c?'현재 상황을 선택하세요':'고민 분야를 먼저 선택하세요');el('situation').disabled=!c;
  const grid=form.querySelector('[data-blockers]');grid.replaceChildren();
  for(const [v,t] of c?.blockers||[]){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.name='blocker';input.value=v;label.append(input,document.createTextNode(t));grid.append(label);}
 }
