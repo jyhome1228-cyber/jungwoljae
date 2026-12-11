@@ -5,6 +5,41 @@ import {generateNatalReport,natalToText} from './natal-report.mjs';
 const root=document.querySelector('[data-natal-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,attempt=null;
+const guides={
+temperament:['편안하게 판단할 수 있는 환경을 기록하기','사주만으로 자신의 성격을 단정하기'],
+strength:['잘하는 일을 실제 경험과 연결해 보기','모든 상황에 같은 해결 방식을 적용하기'],
+decision:['선택의 조건과 대안을 비교하기','주변의 기대만으로 중요한 결정을 내리기'],
+'personal-growth':['작은 목표를 정해 변화 과정을 기록하기','다른 사람의 성과를 자신의 기준으로 삼기'],
+work:['업무 범위와 평가 기준을 확인하기','사주만으로 직업이나 이직을 결정하기'],
+'work-context':['프로젝트의 완료 조건과 일정 합의하기','불명확한 책임까지 무리하게 수락하기'],
+money:['수입과 필수 지출을 실제 금액으로 정리하기','운세만으로 투자 또는 대출을 결정하기'],
+'money-context':['공동 비용과 금전 약속의 조건을 기록하기','친분만으로 상환 가능성을 판단하기'],
+love:['서로 편안한 관계 방식에 관해 대화하기','상대의 감정이나 미래를 사주로 단정하기'],
+'love-context':['불편한 상황과 원하는 변화를 구체적으로 표현하기','상대의 선택을 일방적으로 제한하기'],
+social:['자신의 여력을 알리고 필요한 도움을 요청하기','관계를 유지하려 모든 부탁을 수락하기'],
+'social-context':['새로운 역할에서 필요한 지원을 확인하기','모호한 요구를 혼자 추측하기'],
+'hour-context':['오래 유지하고 싶은 활동을 기록하기','시주만으로 노후나 자녀의 미래를 단정하기'],
+relations:['반복되는 불편의 원인과 환경을 구분하기','간지 관계를 실제 갈등의 증거로 해석하기'],
+elements:['생활 습관을 실제 필요에 맞춰 점검하기','오행 수치만으로 건강이나 능력을 판단하기']
+};
+function guidance(s,r){
+ const pair=guides[s.id]||['실제 경험을 기준으로 해석을 참고하기','해석을 확정적인 사실로 받아들이기'];
+ const evidence=s.evidenceIds.map(id=>r.evidence.find(e=>e.id===id)).filter(Boolean).map(e=>{
+ const label=e.id==='day.stem'?'일간':e.id==='visible.elements'?'겉으로 드러난 오행':e.id==='day.pillar'?'일주':e.id.replace('month.tenGod','월간과 일간의 십성').replace('year.tenGod','연간과 일간의 십성').replace('hour.tenGod','시간과 일간의 십성');
+ const value=Array.isArray(e.value)?e.value.join(' · '):typeof e.value==='object'?Object.entries(e.value).map(([k,v])=>k+' '+v+'개').join(' · '):String(e.value);
+ return label+': '+value;
+ });
+ return {pair,evidence};
+}
+function appendGuidance(section,s,r){
+ const {pair,evidence}=guidance(s,r),guide=node('div','','jw4-action-guide');
+ for(const [i,label,cls] of [[0,'추천 행동','recommended'],[1,'피하면 좋은 행동','avoid']]){
+ const group=node('div','','jw4-action-group '+cls),ul=node('ul');group.append(node('h3',label));ul.append(node('li',pair[i]));group.append(ul);guide.append(group);
+ }
+ const d=node('details','','jw4-reading-analysis');d.append(node('summary','이렇게 해석했어요'));
+ for(const text of evidence)d.append(node('p',text));d.append(node('p','확인된 명식의 전통적 상징을 생활 언어로 풀이했습니다. 과학적 성격 진단이나 미래 예측은 아닙니다.'));section.append(guide,d);
+}
+function guidanceText(r){return r.sections.map(s=>{const g=guidance(s,r);return s.title+'\n추천 행동: '+g.pair[0]+'\n피하면 좋은 행동: '+g.pair[1]+'\n해석 근거: '+g.evidence.join(' / ');}).join('\n\n');}
 function render(data,r){
  const f=document.createDocumentFragment();
  f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1',r.sections[0].title),node('p','검수용 기초 명리 해석 · '+(r.calculationStatus==='partial'?'일주 중심':'확인된 간지 중심'),'jw2-help'));
@@ -18,7 +53,7 @@ function render(data,r){
  const total=Object.values(counts).reduce((a,b)=>a+b,0);
  for(const [key,value] of Object.entries(counts)){const row=node('div','','jw2-element-row'),meter=document.createElement('meter');meter.min=0;meter.max=total;meter.value=value;meter.setAttribute('aria-label',key+' '+value+'개');row.append(node('span',key),meter,node('span',value+'개'));section.append(row);}
  section.append(node('p','확인된 천간과 지지의 단순 집계이며 오행의 실제 강약을 의미하지 않습니다.','jw2-help'));f.append(section);}
- for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));f.append(section);}
+ for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));appendGuidance(section,s,r);f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
  upgradeReport(f,{title:'나의 사주',summary:r.sections[0].title,facts:[['확인된 사주 기둥',r.usedPillars.length+' / 4'],['일주',data.natal.day]]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
@@ -32,7 +67,7 @@ async function run(){
  if(root.dataset.bootExpired==='true')return;
  void recordStage('saju',data.natal.year&&data.natal.month?'calculated':'partial',attempt);phase='content';const r=generateNatalReport(data);
  const pillars=r.usedPillars.map(k=>k+': '+data.natal[k]).join(' · ');
- record={type:'saju',title:'나의 사주',summary:r.sections[0].title,reportText:pillars+'\n\n'+natalToText(r)+'\n\n출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
+ record={type:'saju',title:'나의 사주',summary:r.sections[0].title,reportText:pillars+'\n\n'+natalToText(r)+'\n\n'+guidanceText(r)+'\n\n출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('saju-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  if(root.dataset.bootExpired==='true')return;phase='render';render(data,r);root.dataset.finalState='ready';void recordStage('saju','rendered',attempt);root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';
  }catch(e){void recordStage('saju','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'사주를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
@@ -41,5 +76,6 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
 root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+root.querySelector('[data-share]')?.addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 · 나의 사주',url='https://jungwoljae.com/saju.html';if(navigator.share){try{await navigator.share({title:text,text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'나의 사주');
 run();
