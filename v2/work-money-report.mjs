@@ -4,7 +4,7 @@ import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
 import {generateNatalReport} from './natal-report.mjs';
 import {workDepth,contextDepth} from './work-money-depth.mjs';
 import {workLifeScenes} from './work-money-life-scenes.mjs';
-export const WORK_MONEY_VERSION='3.16.0';
+export const WORK_MONEY_VERSION='3.17.0';
 export const FOCUS_LABELS=Object.freeze({career:'취업·직장',organization:'조직과 독립',change:'이직과 변화',business:'사업과 창업',money:'재물 관리',growth:'수입과 축적'});
 const focusCopy={career:'관심 직무의 실제 담당 업무와 평가 기준을 비교할 수 있습니다. 이전 경험에서 완성한 결과를 구체적으로 설명할 자료가 있는지도 살펴볼 만합니다.',organization:'조직에서 제공하는 지원과 독립적으로 감당할 책임을 비교하는 관점입니다. 일하는 방식에 관한 상징만으로 어느 쪽이 더 적합하다고 단정하지 않습니다.',change:'변화를 원하는 이유와 새로운 환경에서 확보할 조건은 별개입니다. 업무 범위, 계약 조건, 수입 공백을 실제 자료로 비교할 수 있습니다.',business:'창업에서는 예상 수요와 실제 계약, 운영비와 책임 범위를 구분하는 것이 중요합니다. 사업 성공 가능성을 운세로 판단하지 않습니다.',money:'정기 지출과 일회성 지출, 공동 비용을 나누어 기록하면 실제 생활의 부담을 구체적으로 파악할 수 있습니다.',growth:'수입을 늘리는 과정에서 필요한 시간과 비용을 함께 확인할 수 있습니다. 기대 수익과 실제 확정된 금액을 구분하는 것이 현실적인 기준입니다.'};
 const topics={
@@ -174,6 +174,7 @@ export function generateWorkMoneyReport({natal,timeKnown=false,context='general'
  add('temperament',temperament.title,[temperament.paragraphs[0]],['day.stem']);
  if(full){
  const god=tenGod(natal.day[0],natal.month[0]),p=topics[god];
+ evidence.push({id:'work.month.pillar',value:natal.month});
  const depth=workDepth(god);
  const rels=branchRelations(natal.day[1],natal.month[1]);
  evidence.push({id:'work.month-day.relations',value:rels});
