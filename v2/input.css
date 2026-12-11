@@ -120,3 +120,19 @@ body:has(.jw2-form){background:#fff;color:#302723}
 @media (forced-colors:active){
  .jw2-form .jw2-options label>input:is([type=checkbox],[type=radio]),body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input:is([type=checkbox],[type=radio]){appearance:auto;-webkit-appearance:auto;background-image:none}
 }
+
+/* Checkbox isolation: legacy theme input rules must never mask checked state. */
+.jw2-form .jw2-options label:has(>input[type=checkbox]){
+ display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;align-items:start!important;column-gap:10px!important;cursor:pointer!important;min-height:44px;line-height:24px;
+}
+html body .jw2-form .jw2-options label>input[type=checkbox]{
+ appearance:none!important;-webkit-appearance:none!important;box-sizing:border-box!important;display:block!important;position:relative!important;inset:auto!important;float:none!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+ width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important;min-height:20px!important;max-height:20px!important;aspect-ratio:1!important;flex:0 0 20px!important;align-self:start!important;justify-self:start!important;
+ margin:2px 0 0!important;padding:0!important;border:1px solid #A69A90!important;border-radius:4px!important;background:#fff!important;box-shadow:none!important;transform:none!important;cursor:pointer!important;
+}
+html body .jw2-form .jw2-options label>input[type=checkbox]:checked{
+ border-color:#543A3A!important;background:#543A3A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px 18px no-repeat!important;
+}
+html body .jw2-form .jw2-options label>input[type=checkbox]:focus-visible{outline:2px solid #70513D!important;outline-offset:3px!important}
+html body .jw2-form .jw2-options label>input[type=checkbox]:disabled{opacity:.5!important;cursor:not-allowed!important}
+@media(forced-colors:active){html body .jw2-form .jw2-options label>input[type=checkbox]{appearance:auto!important;-webkit-appearance:auto!important;background:revert!important}}
