@@ -273,3 +273,39 @@ test('V5 guide practical guidance and responsive evidence',async({page})=>{
  for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
  await expect(page.locator('[data-share]')).toBeVisible();await width(page);
 });
+
+test('V5 annual twelve months, practical guidance and responsive evidence',async({page})=>{
+ await page.goto('/annual.html');const form=page.locator('main form');await profile(form);
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const months=page.locator('.jw4-month-plan').first().locator('article');
+ await expect(months).toHaveCount(12);
+ const notes=page.locator('.jw4-reading-analysis');await expect(notes).toHaveCount(17);
+ await expect(page.locator('.jw4-action-guide')).toHaveCount(17);
+ await expect(page.locator('.jw4-action-group.recommended li')).toHaveCount(34);
+ await expect(page.locator('.jw4-action-group.avoid li')).toHaveCount(34);
+ for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
+ await width(page);
+ if(page.viewportSize().width<=480){for(const g of await page.locator('.jw4-action-guide').all())expect(await g.evaluate(e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\\s+/).length)).toBe(1);}
+ await expect(page.locator('[data-share]')).toBeVisible();
+ await page.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__qaShared=data;}});});
+ await page.locator('[data-share]').click();
+ await expect.poll(()=>page.evaluate(()=>window.__qaShared?.url)).toBe('https://jungwoljae.com/annual.html');
+ const shared=await page.evaluate(()=>JSON.stringify(window.__qaShared));expect(shared).not.toContain('QA synthetic');expect(shared).not.toContain('2000-02-29');
+});
+for(const [input] of services.filter(([s])=>['annual','saju','work-money','guide','compatibility'].includes(s)))test(input+' printable report and restored accordion state',async({page,browserName},testInfo)=>{
+ await page.goto('/'+input+'.html');const form=page.locator('main form');
+ if(input==='compatibility'){for(const person of await form.locator('[data-person]').all())await profile(person,'data-field');}
+ else{await profile(form);if(input==='work-money')await chooseFirst(form.locator('[name=workStatus]'));if(input==='guide'){await chooseFirst(form.locator('[name=domain]'));await chooseFirst(form.locator('[name=situation]'));await form.locator('[name=blocker]').first().check();}}
+ await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const notes=page.locator('[data-report] details');
+ const before=await notes.evaluateAll(xs=>xs.map(d=>d.open));
+ await page.emulateMedia({media:'print'});await page.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));
+ await expect(page.locator('.jw4-service-print-brand')).toBeVisible();
+ await expect(page.locator('.jw2-header')).toBeHidden();
+ expect(await notes.evaluateAll(xs=>xs.every(d=>d.open))).toBe(true);
+ if(browserName==='chromium'){const pdf=await page.pdf({path:testInfo.outputPath(input+'-synthetic.pdf'),format:'A4',preferCSSPageSize:true,printBackground:true});expect(pdf.subarray(0,5).toString()).toBe('%PDF-');expect(pdf.length).toBeGreaterThan(5000);}
+ await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));await page.emulateMedia({media:'screen'});
+ expect(await notes.evaluateAll(xs=>xs.map(d=>d.open))).toEqual(before);await width(page);
+});
