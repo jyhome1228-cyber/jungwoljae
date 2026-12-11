@@ -135,3 +135,19 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
  .jw2-form-header img{display:block;width:100%;border-radius:12px;object-fit:cover}
 }
 @media screen and (max-width:600px){.jw2-form-header img{border-radius:10px}}
+
+/* Mobile Safari: identical navigation geometry on home, forms and reports. */
+@media screen and (max-width:600px){
+ html{scroll-padding-top:76px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ body .jw2-header .jw2-header-inner,body.jw-home .jw2-header .jw2-header-inner{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-height:60px;padding-block:6px;justify-items:initial}
+ body .jw2-header .jw2-brand{flex:0 0 auto;min-height:44px;font-size:14px;gap:6px}
+ body .jw2-header .jw2-brand img{width:26px;height:26px}
+ body .jw2-header .jw2-header-inner .jw2-nav,body.jw-home .jw2-header .jw2-header-inner .jw2-nav{display:flex;flex:0 1 auto;width:auto;min-width:0;justify-content:flex-end;gap:10px;overflow:visible;font-size:12px;padding:0}
+ body .jw2-header .jw2-nav a{min-height:44px;flex-shrink:0}
+}
+@media screen and (max-width:360px){
+ body .jw2-header .jw2-header-inner,body.jw-home .jw2-header .jw2-header-inner{gap:6px}
+ body .jw2-header .jw2-brand{font-size:13px;gap:4px}
+ body .jw2-header .jw2-brand img{width:23px;height:23px}
+ body .jw2-header .jw2-header-inner .jw2-nav,body.jw-home .jw2-header .jw2-header-inner .jw2-nav{gap:7px;font-size:11px}
+}
