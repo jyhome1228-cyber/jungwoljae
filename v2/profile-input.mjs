@@ -3,7 +3,7 @@ export const REGIONS=Object.freeze(['서울특별시','부산광역시','대구�
 export function normalizeProfile(raw,{now=new Date()}={}){
  if(!raw||typeof raw!=='object')throw new RangeError('저장된 기본정보가 없습니다.');
  const name=String(raw.name??'').trim();
- if(!name||name.length>60)throw new RangeError('이름 또는 닉네임을 60자 이내로 입력해 주세요.');
+ if(!name||name.length>60)throw new RangeError('이름을 60자 이내로 입력해 주세요.');
  const calendarType=raw.calendarType;
  if(!['solar','lunar'].includes(calendarType))throw new RangeError('달력 기준을 선택해 주세요.');
  const birthDate=String(raw.birthDate??'');
