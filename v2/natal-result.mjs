@@ -1,3 +1,4 @@
+import {copyReport,printReport} from './report-actions.mjs';
 import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
@@ -83,8 +84,8 @@ async function run(){
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
 retry.addEventListener('click',run);
-root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
-root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
+root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
 root.querySelector('[data-share]')?.addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 · 나의 사주',url='https://jungwoljae.com/saju.html';if(navigator.share){try{await navigator.share({title:text,text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'나의 사주');
 run();
