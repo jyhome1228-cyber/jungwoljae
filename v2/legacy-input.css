@@ -14,3 +14,28 @@ body[data-jw2-legacy] .quick-result{max-width:720px;width:100%;margin-inline:aut
 @media(max-width:480px){body[data-jw2-legacy] .quick-fields{grid-template-columns:minmax(0,1fr);gap:20px}}
 
 @media screen{body[data-jw2-legacy] .quick-field>input:not([type=checkbox]),body[data-jw2-legacy] .quick-field>select{border-radius:8px;border-color:#D8D2CA;background:#FAF9F7}body[data-jw2-legacy] .quick-submit button{min-height:54px;border-radius:8px}}
+
+/* Match the current tablet-first service shell on legacy input pages. */
+@media screen{
+ body[data-jw2-legacy] .jw2-header .jw2-header-inner,body[data-jw2-legacy] .jw2-footer>.jw2-shell{max-width:680px}
+ body[data-jw2-legacy] .sub-hero{padding:32px 0 24px;background:#fff;border:0}
+ body[data-jw2-legacy] .sub-hero>.container{width:calc(100% - 2 * var(--jw2-gutter));max-width:680px;padding:0}
+ body[data-jw2-legacy] .sub-hero h1{font-family:var(--jw2-sans);font-size:28px;line-height:1.4;letter-spacing:-.04em}
+ body[data-jw2-legacy] .sub-hero .breadcrumb{font-size:13px;margin-bottom:16px}
+ body[data-jw2-legacy] .sub-hero .sub-lead{font-size:15px;line-height:1.7;color:#655C56}
+ body[data-jw2-legacy] :is(.page-layout,.quick-layout){width:calc(100% - 2 * var(--jw2-gutter));max-width:680px;padding-inline:0}
+ body[data-jw2-legacy] .quick-hero{width:calc(100% - 2 * var(--jw2-gutter));max-width:680px;min-height:260px;margin:24px auto 32px;border-radius:12px}
+ body[data-jw2-legacy] .quick-hero-inner{min-height:260px;padding:24px}
+ body[data-jw2-legacy] .quick-hero h1{font-family:var(--jw2-sans);font-size:28px!important;line-height:1.4!important}
+ body[data-jw2-legacy] .quick-hero p{font-size:15px!important;line-height:1.65!important}
+ body[data-jw2-legacy] :is(.page-copy,.quick-copy){position:static;min-width:0;padding:20px;border:1px solid #E8E2DA;border-radius:12px;background:#FAF9F7;box-shadow:none}
+ body[data-jw2-legacy] :is(.page-copy,.quick-copy,.quick-form-head) h2{font-family:var(--jw2-sans);font-size:20px!important;line-height:1.45!important;letter-spacing:-.03em}
+ body[data-jw2-legacy] .quick-field label{font-size:14px;font-weight:600}
+}
+@media screen and (max-width:600px){
+ body[data-jw2-legacy] .sub-hero h1,body[data-jw2-legacy] .quick-hero h1{font-size:25px!important}
+ body[data-jw2-legacy] .quick-hero,body[data-jw2-legacy] .quick-hero-inner{min-height:220px}
+ body[data-jw2-legacy] .quick-hero-inner{padding:18px}
+ body[data-jw2-legacy] .quick-hero{border-radius:10px}
+ body[data-jw2-legacy] :is(.page-copy,.quick-copy){padding:16px}
+}
