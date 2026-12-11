@@ -82,3 +82,41 @@ body:has(.jw2-form){background:#fff;color:#302723}
 .jw-select-menu [aria-selected=true]:after{content:"✓";flex-shrink:0;font-size:13px}
 @media(max-width:600px){.jw-select-menu [role=option]{min-height:44px}.jw-select-trigger{padding-inline:10px}.jw2-date-row .jw-select-trigger{padding-inline:6px}}
 @media print{.jw-select-menu{display:none!important}}
+
+/* V5 form polish: shared typography, option states and vertical rhythm. */
+@media screen{
+ .jw2-form{--jw2-form-gap:24px;--jw2-field-gap:8px;--jw2-control:52px}
+ .jw2-form .jw2-stack>h2,.jw2-form[data-jw2-guide] h2,.jw2-form [data-person]>h2{font-family:var(--jw2-sans);font-size:20px;line-height:1.45;letter-spacing:-.03em;font-weight:700;color:#302723;margin:0}
+ .jw2-form form.jw2-stack>h2:not(:first-child){margin-top:12px;padding-top:24px;border-top:1px solid #EAE5DE}
+ .jw2-form [data-person]+hr{margin:4px 0}
+ .jw2-form .jw2-field>label,.jw2-form fieldset>legend{font-size:14px;line-height:21px;font-weight:600;color:#302723}
+ .jw2-form .jw2-field>.jw2-options{margin-top:2px}
+ .jw2-form :is(.jw2-options,.quick-fields) label:has(>input:is([type=checkbox],[type=radio])){min-height:44px;line-height:24px;font-size:15px;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
+ .jw2-form .jw2-options label>input:is([type=checkbox],[type=radio]),body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input:is([type=checkbox],[type=radio]){
+  appearance:none;-webkit-appearance:none;display:block;box-sizing:border-box;width:20px;height:20px;min-width:20px;margin:2px 0 0;border:1px solid #A69A90;background:#fff;cursor:pointer;position:relative;flex-shrink:0
+ }
+ .jw2-form .jw2-options label>input[type=checkbox],body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input[type=checkbox]{border-radius:4px}
+ .jw2-form .jw2-options label>input[type=radio],body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input[type=radio]{border-radius:50%}
+ .jw2-form .jw2-options label>input:is([type=checkbox],[type=radio]):checked,body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input:is([type=checkbox],[type=radio]):checked{background-color:#543A3A;border-color:#543A3A}
+ .jw2-form .jw2-options label>input[type=checkbox]:checked,body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3 3 7-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:center;background-repeat:no-repeat;background-size:18px}
+ .jw2-form .jw2-options label>input[type=radio]:checked,body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input[type=radio]:checked{background-image:radial-gradient(circle,#fff 0 4px,transparent 4.5px)}
+ .jw2-form .jw2-options label>input:disabled,body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input:disabled{opacity:.45;cursor:not-allowed}
+ .jw2-form .jw2-options label:has(>input:focus-visible){outline:0}
+ .jw2-form .jw2-options label>input:focus-visible{outline:2px solid #70513D;outline-offset:3px}
+ .jw2-form :is([data-blockers],fieldset:has(input[name=focus])>.jw2-options){gap:8px;align-items:stretch}
+ .jw2-form :is([data-blockers],fieldset:has(input[name=focus])>.jw2-options)>label{padding:11px 12px;border:1px solid #E3DDD5;border-radius:8px;background:#FAF9F7;min-width:0}
+ .jw2-form :is([data-blockers],fieldset:has(input[name=focus])>.jw2-options)>label:has(input:checked){background:#F2EDE7;border-color:#80615A}
+ .jw2-form .jw2-options:has(input[name=consent]){margin-top:4px;padding-top:16px;border-top:1px solid #EAE5DE}
+ .jw2-form .jw2-options:has(input[name=consent])+a{margin-top:-12px}
+ .jw2-form .jw2-field>.jw2-help{margin-top:0}
+ .jw2-form button[type=submit]{min-height:54px;font-size:16px;font-weight:650;border-radius:8px}
+ .jw2-form .jw-select-trigger{font-family:var(--jw2-sans);letter-spacing:-.03em}
+}
+@media screen and (max-width:600px){
+ .jw2-form{--jw2-form-gap:20px}
+ .jw2-form .jw2-stack>h2,.jw2-form [data-person]>h2{font-size:19px}
+ .jw2-form form.jw2-stack>h2:not(:first-child){margin-top:8px;padding-top:20px}
+}
+@media (forced-colors:active){
+ .jw2-form .jw2-options label>input:is([type=checkbox],[type=radio]),body[data-jw2-legacy] :is(.quick-check,.quick-consent)>input:is([type=checkbox],[type=radio]){appearance:auto;-webkit-appearance:auto;background-image:none}
+}
