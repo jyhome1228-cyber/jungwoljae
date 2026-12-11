@@ -1,5 +1,5 @@
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
-import { calculateFourPillars } from 'https://cdn.jsdelivr.net/npm/manseryeok@2.0.0/+esm';
+import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs';
 
 const inputRaw=sessionStorage.getItem('jungwoljae_ohaeng_input');
 if(!inputRaw){location.href='./ohaeng.html';throw new Error('missing input');}
@@ -20,58 +20,39 @@ const stemMap={갑:'wood',을:'wood',병:'fire',정:'fire',무:'earth',기:'eart
 const branchMap={인:'wood',묘:'wood',사:'fire',오:'fire',진:'earth',술:'earth',축:'earth',미:'earth',신:'metal',유:'metal',자:'water',해:'water'};
 const pillarLabels={year:'연주',month:'월주',day:'일주',hour:'시주'};
 
-function parseTime(){
-  if(input.birthTimeUnknown||!input.birthTime)return {hour:12,minute:0,known:false};
-  const [hour,minute]=input.birthTime.split(':').map(Number);
-  return {hour,minute,known:true};
-}
-function pillarObject(result){
-  if(typeof result?.toObject==='function')return result.toObject();
-  const pick=(v)=>typeof v==='string'?v:(v?.korean||v?.name||'');
-  return {year:pick(result?.year),month:pick(result?.month),day:pick(result?.day),hour:pick(result?.hour)};
-}
-function addElement(score,key,weight){if(key)score[key]=(score[key]||0)+weight;}
-function elementFromPillar(pillar,score,weightStem=1,weightBranch=1.1){
-  if(!pillar)return;
-  const chars=[...pillar];
-  addElement(score,stemMap[chars[0]],weightStem);
-  addElement(score,branchMap[chars[1]],weightBranch);
-}
-function round1(n){return Math.round(n*10)/10;}
+// Editorial weighting, not traditional strength assessment.
 function normalize(score){
-  const total=Object.values(score).reduce((a,b)=>a+b,0)||1;
-  const out={};
-  Object.keys(elementInfo).forEach(k=>out[k]=round1((score[k]||0)/total*100));
-  const diff=100-Object.values(out).reduce((a,b)=>a+b,0);
-  out.wood=round1(out.wood+diff);
-  return out;
+ const total=Object.values(score).reduce((a,b)=>a+b,0);
+ if(!total)throw Error('missing elements');
+ const keys=Object.keys(score),units=keys.map(k=>Math.floor(score[k]/total*1000));
+ const order=keys.map((k,i)=>({i,f:score[k]/total*1000-units[i]})).sort((a,b)=>b.f-a.f);
+ const remaining=1000-units.reduce((a,b)=>a+b,0);for(let i=0;i<remaining;i++)units[order[i].i]++;
+ return Object.fromEntries(keys.map((k,i)=>[k,units[i]/10]));
 }
-function sortedKeys(pct){return Object.keys(pct).sort((a,b)=>pct[b]-pct[a]);}
-function balanceIndex(pct){
-  const vals=Object.values(pct),mean=20;
-  const variance=vals.reduce((a,v)=>a+(v-mean)**2,0)/vals.length;
-  return Math.max(0,Math.round(100-Math.sqrt(variance)*3));
+function balanceIndex(pct){const variance=Object.values(pct).reduce((a,v)=>a+(v-20)**2,0)/5;return Math.max(0,Math.round(100-Math.sqrt(variance)*3));}
+async function calc(){
+ const {natal:pillars,timeKnown}=calculateNatalInput(input,await loadCalculator());
+ const score={wood:0,fire:0,earth:0,metal:0,water:0},parts=[];
+ for(const [key,pillar] of Object.entries(pillars)){
+  if(!pillar||key==='hour'&&!timeKnown)continue;
+  for(const [index,map,weight] of [[0,stemMap,1],[1,branchMap,1.1]]){
+   const char=pillar[index],element=map[char];if(!element)throw Error('invalid pillar');
+   score[element]+=weight;parts.push({label:pillarLabels[key]+(index?' 지지':' 천간'),char,element,weight});
+  }
+ }
+ if(pillars.month){const char=pillars.month[1],element=branchMap[char];score[element]+=.9;parts.push({label:'월지 추가 가중',char,element,weight:.9});}
+ const pct=normalize(score),order=Object.keys(pct).sort((a,b)=>pct[b]-pct[a]);
+ return {pillars,score,parts,pct,order,strongest:order.slice(0,2),weakest:order.at(-1),balance:balanceIndex(pct),timeKnown};
 }
-
-function calc(){
-  const [year,month,day]=input.birthDate.split('-').map(Number);
-  const time=parseTime();
-  const result=calculateFourPillars({year,month,day,hour:time.hour,minute:time.minute,isLunar:input.calendarType==='lunar',isLeapMonth:Boolean(input.isLeapMonth),gender:input.gender||undefined});
-  const pillars=pillarObject(result);
-  const score={wood:0,fire:0,earth:0,metal:0,water:0};
-  elementFromPillar(pillars.year,score);
-  elementFromPillar(pillars.month,score);
-  elementFromPillar(pillars.day,score);
-  if(time.known)elementFromPillar(pillars.hour,score);
-  if(pillars.month){const branch=[...pillars.month][1];addElement(score,branchMap[branch],0.9);}
-  const pct=normalize(score);
-  const order=sortedKeys(pct);
-  return {result,pillars,score,pct,order,strongest:order.slice(0,2),weakest:order.at(-1),balance:balanceIndex(pct),timeKnown:time.known};
+function basisLines(data,k){
+ const parts=data.parts.filter(p=>p.element===k);
+ const total=Object.values(data.score).reduce((a,b)=>a+b,0);
+ return [elementInfo[k].name+'('+elementInfo[k].hanja+') '+data.pct[k]+'%: '+(parts.length?parts.map(p=>p.label+' '+p.char+' × '+p.weight).join(' + '):'확인된 글자 중 해당 오행 없음')+'.','가중 합계 '+data.score[k].toFixed(1)+' / 전체 '+total.toFixed(1)+' × 100 (소수 첫째 자리 합계 보정).'];
 }
-
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function buildSummary(data){
   const [a,b]=data.strongest,w=data.weakest;
-  return `${input.name}님의 명식에서는 ${elementInfo[a].name}(${elementInfo[a].hanja})와 ${elementInfo[b].name}(${elementInfo[b].hanja})의 흐름이 상대적으로 두드러집니다. 반면 ${elementInfo[w].name}(${elementInfo[w].hanja})의 작용은 다른 기운에 비해 의식적으로 보완해 볼 부분으로 읽힙니다. 이 값은 좋고 나쁨의 점수가 아니라, 다섯 기운이 서로 어느 정도의 비중과 연결을 갖는지 보기 위한 상대 지표입니다.`;
+  return `${input.name}님의 명식에서는 ${elementInfo[a].name}(${elementInfo[a].hanja})와 ${elementInfo[b].name}(${elementInfo[b].hanja})의 흐름이 상대적으로 두드러집니다. 반면 ${elementInfo[w].name}(${elementInfo[w].hanja})의 작용은 다른 기운에 비해 의식적으로 보완해 볼 부분으로 읽힙니다. 이 비율은 확인된 글자의 자체 가중 분포입니다. 실제 성격이나 오행의 강약을 확정하지 않습니다.`;
 }
 function buildStrong(data){return `<p>${elementInfo[data.strongest[0]].strong}</p><p>${elementInfo[data.strongest[1]].strong}</p>`;}
 function buildWeak(data){
@@ -101,9 +82,8 @@ function totalSummary(data){
   };
 }
 function evidence(data){
-  const visible=data.timeKnown?'연·월·일·시 네 기둥의 여덟 글자':'출생시간 미입력으로 연·월·일 세 기둥만';
-  const pillars=Object.entries(data.pillars).filter(([k])=>data.timeKnown||k!=='hour').map(([k,v])=>`<span class="pillar-chip">${pillarLabels[k]} ${v||'—'}</span>`).join('');
-  return `<div class="pillar-row">${pillars}</div><div class="evidence-grid"><div class="evidence-item"><strong>명식 산출</strong><p>한국 만세력 계산 라이브러리의 절기·음양력 기준으로 연주·월주·일주${data.timeKnown?'·시주':''}를 계산했습니다.</p></div><div class="evidence-item"><strong>오행 원본</strong><p>${visible}의 천간·지지를 목·화·토·금·수로 분류했습니다.</p></div><div class="evidence-item"><strong>계절 가중</strong><p>월지의 오행에 추가 가중을 적용해 계절의 영향이 단순 개수보다 조금 더 반영되도록 했습니다.</p></div><div class="evidence-item"><strong>해석 범위</strong><p>현재 오행 리포트는 보이는 오행의 상대 강도와 관계를 중심으로 한 1차 분석입니다. 용신·격국 등 학파별 판단은 임의로 추가하지 않습니다.</p></div></div>`;
+ const pillars=Object.entries(data.pillars).map(([k,v])=>'<span class="pillar-chip">'+pillarLabels[k]+' '+esc(v)+'</span>').join('');
+ return '<div class="pillar-row">'+pillars+'</div><p>확인된 천간은 1점, 지지는 1.1점, 월지는 추가 0.9점을 부여하는 정월재 자체 참고 지표입니다. 전통 명리의 신강·신약 또는 실제 오행 강도를 산출한 값은 아닙니다.</p>'+Object.keys(elementInfo).map(k=>'<div class="evidence-item"><strong>'+elementInfo[k].hanja+' '+elementInfo[k].name+'</strong>'+basisLines(data,k).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>').join('')+'<p>지장간, 용신, 격국 및 실제 계절 강약은 반영하지 않았습니다. 확인되지 않은 기둥은 제외합니다.</p>';
 }
 function reportText(data){
   const total=totalSummary(data);
@@ -116,6 +96,7 @@ function reportText(data){
   lines.push('5. 오행의 흐름',buildFlow(data),'','6. 생활 해석');
   lifeCards(data).forEach(x=>lines.push(`${x[1]}: ${x[2]}`));
   lines.push('','7. 총 요약',total.highlight,total.p1,total.p2,'');
+  lines.push('계산 근거',...Object.keys(elementInfo).flatMap(k=>basisLines(data,k)),'천간 1점, 지지 1.1점, 월지 추가 0.9점은 자체 참고 가중치입니다. 실제 강약 판정이 아닙니다.','');
   lines.push('핵심 정리',`잘 쓰이는 힘: ${elementInfo[data.strongest[0]].name} · ${elementInfo[data.strongest[1]].name}`,`균형이 필요한 힘: ${elementInfo[data.weakest].name}`,`오행 균형 지표: ${data.balance}/100`,'','※ 본 리포트는 전통 명리학 이론을 바탕으로 한 해석 콘텐츠이며 미래의 특정 결과를 보장하지 않습니다.');
   return lines.join('\n');
 }
@@ -125,7 +106,7 @@ function render(data){
   $('[data-name]').textContent=input.name;
   $('[data-summary-name]').textContent=input.name;
   $('[data-summary]').textContent=buildSummary(data);
-  $('[data-meta]').innerHTML=`<span>${input.birthDate}</span><span>${input.calendarType==='lunar'?'음력':'양력'}</span><span>${data.timeKnown?input.birthTime:'출생시간 미입력'}</span><span>균형 지표 ${data.balance}/100</span>`;
+  $('[data-meta]').innerHTML=`<span>${esc(input.birthDate)}</span><span>${input.calendarType==='lunar'?'음력':'양력'}</span><span>${esc(data.timeKnown?input.birthTime:'출생시간 미입력')}</span><span>균형 지표 ${data.balance}/100</span>`;
   $('[data-element-chart]').innerHTML=data.order.map(k=>`<div class="element-bar"><div class="label"><span class="hanja">${elementInfo[k].hanja}</span>${elementInfo[k].name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,data.pct[k])}%"></div></div><div class="score">${data.pct[k]}%</div></div>`).join('');
   $('[data-element-cards]').innerHTML=Object.keys(elementInfo).map(k=>`<article class="element-card"><strong>${elementInfo[k].hanja} ${elementInfo[k].name} · ${elementInfo[k].keywords}</strong><p>${elementInfo[k].base}</p></article>`).join('');
   $('[data-strong-text]').innerHTML=buildStrong(data);
@@ -138,14 +119,14 @@ function render(data){
     ['03','전체 균형',`${data.balance}/100`,'점수가 높고 낮음의 길흉이 아니라 다섯 기운의 편차를 보기 위한 참고 지표입니다.']
   ];
   $('[data-key-grid]').innerHTML=keyItems.map(([n,l,v,p])=>`<article class="key-card"><span>${n} · ${l}</span><strong>${v}</strong><p>${p}</p></article>`).join('');
-  $('[data-total-summary]').innerHTML=`<strong class="total-summary-highlight">${total.highlight}</strong><p>${total.p1}</p><p>${total.p2}</p>`;
+  $('[data-total-summary]').innerHTML=`<strong class="total-summary-highlight">${esc(total.highlight)}</strong><p>${esc(total.p1)}</p><p>${esc(total.p2)}</p>`;
   $('[data-evidence]').innerHTML=evidence(data);
 }
 
 const attempt=newAttempt();let phase='calculator';void recordStage('ohaeng','request',attempt);
 try{
-  reportData=calc();
-  void recordStage('ohaeng','calculated',attempt);phase='render';
+  reportData=await calc();
+  void recordStage('ohaeng',reportData.pillars.year&&reportData.pillars.month?'calculated':'partial',attempt);phase='render';
   render(reportData);
   void recordStage('ohaeng','rendered',attempt);
 }catch(error){void recordStage('ohaeng','failed',attempt,phase);root.innerHTML=`<div class="result-container"><section class="report-section"><p class="section-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">오행 계산을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력한 날짜가 지원 범위를 벗어났거나 음력 정보가 올바르지 않을 수 있습니다. 입력 정보를 다시 확인해주세요.</p><a href="./ohaeng.html" class="result-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;
