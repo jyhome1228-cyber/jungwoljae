@@ -28,6 +28,16 @@ const specific={
  'dialogue-practice':[['불편했던 상황을 한 가지씩 말하기','다음에 적용할 방법 합의하기','과거의 모든 갈등을 한꺼번에 꺼내기']],
  'shared-planning':[['함께 결정할 조건을 목록으로 정리하기','결정에 필요한 시간과 비용 확인하기','상대 동의 없이 중요한 계획 확정하기']]
 };
+const stems={갑:['甲','목','양','방향과 시작'],을:['乙','목','음','유연한 조율'],병:['丙','화','양','표현과 확장'],정:['丁','화','음','세밀한 집중'],무:['戊','토','양','기반과 안정'],기:['己','토','음','관리와 조율'],경:['庚','금','양','판단과 기준'],신:['辛','금','음','정확성과 완성도'],임:['壬','수','양','탐색과 연결'],계:['癸','수','음','관찰과 숙고']};
+const elements=['목','화','토','금','수'];
+const relationMeanings={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구와 속도의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
+const areaLens={perspectives:'서로 중요하게 여기는 관계 기준',affection:'애정 표현과 배려의 방식','shared-money':'공동 비용과 개인 지출을 합의하는 방식','long-term':'장기적인 생활의 역할과 약속',communication:'의견을 전달하고 듣는 방식','dialogue-practice':'의견이 다를 때 대화를 이어가는 방식','shared-planning':'공동 목표와 각자의 선택을 조율하는 방식'};
+function stemDescription(pillar){const [han,el,pol]=stems[pillar[0]];return pillar[0]+'('+han+', '+pol+'의 '+el+')';}
+function directionBasis(from,to,god,label){
+ const a=stems[from[0]],b=stems[to[0]],delta=(elements.indexOf(b[1])-elements.indexOf(a[1])+5)%5;
+ const relation=[a[1]+'과 '+b[1]+'은 같은 오행입니다',a[1]+'이 '+b[1]+'을 생하는 관계입니다',a[1]+'이 '+b[1]+'을 극하는 관계입니다',b[1]+'이 '+a[1]+'을 극하는 관계입니다',b[1]+'이 '+a[1]+'을 생하는 관계입니다'][delta];
+ return label+': '+stemDescription(from)+'을 기준으로 '+stemDescription(to)+'을 비교하면 '+relation+'. 음양은 '+(a[2]===b[2]?'같으므로 ':'다르므로 ')+'십성 '+god+'에 해당합니다. 전통 명리의 참고 주제는 '+symbols[god][0]+'입니다.';
+}
 const value=(r,id)=>r.evidence.find(e=>e.id===id)?.value;
 export function pairSummary(r){
  const a=value(r,'a.to.b'),b=value(r,'b.to.a'),m=modes[r.mode];
@@ -42,10 +52,20 @@ export function pairSectionExtras(s,r){
  const recommended=[...new Set([base[0],base[1],relationOnly?m[1]:person?selected[1]:y[2],relationOnly?m[2]:x[2],'서로 합의한 내용을 실제 행동으로 확인하기'])].slice(0,3);
  const avoid=[...new Set([base[2],relationOnly?m[3]:selected[3],relationOnly?'관계 유형만으로 미래를 단정하기':y[3],'동의 없는 결정이나 약속을 강요하기'])].slice(0,3);
  const evidence=[];
- if(s.evidenceIds.includes('a.day'))evidence.push('첫 번째 사람의 일주 '+value(r,'a.day')+'에서 일간의 전통적인 기질 상징을 읽었습니다.');
- if(s.evidenceIds.includes('b.day'))evidence.push('두 번째 사람의 일주 '+value(r,'b.day')+'에서 일간의 전통적인 기질 상징을 읽었습니다.');
- if(s.evidenceIds.includes('a.to.b')||s.evidenceIds.includes('b.to.a'))evidence.push('두 일간을 서로 비교하면 첫 번째 관점은 '+a+'('+x[0]+'), 두 번째 관점은 '+b+'('+y[0]+')입니다. 이 상징을 위 관계 주제에 적용했습니다.');
- if(relationOnly)evidence.push('두 일지의 관계는 '+((value(r,'day.relations')||[]).join(' · ')||'이 규칙에서 분류하는 주요 관계 없음')+'입니다. 이를 '+m[0]+'이라는 생활 속 대화 주제로 풀었습니다.');
+ const ad=value(r,'a.day'),bd=value(r,'b.day');
+ if(s.evidenceIds.includes('a.day'))evidence.push('나의 출생 일주 '+ad+'에서 일간 '+stemDescription(ad)+'을 확인했습니다. 전통적인 '+stems[ad[0]][3]+'의 상징을 첫 번째 사람의 기질 해석에 적용했습니다.');
+ if(s.evidenceIds.includes('b.day'))evidence.push('상대방의 출생 일주 '+bd+'에서 일간 '+stemDescription(bd)+'을 확인했습니다. 전통적인 '+stems[bd[0]][3]+'의 상징을 두 번째 사람의 기질 해석에 적용했습니다.');
+ if(s.evidenceIds.includes('a.to.b')||s.evidenceIds.includes('b.to.a')){
+  evidence.push(directionBasis(ad,bd,a,'나를 기준으로 본 상대방'),directionBasis(bd,ad,b,'상대방을 기준으로 본 나'));
+  evidence.push('적용 이유: 두 관점의 상징을 '+(areaLens[s.id]||'관계의 상호작용')+'에 대한 참고 질문으로 연결했습니다. 상대의 실제 감정이나 행동을 확인한 것은 아닙니다.');
+ }
+ if(relationOnly){
+  const rel=value(r,'day.relations')||[];
+  evidence.push('계산 근거: 나의 일지 '+ad[1]+'와 상대방의 일지 '+bd[1]+'를 비교한 결과 '+(rel.join('·')||'이 규칙에서 분류하는 주요 관계 없음')+'입니다.');
+  if(rel.length)evidence.push('명리적 의미: '+rel.map(k=>k+' — '+relationMeanings[k]).join(' / ')+'.');
+  evidence.push('적용 이유: 이 비교에서 '+m[0]+'을 참고 주제로 선택했습니다. 실제 갈등이나 관계의 성공 여부를 뜻하지는 않습니다.');
+ }
+ evidence.push('추천 행동과 주의사항은 이러한 상징을 참고한 일반적인 관계 조언입니다.');
  return {recommended,avoid,evidence};
 }
 export function pairExtrasText(r){return r.sections.map(s=>{const x=pairSectionExtras(s,r);return [s.title+' 행동 지침','추천 행동: '+x.recommended.join(' / '),'피하면 좋은 행동: '+x.avoid.join(' / '),...x.evidence].join('\n');}).join('\n\n');}
