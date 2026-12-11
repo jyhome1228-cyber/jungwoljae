@@ -123,3 +123,15 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
 @media screen and (max-width:600px){.jw2-header .jw2-header-inner,.jw-home .jw2-header .jw2-header-inner{min-height:60px;gap:10px}.jw2-header .jw2-brand{font-size:14px;gap:6px}.jw2-header .jw2-brand img{width:28px;height:28px}.jw2-header .jw2-nav,.jw-home .jw2-header .jw2-nav{gap:12px;font-size:12px}.jw2-footer{margin-top:24px;padding:28px 0 20px}}
 @media screen and (max-width:390px){.jw2-header .jw2-header-inner,.jw-home .jw2-header .jw2-header-inner{flex-wrap:wrap;gap:0;padding:8px 0 2px}.jw2-header .jw2-nav,.jw-home .jw2-header .jw2-nav{justify-content:flex-start;width:100%;gap:18px}.jw2-header .jw2-brand{min-height:36px}}
 @media screen{html{scroll-padding-top:80px}}@media screen and (max-width:390px){html{scroll-padding-top:108px}}
+
+/* V5-UI: shared reading axis. Preserve 680px form / 720px report / 756px home rhythm. */
+@media screen{
+ body:has(main.jw2-form){--jw2-page-axis:var(--jw2-form)}
+ body:has(main.jw2-reading){--jw2-page-axis:var(--jw2-reading)}
+ body.jw-home{--jw2-page-axis:var(--jw2-shell)}
+ body:has(main.jw2-form) :is(.jw2-header-inner,.jw2-footer>.jw2-shell),
+ body:has(main.jw2-reading) :is(.jw2-header-inner,.jw2-footer>.jw2-shell){max-width:var(--jw2-page-axis)}
+ body.jw-home :is(.jw2-header-inner,.jw2-footer>.jw2-shell,.jw2-reading.jw2-section){max-width:var(--jw2-shell)}
+ .jw2-form-header img{display:block;width:100%;border-radius:12px;object-fit:cover}
+}
+@media screen and (max-width:600px){.jw2-form-header img{border-radius:10px}}
