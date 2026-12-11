@@ -1,0 +1,44 @@
+/* Operations-first admin: restrained brand palette, readable data and responsive panels. */
+:root{--brand:#543a3a;--ink:#302723;--line:#e8e2dc}
+body{background:#f7f6f4;font-family:Pretendard,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);letter-spacing:-.025em}
+.admin-header{background:#fff;border-bottom:1px solid var(--line);box-shadow:none}
+.admin-header-inner,.admin-shell{width:min(calc(100% - 64px),1200px)}
+.admin-header-inner{min-height:64px}
+.admin-main{padding-top:32px}
+.admin-title-row h1{font-size:26px;line-height:1.4;font-weight:700}
+.admin-title-row p:not(.admin-eyebrow){font-size:14px;line-height:1.65}
+.admin-eyebrow{display:none}
+.admin-quick-nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin:20px 0}
+.admin-quick-nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:6px;color:var(--brand);font-size:14px;font-weight:600;text-decoration:none;background:#fff;border:1px solid var(--line)}
+.admin-metrics{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.admin-metric,.admin-panel{border:1px solid var(--line);border-radius:10px;box-shadow:none;background:#fff}
+.admin-metric{padding:20px;min-width:0}
+.admin-metric span{font-size:13px;line-height:1.5}
+.admin-metric strong{font-size:28px;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.admin-metric small{font-size:12px;line-height:1.6}
+.admin-metric.accent{background:#543a3a;color:white}
+.admin-metric.accent :is(span,strong,small){color:white}
+.admin-panel{padding:24px;min-width:0;margin-top:16px}
+.admin-panel-head h2{font-size:18px;line-height:1.5}
+.admin-caption,.admin-panel-subcopy{font-size:12px;line-height:1.7;color:#655c56}
+.admin-table-wrap{border-radius:6px;border-color:var(--line);overflow:auto}
+.admin-table th,.admin-table td{font-size:13px;line-height:1.6;padding:12px 14px}
+.admin-table th{font-weight:650;color:#655c56;background:#f6f4f1;white-space:nowrap}
+.admin-table td strong{font-size:13px}
+.admin-table td small{font-size:11px}
+#operations .admin-table{min-width:1040px}
+#operations .admin-table td:not(:first-child):not(:last-child){text-align:right;font-variant-numeric:tabular-nums}
+#operations .admin-table th:not(:first-child):not(:last-child){text-align:right}
+.admin-legacy-summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:15px;font-weight:650;list-style:none}
+.admin-legacy-summary::-webkit-details-marker{display:none}
+.admin-legacy-summary:after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+#legacy[open] .admin-legacy-summary:after{transform:rotate(225deg)}
+#legacy[open] .admin-legacy-summary{margin-bottom:20px}
+.admin-review p,.service-row span,.service-row strong,.traffic-label strong,.traffic-label span{font-size:12px}
+.admin-notice{border-radius:8px;background:#f1eeea}
+.admin-notice p{font-size:12px;line-height:1.7}
+.admin-pass-card{box-shadow:none;border-radius:12px}
+.admin-pass-card>p:not(.admin-pass-eyebrow),.admin-pass-status{font-size:13px}
+#overview,#operations,#legacy{scroll-margin-top:90px}
+@media(max-width:900px){.admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-two-column{grid-template-columns:1fr}}
+@media(max-width:600px){.admin-header-inner,.admin-shell{width:calc(100% - 32px)}.admin-main{padding-top:20px}.admin-title-row h1{font-size:22px}.admin-metrics{gap:8px}.admin-metric{padding:14px}.admin-metric strong{font-size:24px}.admin-panel{padding:16px;margin-top:12px}.admin-quick-nav{gap:5px}.admin-quick-nav a{font-size:12px;padding:0 10px}.admin-table td,.admin-table th{font-size:12px}.admin-header-actions{gap:6px}}
