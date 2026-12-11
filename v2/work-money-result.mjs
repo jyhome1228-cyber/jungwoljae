@@ -1,3 +1,4 @@
+import {copyReport,printReport} from './report-actions.mjs';
 import {workSummary,workSectionExtras,workExtrasText} from './work-money-extras.mjs';
 import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
@@ -34,8 +35,8 @@ async function run(){
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
 retry.addEventListener('click',run);
-root.querySelector('[data-copy]').addEventListener('click',async()=>{if(!record)return;try{await navigator.clipboard.writeText(record.reportText);status.textContent='내용을 복사했습니다.';}catch{status.textContent='복사하지 못했습니다.';}});
-root.querySelector('[data-print]').addEventListener('click',()=>window.print());
+root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
+root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
 root.querySelector('[data-share]').addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 일과 재물 · 나의 업무 방식과 금전생활 돌아보기',url='https://jungwoljae.com/work-money.html';if(navigator.share){try{await navigator.share({title:'정월재 일과 재물',text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다. 카카오톡에 붙여넣어 주세요.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'일과 재물');
 run();
