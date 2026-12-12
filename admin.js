@@ -1,3 +1,4 @@
+import {CHANNELS} from './v2/acquisition.mjs';
 import {summarizeTelemetry,LABELS} from './v2/telemetry-summary.mjs';
 import { firebaseConfig } from './firebase-config.js?v=20260907-1645';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js';
@@ -195,30 +196,45 @@ async function loadDailyUsers(){
  today.textContent=results[6].status==='fulfilled'?n(results[6].value):'조회 실패';
  week.textContent=results.every(x=>x.status==='fulfilled')?n(results.reduce((sum,x)=>sum+x.value,0)):'조회 실패';
 }
+let acquisitionGeneration=0;
+async function loadAcquisition(){
+ const status=document.querySelector('[data-acquisition-status]'),body=document.querySelector('[data-acquisition-table]'),bars=document.querySelector('[data-acquisition-bars]'),period=document.querySelector('[data-acquisition-period]');
+ if(!status||!body||!bars||!adminAuthorized)return;
+ const generation=++acquisitionGeneration,uid=auth.currentUser?.uid,days=[1,7,30].includes(Number(period?.value))?Number(period.value):7;
+ status.textContent='유입 경로 조회 중';body.replaceChildren();bars.replaceChildren();
+ try{
+  const dates=Array.from({length:days},(_,i)=>seoulDateKey(i-days+1));
+  const snapshots=await Promise.all(dates.map(day=>getDocs(collection(db,'analytics_daily',day,'channels'))));
+  if(generation!==acquisitionGeneration||!adminAuthorized||auth.currentUser?.uid!==uid)return;
+  const totals=Object.fromEntries(Object.keys(CHANNELS).map(k=>[k,0]));
+  for(const snap of snapshots)for(const d of snap.docs){const count=d.data().entries;if(Object.hasOwn(CHANNELS,d.id)&&Number.isSafeInteger(count)&&count>=0)totals[d.id]+=count;}
+  const rows=Object.entries(totals).sort((a,b)=>b[1]-a[1]);const sum=rows.reduce((a,x)=>a+x[1],0);
+  for(const [key,count] of rows){const tr=document.createElement('tr');for(const [i,value] of [CHANNELS[key],n(count),sum?(count/sum*100).toFixed(1)+'%':'—'].entries()){const td=document.createElement('td');if(i)td.className='num';td.textContent=value;tr.append(td);}body.append(tr);}
+  for(const [key,count] of rows.filter(x=>x[1]>0)){const row=document.createElement('div');row.className='service-row';const name=document.createElement('span');name.textContent=CHANNELS[key];const track=document.createElement('div');track.className='service-track';const fill=document.createElement('div');fill.className='service-fill';fill.style.width=(100*count/sum)+'%';track.append(fill);const value=document.createElement('strong');value.textContent=n(count);row.append(name,track,value);bars.append(row);}
+  status.textContent=dates[0]+' ~ '+dates.at(-1)+' · '+n(sum)+'회'+(sum?'':' · 수집된 유입 기록 없음');
+ }catch(error){if(generation!==acquisitionGeneration||!adminAuthorized||auth.currentUser?.uid!==uid)return;status.textContent='유입 경로 조회 실패: '+firestoreHint(error);}
+}
+document.querySelector('[data-acquisition-period]')?.addEventListener('change',()=>void loadAcquisition());
 async function loadDashboard(){
   if(!adminAuthorized)return;
   if(refreshBtn){refreshBtn.disabled=true;refreshBtn.textContent='집계 중…';}
   setSync('','Firebase 연결 중',firebaseConfig.projectId||'');
-  const telemetryTask=Promise.allSettled([loadV2Telemetry(),loadDailyUsers()]);
+  const telemetryTask=Promise.allSettled([loadV2Telemetry(),loadDailyUsers(),loadAcquisition()]);
   try{
     const dates=[-6,-5,-4,-3,-2,-1,0].map(seoulDateKey);
-    const reviewPromise=getDocs(collection(db,'reviews'));
+    
     const trafficPromise=Promise.all(dates.map(loadTrafficDay));
-    const [reviewSnap,days]=await Promise.all([reviewPromise,trafficPromise]);
+    const days=await trafficPromise;
     const today=days.at(-1);
-    const reviews=[...reviewSnap.docs].sort((a,b)=>(toDate(b.data().createdAt)?.getTime()||0)-(toDate(a.data().createdAt)?.getTime()||0));
-    const avg=reviews.length?reviews.reduce((sum,s)=>sum+Number(s.data().rating||0),0)/reviews.length:0;
     const weekPageViews=days.reduce((sum,d)=>sum+d.pageViews,0),weekVisitors=days.reduce((sum,d)=>sum+d.visitors,0);
     const setMetric=(selector,value)=>{const el=document.querySelector(selector);if(el)el.textContent=value;};
     setMetric('[data-metric-pageviews]',n(today.pageViews));
     setMetric('[data-metric-visitors]',n(today.visitors));
     setMetric('[data-metric-week-pageviews]',n(weekPageViews));
     setMetric('[data-metric-week-visitors]',n(weekVisitors));
-    setMetric('[data-metric-reviews]',n(reviews.length));
-    setMetric('[data-metric-rating]',reviews.length?avg.toFixed(1):'—');
     const updated=document.querySelector('[data-admin-updated]');
     if(updated)updated.textContent=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
-    renderTraffic(days);renderServiceUsage(days);renderPages(today.pages,today.pageViews);renderReviews(reviews);
+    renderTraffic(days);renderServiceUsage(days);renderPages(today.pages,today.pageViews);
     const anyTraffic=weekPageViews>0||weekVisitors>0;
     setSync('ok',anyTraffic?'Firebase 연동 정상':'Firebase 연결 정상 · 집계 대기',`${firebaseConfig.projectId} · ${seoulDateKey()}`);
     
