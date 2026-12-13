@@ -1,11 +1,17 @@
+# Public search access, including ChatGPT Search.
+# Result templates retain their HTML noindex directives.
+User-agent: OAI-SearchBot
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yeti
 User-agent: *
 Allow: /
 
-Disallow: /admin.html
-Disallow: /login.html
-Disallow: /signup.html
-Disallow: /mypage.html
-Disallow: /archive.html
-Disallow: /firebase-debug.html
+Disallow: /admin
+Disallow: /login
+Disallow: /signup
+Disallow: /mypage
+Disallow: /archive
+Disallow: /firebase-debug
 
 Sitemap: https://jungwoljae.com/sitemap.xml
