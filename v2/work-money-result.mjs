@@ -1,8 +1,8 @@
-import {copyReport,printReport} from './report-actions.mjs';
+import {copyReport,printReport} from './report-actions.mjs?v=270101';
 import {workSummary,workSectionExtras,workExtrasText} from './work-money-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-work-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
@@ -16,7 +16,7 @@ function render(r){
  const groups=[['선택한 관심 분야',r.sections.filter(x=>x.id.startsWith('focus-'))],['명리에서 보는 일과 재물',r.sections.filter(x=>!x.id.startsWith('focus-')&&!x.evidenceIds.includes('user.context'))],['현재 직업 상황에 맞춘 참고 내용',r.sections.filter(x=>x.evidenceIds.includes('user.context'))]];
  for(const [title,sections] of groups){if(!sections.length)continue;const group=node('section','','jw2-report-section');group.append(node('h2',title));for(const s of sections){const a=node('article','','jw2-work-detail');a.append(node('h3',s.title));for(const p of s.paragraphs)a.append(node('p',p));const extra=workSectionExtras(s,r),guide=node('div','','jw4-action-guide');for(const [label,items,cls] of [['추천 행동',extra.recommended,'recommended'],['피하면 좋은 행동',extra.avoid,'avoid']]){const g=node('div','','jw4-action-group '+cls),ul=node('ul');g.append(node('h3',label));for(const t of items)ul.append(node('li',t));g.append(ul);guide.append(g);}a.append(guide);const detail=node('details','','jw4-reading-analysis');detail.append(node('summary',extra.basisTitle));for(const t of extra.evidence)detail.append(node('p',t));a.append(detail);group.append(a);}f.append(group);}
  const details=node('details','','jw2-result-details');details.append(node('summary','일과 재물 풀이 안내'));for(const p of [...r.limitations,'출생지역에 따른 시각 보정은 적용하지 않습니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{title:'일과 재물',summary:workSummary(r).headline,facts:[['일하는 방식',workSummary(r).headline],['현재 상황',contexts[r.context]],['관심 분야',r.focus.map(k=>FOCUS_LABELS[k]).join(' · ')||'전체 분야']]});
+ upgradeReport(f,{title:'일과 재물',summary:workSummary(r).headline,facts:[['현재 상황',contexts[r.context]],['관심 분야',r.focus.map(k=>FOCUS_LABELS[k]).join(' · ')||'전체 분야']]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -37,6 +37,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
 root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
-root.querySelector('[data-share]').addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 일과 재물 · 나의 업무 방식과 금전생활 돌아보기',url='https://jungwoljae.com/work-money.html';if(navigator.share){try{await navigator.share({title:'정월재 일과 재물',text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다. 카카오톡에 붙여넣어 주세요.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'일과 재물');
 run();

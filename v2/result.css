@@ -55,7 +55,7 @@ body:has([data-fortune-result]){background:#fff;color:#302723}
 .jw4-result-heading .jw4-result-date{font-size:13px;font-weight:500;color:#93613F;margin:0;line-height:1.6}
 .jw4-top-pdf{min-height:40px;padding:8px 14px;font-size:13px;border:1px solid #D8D2CA;border-radius:8px;flex-shrink:0;background:#fff}
 .jw4-daily-hero{position:relative;isolation:isolate;overflow:hidden;display:grid;align-content:end;min-height:180px;padding:26px;border-radius:14px;background:#543A3A;color:#fff}
-.jw4-daily-hero:before{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(90deg,rgba(34,24,23,.91),rgba(34,24,23,.66)),url('https://nineworksdatabase.planus253.workers.dev/cdn/test/20260907-061515-3-30b351f3.webp') center 54%/cover no-repeat}
+.jw4-daily-hero:before{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(90deg,rgba(34,24,23,.91),rgba(34,24,23,.66)),url('./images/annual.webp') center 54%/cover no-repeat}
 [data-fortune-result] .jw4-daily-hero h2{font-size:24px;line-height:1.45;margin:8px 0 0;color:#fff;word-break:keep-all;overflow-wrap:break-word}
 [data-fortune-result] .jw4-daily-hero p{margin:0;color:#EEE4DA;font-size:13px;line-height:1.6}
 [data-fortune-result] .jw4-daily-hero .jw4-hero-name{margin-top:12px}
@@ -170,7 +170,7 @@ html:has(:is([data-natal-result],[data-pair-result],[data-work-result],[data-ann
 :is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]).jw2-reading{max-width:720px;padding-block:32px 48px}
 :is([data-natal-result],[data-pair-result],[data-work-result],[data-annual-result],[data-guide-result]) [data-report] :is(h1,h2,h3){font-family:var(--jw2-sans);letter-spacing:-.035em;font-weight:700}
 .jw4-service-hero{position:relative;isolation:isolate;overflow:hidden;background:#543A3A;color:#fff;border-radius:12px;padding:24px;margin:20px 0}
-.jw4-service-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#221817ed,#221817ad),url('https://nineworksdatabase.planus253.workers.dev/cdn/test/20260907-061515-3-30b351f3.webp') center/cover no-repeat}
+.jw4-service-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#221817ed,#221817ad),url('./images/annual.webp') center/cover no-repeat}
 .jw4-service-hero .jw4-service-kicker,.jw4-service-hero .jw4-service-name{font-size:13px;color:#EEE4DA;margin:0;line-height:1.6}
 .jw4-service-hero h2{font-size:22px;line-height:1.5;color:#fff;margin:6px 0 12px}
 .jw4-fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}

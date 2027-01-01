@@ -1,3 +1,5 @@
+import {readingIndex} from './reading-index.mjs';
+import {addReportHeading} from './report-actions.mjs?v=270101';
 // Shared V4 report presentation. Existing authored paragraphs remain untouched.
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function reportFacts(items){
@@ -14,10 +16,19 @@ export function upgradeReport(fragment,{title,summary,facts=[],name=''}){
  const firstSection=fragment.querySelector('.jw2-report-section');
  if(firstSection)fragment.insertBefore(hero,firstSection);else fragment.append(hero);
  fragment.prepend(brand);
+ addReportHeading(fragment);
  const sections=[...fragment.querySelectorAll('.jw2-report-section')];
- if(sections.length){const nav=el('nav',null,'jw4-service-nav');nav.setAttribute('aria-label','리포트 목차');
- for(const [i,s] of sections.entries()){s.id='jw4-chapter-'+(i+1);s.classList.add('jw4-service-card');const h=s.querySelector('h2');const a=el('a',h?.textContent||'상세 해석');a.href='#'+s.id;nav.append(a);}
- fragment.insertBefore(nav,sections[0]);}
+ if(sections.length){
+  for(const [i,section] of sections.entries()){
+   section.id='jw4-chapter-'+(i+1);
+   section.classList.add('jw4-service-card');
+  }
+  const choices=sections.map(section=>[section,section.querySelector('h2')?.textContent]);
+  if(fragment.querySelector('.annual-topics')){
+   choices.splice(0,1,...Array.from(fragment.querySelectorAll('.annual-chapter'),d=>[d,d.querySelector('summary').textContent]));
+  }
+  hero.after(readingIndex(choices));
+ }
 }
 export function bindReportPDF(root,title){
  const button=root.querySelector('[data-print]');if(!button)return;

@@ -1,9 +1,12 @@
 import {test,expect} from '@playwright/test';
 const services=[['fortune','fortune-result'],['tomorrow','fortune-result'],['saju','saju-result'],['work-money','work-money-result'],['annual','annual-result'],['guide','guide-result'],['compatibility','compatibility-report']];
-const mock='export function calculateFourPillars(){return {year:"경진",month:"무인",day:"갑자",hour:"경오"}};export function lunarToSolar(){return {year:2000,month:2,day:29}};export function solarToLunar(){return {year:2000,month:1,day:25,isLeapMonth:false}};';
 test.beforeEach(async({page})=>{
- // Never write synthetic data to production Firebase. Other external requests are isolated too.
- await page.route('**/*',async route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();if(u.pathname.includes('manseryeok')&&page.__qaCalculatorUnavailable)return route.abort();if(u.pathname.includes('manseryeok'))return route.fulfill({contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:mock});return route.abort();});
+ // Use the actual local calendar. Isolate external requests, including production Firebase.
+ await page.route('**/*',route=>{
+  const u=new URL(route.request().url());
+  if(u.hostname!=='127.0.0.1'||(page.__qaCalculatorUnavailable&&u.pathname.includes('manseryeok')))return route.abort();
+  return route.continue();
+ });
 });
 async function width(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
 async function profile(root,attr='name'){
@@ -48,6 +51,10 @@ test('calculator unavailable shows recovery',async({page})=>{
  await page.goto('/fortune.html');const form=page.locator('main form');await profile(form);await form.locator('[name=consent]').check();await form.locator('[type=submit]').click();
  await expect(page.locator('main')).toHaveAttribute('data-final-state','error',{timeout:25000});
  await expect(page.locator('[data-retry]')).toBeVisible();await expect(page.locator('[data-report]')).toBeHidden();await expect(page.locator('main')).toHaveAttribute('aria-busy','false');
+ page.__qaCalculatorUnavailable=false;
+ await page.locator('[data-retry]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready');
+ await expect(page.locator('[data-report]')).toBeVisible();
 });
 test('homepage does not overflow',async({page})=>{await page.goto('/');await width(page);});
 
@@ -142,9 +149,9 @@ for(const [input] of services)test(input+' shared control geometry and tablet wi
   return {fields:sizes(fields),buttons:sizes(buttons),width:box.width,left:box.left,right:innerWidth-box.right,viewport:innerWidth};
  });
  expect(metrics.fields.length).toBeGreaterThan(0);
- for(const field of metrics.fields){expect([44,52]).toContain(Math.round(field.height));expect(['7px','8px']).toContain(field.radius);expect(['15px','16px']).toContain(field.font);}
- for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('8px');}
- if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(680,0);
+ for(const field of metrics.fields){expect([44,50]).toContain(Math.round(field.height));expect(['6px']).toContain(field.radius);expect(['15px','16px']).toContain(field.font);}
+ for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('6px');}
+ if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(metrics.viewport<=900?680:Math.min(1056,metrics.viewport-64),0);
  expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
  await width(page);
 });
@@ -182,12 +189,19 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
  }
 });
 
-test('homepage tablet portrait shell stays identical on larger screens',async({page})=>{
+test('homepage keeps aligned responsive columns and opens the service menu',async({page})=>{
  await page.goto('/');await width(page);
- const hero=page.locator('.jw2-home-hero'),header=page.locator('.jw2-header-inner'),services=page.locator('#services'),footer=page.locator('.jw2-footer .jw2-shell');
  const viewport=page.viewportSize().width;
- if(viewport>=820){for(const item of [hero,header,services,footer]){const b=await item.boundingBox();expect(b.width).toBeCloseTo(756,0);expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);}}
- if(viewport>=761){expect(await page.locator('.jw2-home-copy').evaluate(e=>getComputedStyle(e).paddingLeft)).toBe('32px');expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(2);}
+ for(const selector of ['.jw2-home-hero','.jw2-header-inner','#services','.jw2-footer .jw2-shell']){
+  const b=await page.locator(selector).boundingBox();
+  if(viewport>=820)expect(b.width).toBeCloseTo(Math.min(viewport-64,1184),0);
+  expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);
+ }
+ expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(viewport>960?4:2);
+ await page.locator('.jw-menu summary').click();
+ await expect(page.locator('.jw-menu a[href="./annual.html"]')).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(page.locator('.jw-menu nav')).toBeHidden();
 });
 
 test('daily PDF actual Chromium export',async({page,browserName},testInfo)=>{
@@ -284,9 +298,30 @@ test('V5 annual twelve months, practical guidance and responsive evidence',async
  await expect(page.locator('.jw4-action-guide')).toHaveCount(17);
  await expect(page.locator('.jw4-action-group.recommended li')).toHaveCount(34);
  await expect(page.locator('.jw4-action-group.avoid li')).toHaveCount(34);
- for(const n of await notes.all()){await expect(n).toHaveJSProperty('open',false);await n.locator('summary').click();await expect(n).toHaveJSProperty('open',true);}
- await width(page);
- if(page.viewportSize().width<=480){for(const g of await page.locator('.jw4-action-guide').all())expect(await g.evaluate(e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\\s+/).length)).toBe(1);}
+ const tabs=page.locator('.annual-tabs [role=tab]'),chapters=page.locator('.annual-chapter');
+ await expect(tabs).toHaveCount(12);await expect(chapters).toHaveCount(5);
+ async function checkDetails(section){
+  const note=section.locator('.jw4-reading-analysis');
+  await expect(note).toHaveJSProperty('open',false);await note.locator('summary').click();await expect(note).toHaveJSProperty('open',true);
+  if(page.viewportSize().width<=480)expect(await section.locator('.jw4-action-guide').evaluate(e=>getComputedStyle(e).gridTemplateColumns.trim().split(/\s+/).length)).toBe(1);
+  await width(page);
+ }
+ for(const chapter of await chapters.all()){
+  const button=chapter.locator(':scope > summary');
+  await button.click();await checkDetails(chapter);await button.click();
+ }
+ for(const link of await page.locator('.annual-focus-row button').all()){
+  const month=await link.locator('..').locator('b').textContent();
+  await link.click();await expect(page.locator('.annual-tabs [aria-selected=true]')).toHaveText(month);
+ }
+ for(let i=0;i<12;i++){
+  await tabs.nth(i).click();await expect(tabs.nth(i)).toHaveAttribute('aria-selected','true');
+  await expect(months.nth(i)).toBeVisible();await expect(page.locator('.annual-month:visible')).toHaveCount(1);
+  await checkDetails(months.nth(i));
+ }
+ await tabs.last().press('ArrowRight');await expect(tabs.first()).toHaveAttribute('aria-selected','true');
+ await page.emulateMedia({media:'print'});await expect(page.locator('.annual-month:visible')).toHaveCount(12);
+ await page.emulateMedia({media:'screen'});await expect(page.locator('.annual-month:visible')).toHaveCount(1);
  await expect(page.locator('[data-share]')).toBeVisible();
  await page.evaluate(()=>{Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.__qaShared=data;}});});
  await page.locator('[data-share]').click();
@@ -308,4 +343,73 @@ for(const [input] of services.filter(([s])=>['annual','saju','work-money','guide
  if(browserName==='chromium'){const pdf=await page.pdf({path:testInfo.outputPath(input+'-synthetic.pdf'),format:'A4',preferCSSPageSize:true,printBackground:true});expect(pdf.subarray(0,5).toString()).toBe('%PDF-');expect(pdf.length).toBeGreaterThan(5000);}
  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));await page.emulateMedia({media:'screen'});
  expect(await notes.evaluateAll(xs=>xs.map(d=>d.open))).toEqual(before);await width(page);
+});
+
+test('eight-digit entry, consent, public link and local PDF & TXT downloads',async({page,browserName})=>{
+ await page.goto('/annual.html');
+ const form=page.locator('main form');
+ await form.locator('[name=name]').fill('다운로드검증');
+ await form.getByRole('button',{name:'숫자로 입력'}).click();
+ const date=form.getByLabel('생년월일 8자리');
+ await date.fill('20010229');
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ await expect(date).toHaveAttribute('aria-invalid','true');
+ await date.fill('20000229');
+ await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:15000});
+ expect(await page.evaluate(()=>localStorage.getItem('jungwoljae_device_profile_v2'))).toBeNull();
+ await page.locator('.jw-chapter-index select').selectOption({label:'월별 운세'});
+ await page.locator('#annual-tab-11').click();
+ await expect(page.locator('#annual-month-11')).toBeVisible();
+ await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:async data=>{window.qaPublic=data;},configurable:true}));
+ await page.locator('[data-share]').click();
+ const data=await page.evaluate(()=>window.qaPublic);
+ expect(data.url).toBe('https://jungwoljae.com/annual.html');
+ expect(JSON.stringify(data)).not.toMatch(/다운로드검증|2000-02-29/);
+ if(browserName==='chromium'){
+  for(const [button,ext] of [['[data-print]','pdf'],['[data-download-text]','txt']]){
+   const [download]=await Promise.all([page.waitForEvent('download'),page.locator(button).click()]);
+   expect(download.suggestedFilename()).toBe('정월재_2027년_신년운세.'+ext);
+   const {readFile}=await import('node:fs/promises');
+   const bytes=await readFile(await download.path());
+   if(ext==='pdf')expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
+   else for(let month=1;month<=12;month++)expect(bytes.toString()).toContain(month+'월 생활 점검');
+   await expect(page.locator('#annual-month-11')).toBeVisible();
+  }
+ }
+ await width(page);
+});
+
+test('saved input is opt-in and limited to the first person',async({page})=>{
+ await page.goto('/fortune.html');
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('.jw2-device-profile input').check();
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready');
+ await page.goto('/compatibility.html');
+ const first=page.locator('[data-person=a]');
+ await expect(first.locator('[data-field=day]')).toHaveValue('29');
+ await expect(first.locator('[data-field=name]')).toHaveValue('QA synthetic');
+ await expect(page.locator('[data-person=b] [data-field=year]')).toHaveValue('');
+ await expect(form.locator('[name=consent]')).not.toBeChecked();
+ await form.getByRole('button',{name:'저장된 기본정보 삭제'}).click();
+ await page.goto('/annual.html');
+ await expect(form.locator('[name=name]')).toHaveValue('');
+});
+
+test('talisman opens and saves the original image',async({page,browserName})=>{
+ await page.goto('/talisman.html');
+ await page.locator('[data-detail=opening]').first().click();
+ await expect(page.getByRole('dialog')).toBeVisible();
+ expect(await page.locator('[data-modal-image]').evaluate(async img=>{await img.decode();return img.naturalWidth})).toBe(1024);
+ if(browserName==='chromium'){
+  const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-modal-download]').click()]);
+  expect(download.suggestedFilename()).toMatch(/\.webp$/);
+ }
+ await page.keyboard.press('Escape');
+ await expect(page.getByRole('dialog')).toBeHidden();
+ await width(page);
 });

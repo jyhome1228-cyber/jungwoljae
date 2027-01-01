@@ -1,7 +1,7 @@
-import {preparationDepth} from './tomorrow-depth.mjs';
+import {preparationDepth} from './tomorrow-depth.mjs?v=270101';
 import {sectionText} from './editorial-format.mjs';
-import {generateDailyReport,reportToText} from './daily-report.mjs';
-import {seoulDate} from './calculation-rules.mjs';
+import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101';
+import {seoulDate} from './calculation-rules.mjs?v=270101';
 export const TOMORROW_VERSION='3.10.1';
 const preparation={
  independence:['내가 결정할 일부터','내일 다른 사람의 의견을 구해야 할 일과 혼자 결정할 일을 구분해 두면 아침부터 판단에 쫓기지 않아도 됩니다.','오늘 저녁, 내일 스스로 결정할 일 하나를 메모해 두세요.'],

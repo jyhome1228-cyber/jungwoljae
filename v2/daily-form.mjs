@@ -1,13 +1,13 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101';
 import {dailyPayload} from './profile-input.mjs';
-import {seoulDate} from './calculation-rules.mjs';
+import {seoulDate} from './calculation-rules.mjs?v=270101';
 const form=document.querySelector('[data-jw2-daily-form]');
 if(form){
  const mode=form.dataset.mode,el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]'),submit=form.querySelector('[type="submit"]');
  const profile=mountBasicProfile(el,form);
  function message(text,error=false){status.textContent=text;status.classList.toggle('jw2-error',error);}
- 
- 
+
+
  const focusInputs=[...form.querySelectorAll('[name=focus]')];
  for(const item of focusInputs)item.addEventListener('change',()=>{if(focusInputs.filter(i=>i.checked).length>2){item.checked=false;message('관심 분야는 최대 두 개까지 선택할 수 있습니다.',true);}});
  const dateNode=document.querySelector('[data-jw2-date]');

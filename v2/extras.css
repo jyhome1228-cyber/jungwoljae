@@ -1,0 +1,24 @@
+body:has(.jw2-header){padding-top:0}
+body .jw2-header{width:100%;inset-block-start:0}
+body .jw2-header .jw2-shell,body .jw2-footer .jw2-shell{width:min(var(--jw2-shell),calc(100% - 2 * var(--jw2-gutter)))}
+body :is(.about-hero,.about-story-section,.about-principles-section,.about-ending-section,.talisman-gallery-section,.talisman-guide-section,.privacy-main) :is(.container,.wide-container){max-width:1100px;width:calc(100% - 2 * var(--jw2-gutter));margin-inline:auto}
+body .privacy-card{border-radius:4px}
+body .talisman-modal-actions{flex-wrap:wrap}
+body .jw-result-share .jw-share-button{background:white;border-color:#c9bcb0;border-radius:4px;color:#49342d}
+@media(max-width:700px){body .privacy-main{padding-block:32px}body .privacy-card{padding:18px}}
+body .talisman-image-hero{width:min(var(--jw2-shell),calc(100% - 2 * var(--jw2-gutter)));border-radius:0;margin-top:26px}
+body .talisman-image-hero .button,body .talisman-main :is(.talisman-card,.talisman-filter button,.talisman-card-actions button,.talisman-use-strip),body .talisman-modal :is(.talisman-action,.talisman-modal-card){border-radius:4px!important}
+body .talisman-main :is(.talisman-filter button,.talisman-card-actions button,.talisman-saved-toggle){min-height:44px;font:550 14px/1.4 var(--jw2-sans)!important}
+body .talisman-image-hero-copy h1{font:600 38px/1.4 var(--jw2-serif)!important}
+body .talisman-image-hero-copy>p:not(.eyebrow),body .talisman-image-hero .button{font:500 16px/1.65 var(--jw2-sans)!important}
+body .talisman-image-hero-copy>p:not(.eyebrow){color:#fff!important}
+body .talisman-image-hero-inner{align-items:center}
+body .talisman-modal{z-index:100}
+body .talisman-modal-card{overscroll-behavior:contain}
+@media(max-width:700px){
+ body .talisman-image-hero{width:100%;margin:0 0 28px}
+ body .talisman-image-hero,body .talisman-image-hero-inner{min-height:318px}
+ body .talisman-image-hero-copy h1{font-size:27px!important}
+ body .talisman-image-hero-copy>p:not(.eyebrow),body .talisman-image-hero .button{font-size:14px!important}
+ body .talisman-main :is(.talisman-filter button,.talisman-card-actions button){font-size:13px!important}
+}

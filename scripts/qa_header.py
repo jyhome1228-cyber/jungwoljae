@@ -20,7 +20,6 @@ CANONICAL_NAV = [
     ("./lucky-number.html", "행운의 숫자"),
     ("./important-day.html", "중요한 날"),
     ("./moving-day.html", "이사 택일"),
-    ("./reviews.html", "후기"),
     ("./about.html", "소개"),
 ]
 
@@ -41,6 +40,11 @@ for page_name in ("index.html","fortune.html","tomorrow.html","fortune-result.ht
     if not header or 'jw2-header' not in header.group():
         errors.append(f"{page_name}: missing current shared header")
         continue
+    for item in ("annual", "fortune", "tomorrow", "saju", "compatibility", "guide", "ohaeng", "work-money", "relationship", "lucky-number", "important-day", "moving-day", "talisman"):
+        if f'href="./{item}.html"' not in header.group():
+            errors.append(f"{page_name}: missing reading link {item}")
+    if "reviews.html" in header.group():
+        errors.append(f"{page_name}: retired reviews link in guest navigation")
     if not re.search(r'logo\.svg', header.group()):
         errors.append(f"{page_name}: missing brand logo")
     if re.search(r'href=["\'][^"\']*(?:login|signup|mypage|archive)\.html', header.group()):

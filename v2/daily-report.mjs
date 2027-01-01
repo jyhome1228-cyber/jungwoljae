@@ -2,7 +2,7 @@ import {depthFor} from './daily-depth.mjs';
 import {groupDailyParagraphs,sectionText} from './editorial-format.mjs';
 import {interpretDaily} from './interpretation-rules.mjs';
 import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
-import {dailyCatalog} from './daily-content.mjs';
+import {dailyCatalog} from './daily-content.mjs?v=270101';
 import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
 export const REPORT_VERSION='3.09.2';

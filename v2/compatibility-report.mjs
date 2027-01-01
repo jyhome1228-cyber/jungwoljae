@@ -1,10 +1,10 @@
 import {relationshipExpansion,relationshipModeExpansion} from './compatibility-expansion.mjs';
 import {sectionText} from './editorial-format.mjs';
-import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs';
-import {generateNatalReport} from './natal-report.mjs';
+import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs?v=270101';
+import {natalTemperament} from './natal-report.mjs?v=270101';
 import {compatibilityDepth} from './compatibility-depth.mjs';
 import {relationshipDialogue,relationshipSituation} from './compatibility-life-scenes.mjs';
-export const COMPATIBILITY_VERSION='3.16.0';
+export const COMPATIBILITY_VERSION='3.17.0';
 const styles={
  비견:['독립과 존중','서로 스스로 결정할 수 있는 공간을 중시하는 관계로 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
  겁재:['협력과 경쟁','서로의 성취에서 자극을 받는 모습과 비교에서 오는 부담을 함께 살핍니다.','일이나 비용을 함께 맡을 때 공헌도와 책임을 미리 나누는 것이 도움이 됩니다.'],
@@ -29,15 +29,14 @@ const relationCopy={
 };
 export function generateCompatibilityReport({a,b}){
  if(!validPillar(a?.natal?.day)||!validPillar(b?.natal?.day))throw new RangeError('invalid day pillar');
- const pa=generateNatalReport(a),pb=generateNatalReport(b);
  const ad=a.natal.day,bd=b.natal.day;
  const ab=tenGod(ad[0],bd[0]),ba=tenGod(bd[0],ad[0]);
  const relations=branchRelations(ad[1],bd[1]);
  const evidence=[{id:'a.day',value:ad},{id:'b.day',value:bd},{id:'a.to.b',value:ab},{id:'b.to.a',value:ba},{id:'day.relations',value:relations}];
  const sections=[];
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
- add('person-a','첫 번째 사람의 기질',[pa.sections.find(s=>s.id==='temperament').paragraphs[0]],['a.day']);
- add('person-b','두 번째 사람의 기질',[ad[0]===bd[0]?'두 사람의 일간이 같아 기본 기질의 상징은 공통으로 읽힙니다. 실제 성격과 생활 경험까지 같다는 의미는 아닙니다.':pb.sections.find(s=>s.id==='temperament').paragraphs[0]],['b.day',...(ad[0]===bd[0]?['a.day']:[])]);
+ add('person-a','첫 번째 사람의 기질',[natalTemperament(ad)],['a.day']);
+ add('person-b','두 번째 사람의 기질',[ad[0]===bd[0]?'두 사람의 일간이 같아 기본 기질의 상징은 공통으로 읽힙니다. 실제 성격과 생활 경험까지 같다는 의미는 아닙니다.':natalTemperament(bd)],['b.day',...(ad[0]===bd[0]?['a.day']:[])]);
  add('perspectives','서로를 바라보는 두 관점',ab===ba?['두 사람의 일간을 서로 비교하면 양쪽 모두 '+styles[ab][0]+'이라는 공통 주제로 읽힙니다. '+styles[ab][1],'같은 주제라도 실제 생활에서 서로 원하는 것이 같다는 뜻은 아닙니다. 각자가 편안하게 느끼는 방식은 대화를 통해 알아갈 수 있습니다.']:['첫 번째 사람을 기준으로 읽으면 '+styles[ab][0]+'에 관한 상징이 나타납니다. '+styles[ab][1],'두 번째 사람을 기준으로 읽으면 '+styles[ba][0]+'에 관한 상징이 나타납니다. '+styles[ba][1]],['a.to.b','b.to.a']);
  const da=compatibilityDepth(ab),db=compatibilityDepth(ba);
  const ea=relationshipExpansion(ab),eb=relationshipExpansion(ba);
@@ -63,17 +62,17 @@ export function generateCompatibilityReport({a,b}){
  add('shared-planning','함께 생활을 계획할 때',['앞으로의 관계를 생각할 때는 두 사람이 원하는 생활의 모습부터 확인할 필요가 있습니다. 만남의 빈도, 일과 휴식의 균형, 개인적인 지출과 공동 지출처럼 실제로 합의할 수 있는 조건을 이야기하는 것이 좋겠습니다.','서로의 계획이 다르다면 지금 결정할 수 있는 부분과 시간이 더 필요한 부분을 나누어 볼 수 있습니다. 중요한 선택은 상대의 동의와 현실적인 여건을 바탕으로 결정하는 것이 중요합니다.'],['a.to.b','b.to.a']);
 
  const practical={
- 'person-a':[`첫 번째 사람의 기본 기질을 실제 관계에 적용할 때에는 본인이 편안하게 느끼는 연락 빈도, 개인 시간, 의견을 결정하는 방식을 먼저 알아보는 것이 좋겠습니다. 특히 상대에게 기대하는 배려와 자신이 제공할 수 있는 배려를 구분하면 관계에서 일방적으로 부담을 맡는 상황을 줄이는 데 도움이 됩니다.`],
- 'person-b':[`두 번째 사람의 기질은 상대방을 이해하기 위한 하나의 질문으로 활용할 수 있습니다. 평소 어떤 상황에서 대화하기 편한지, 혼자 생각할 시간이 필요한지 직접 확인하는 과정이 중요합니다. 서로의 경험이 다르다는 점을 인정하면 같은 말이나 행동에 다른 의미를 부여하는 상황도 이해하기 쉬워집니다.`],
- perspectives:[`첫 번째 관점의 핵심은 ${styles[ab][0]}이며 두 번째 관점의 핵심은 ${styles[ba][0]}입니다. 약속을 정하거나 새로운 활동을 시작할 때 각자가 우선하는 조건을 따로 말해 보면 공통점과 차이를 구체적으로 발견할 수 있습니다. 한 사람이 다른 사람의 방식에 전부 맞추어야 한다는 뜻은 아닙니다.`],
- affection:[`연애 초기에는 만남의 횟수나 연락의 길이만으로 애정을 판단하기보다 서로 편안하게 느끼는 표현을 알아가는 것이 중요합니다. 오래 만난 사이에서는 익숙해진 배려도 말로 확인하는 과정이 의미가 있습니다. 선물, 함께 보내는 시간, 실제 도움 등 어떤 표현이 상대에게 기쁜지는 직접 물어보는 편이 정확합니다.`],
- 'shared-money':[`데이트 비용부터 공동생활비까지는 소득이 같은지보다 서로 합의한 부담이 현실적인지가 중요합니다. 공동 지출의 범위, 각자 자유롭게 사용할 금액, 큰 비용을 결정할 때의 협의 방식을 구분해 둘 수 있습니다. 결혼이나 동거를 생각한다면 부채와 저축 목표처럼 생활에 영향을 주는 정보를 서로 동의한 범위에서 확인하는 것이 현실적입니다.`,`금전생활에서 첫 번째 관점의 ${styles[ab][0]}과 두 번째 관점의 ${styles[ba][0]}은 서로 다른 우선순위를 점검하는 질문이 될 수 있습니다. 한쪽이 계획을 중시하고 다른 쪽이 경험을 중시한다면 공동 예산 안에서 각자의 선택권을 확보하는 방식도 가능합니다. 상대의 경제적 책임감은 명식이 아니라 실제 행동과 약속을 기준으로 판단해야 합니다.`],
+ 'person-a':['먼저 “나는 어떤 연락을 받으면 마음이 놓이지?”라고 스스로 물어보세요. 기대하는 연락과 내가 해 줄 수 있는 연락을 나란히 적어 보면 서로에게 무리한 부탁을 하는 일도 줄어듭니다.'],
+ 'person-b':['“마음에 걸리는 일이 있으면 언제 얘기하는 게 편해?”라고 물어보세요. 바로 대화하고 싶은 날도, 혼자 정리할 시간이 필요한 날도 있습니다. 답을 들은 뒤 다음 이야기를 나눌 때를 정해 보세요.'],
+ 'perspectives':['다음 약속을 정할 때 가장 중요한 조건을 하나씩 말해 보세요. 한 사람은 함께 보내는 시간이, 다른 사람은 그날 푹 쉴 수 있는지가 중요하다면 집 근처에서 짧게 만나는 방법도 있습니다.'],
+ 'affection':['최근 가장 반가웠던 배려가 무엇인지 서로에게 물어보세요. “바쁜 날 저녁을 챙겨 줬을 때 참 고마웠어”처럼 기억에 남은 장면을 말하면 두 사람이 좋아하는 표현을 알아가기 쉽습니다.'],
+ 'shared-money':[`데이트 비용부터 공동생활비까지는 소득이 같은지보다 서로 합의한 부담이 현실적인지가 중요합니다. 공동 지출의 범위, 각자 자유롭게 사용할 금액, 큰 비용을 결정할 때의 협의 방식을 구분해 둘 수 있습니다. 결혼이나 동거를 생각한다면 부채와 저축 목표처럼 생활에 영향을 주는 정보를 서로 동의한 범위에서 확인하는 것이 현실적입니다.`,`여행을 예로 들면, 한 사람은 숙소에, 다른 사람은 그곳에서 할 경험에 돈을 더 쓰고 싶을 수 있습니다. 공동 예산을 정하고 각자 자유롭게 쓸 몫을 남겨 두세요. 경제적 책임감은 실제로 약속을 지키는 모습에서 확인할 수 있습니다.`],
  'long-term':[`장기적인 관계에서는 일과 휴식, 가사 분담, 가족과의 교류, 각자의 진로처럼 시간이 지나며 달라지는 조건을 주기적으로 이야기할 필요가 있습니다. 결혼을 준비하는 경우라면 거주 형태와 경제적 계획, 자녀에 관한 생각처럼 중요한 주제에 대해 서로의 의사를 확인하는 과정이 우선입니다. 궁합 해석이 결혼 여부를 결정하는 기준이 되어서는 안 됩니다.`],
  dynamics:[`두 사람의 관계 유형은 실제 갈등의 발생 여부를 알려주는 것이 아니라 서로 다른 반응을 생각해 보는 상징적 관점입니다. 약속 변경이나 일정 조정처럼 작은 차이가 생겼을 때 어떤 요구가 있었는지 확인하고 다음에 적용할 합의를 정하는 것이 실질적인 도움이 됩니다. 반복적인 위협이나 통제는 궁합의 차이로 정당화할 수 없습니다.`],
- communication:[`의견을 전달할 때는 관찰한 사실과 자신의 감정, 원하는 변화를 나누어 말하는 방식이 유용합니다. 예를 들어 연락이 늦어 서운했다면 상대가 자신을 무시한다고 단정하기보다 어떤 연락 방식이 서로 가능한지 이야기할 수 있습니다. 감정이 격해진 경우 잠시 대화를 멈추고 다시 이야기할 시간을 합의하는 것도 방법입니다.`],
- 'daily-life':[`평일과 주말에 원하는 휴식 방식이 다르다면 함께할 활동과 각자의 시간을 나누어 계획하는 것이 좋겠습니다. 생활 습관을 조율할 때에는 무엇이 반드시 필요한 조건인지, 무엇은 서로 양보할 수 있는 취향인지 구분할 만합니다. 작은 약속이라도 실제로 지킬 수 있는 기준을 함께 정하는 데 의미가 있습니다.`],
- 'dialogue-practice':[`대화가 끝난 뒤에는 상대의 말을 제대로 이해했는지 각자 확인하는 과정이 도움이 됩니다. 해결하지 못한 문제가 있다면 당장 결론을 요구하기보다 필요한 정보와 다시 논의할 시점을 정할 수 있습니다. 상대의 동의를 얻는 과정과 자신의 의견을 포기하는 일은 서로 다르므로 각자의 선택을 존중해야 합니다.`],
- 'shared-planning':[`앞으로 함께하고 싶은 일과 개인적으로 이루고 싶은 목표를 구분해 적어 보는 방법이 있습니다. 계획이 서로 다르다면 우선순위와 가능한 조정 범위를 이야기하고, 중요한 결정을 서두르지 않는 것이 좋겠습니다. 관계의 만족도는 두 사람이 실제로 느끼는 존중과 안전, 신뢰를 바탕으로 돌아보는 편이 현실적입니다.`]
+ 'communication':['“어제 연락이 늦어서 걱정했어. 다음엔 늦는다고 한 줄만 남겨 줄 수 있어?”처럼 있었던 일과 내 마음, 바라는 점을 차례로 전해 보세요. 상대가 어떤 상황이었는지 들을 시간도 남겨 두세요.'],
+ 'daily-life':['주말에 한 사람은 나가고 싶고 다른 사람은 쉬고 싶다면, 각자 꼭 필요한 시간을 먼저 달력에 표시해 보세요. 둘 다 비어 있는 시간에 함께하고 싶은 일 하나를 고르면 됩니다.'],
+ 'dialogue-practice':['대화를 마치기 전에 각자 들은 내용을 한 문장으로 정리해 상대에게 확인해 보세요. 의견이 갈리는 부분은 그대로 남겨도 괜찮습니다. 더 알아볼 일과 다시 이야기할 날만 정하고 각자 생각할 시간을 가져 보세요.'],
+ 'shared-planning':['각자 올해 꼭 하고 싶은 일 두 가지를 적어 보세요. 두 사람의 계획이 겹치는 곳에서는 함께할 방법을, 다른 곳에서는 서로에게 어떤 도움이 필요한지 이야기해 볼 수 있습니다. 관계의 바탕은 서로의 안전과 존중, 신뢰입니다.']
  };
  for(const section of sections)section.paragraphs.push(...(practical[section.id]||[]));
  const limitations=['현재 궁합은 두 사람의 일간·일지 관계를 중심으로 한 기초 상징 해석입니다. 전체 명식과 대운·세운의 상호작용은 반영하지 않습니다.','상대의 실제 감정, 결혼 가능성, 이별 여부나 관계의 안전성을 사주로 판단할 수 없습니다.'];

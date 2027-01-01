@@ -1,6 +1,5 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101';
 const form=document.querySelector('[data-legacy-profile]'),mode=form.dataset.legacyProfile,status=form.querySelector('[role=status]'),el=n=>form.elements.namedItem(n),profile=mountBasicProfile(el,form),submit=form.querySelector('[type=submit]');
-const key='jungwoljae_basic_profile_v1';
 function message(t){status.textContent=t;}
 
 

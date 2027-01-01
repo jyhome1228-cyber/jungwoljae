@@ -1,9 +1,9 @@
-import {copyReport,printReport} from './report-actions.mjs';
+import {copyReport,printReport} from './report-actions.mjs?v=270101';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
-import {generateAnnualReport,annualToText} from './annual-report.mjs';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
+import {generateAnnualReport,annualToText} from './annual-report.mjs?v=20270101';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -45,12 +45,15 @@ const branchMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',
 function periodEvidence(p,r,area){
  const day=r.evidence.find(e=>e.id==='natal.day').value;
  const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]],delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
- const relation=[a[1]+'과 '+b[1]+'은 같은 오행',a[1]+'이 '+b[1]+'을 생하는 관계',a[1]+'이 '+b[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 생하는 관계'][delta];
+ const pair=(x,y)=>x+'의 기운이 '+y+'의 기운을 ';
+ const relation=['두 천간의 오행은 모두 '+a[1]+'입니다.',pair(a[1],b[1])+'돕습니다(상생).',pair(a[1],b[1])+'제어합니다(상극).',pair(b[1],a[1])+'제어합니다(상극).',pair(b[1],a[1])+'돕습니다(상생).'][delta];
  const period=p.month?p.month+'월 절기 기준 월주':r.year+'년 입춘 이후 연주';
- const lines=['계산 근거: 출생 일주 '+day+'의 일간 '+day[0]+'('+a.join(' · ')+')과 '+period+' '+p.pillar+'의 천간 '+p.pillar[0]+'('+b.join(' · ')+')을 비교했습니다. '+relation+'이며 음양이 '+(a[2]===b[2]?'같아':'달라')+' '+p.god+'에 해당합니다.',
- '명리적 의미: '+p.god+'은 '+godMeaning[p.god]+'이라는 전통적 상징으로 풀이합니다.',
- '지지 비교: 출생 일지 '+day[1]+'와 '+period+'의 지지 '+p.pillar[1]+'의 관계는 '+(p.relations.join(' · ')||'주요 관계 없음')+'입니다.'+(p.relations.length?' '+p.relations.map(x=>x+' — '+branchMeaning[x]).join(' / ')+'을 참고했습니다.':' 별도의 합·충 관계를 가정하지 않았습니다.'),
- '적용 이유: '+godMeaning[p.god]+'의 상징을 '+area+'에 관한 참고 관점으로 연결했습니다.'];
+ const lines=[
+  '태어난 날의 일주는 '+day+', '+period+'는 '+p.pillar+'입니다. 두 천간 '+day[0]+'('+a.join(' · ')+'), '+p.pillar[0]+'('+b.join(' · ')+')의 관계를 살펴봤습니다.',
+  relation+' 두 천간의 음양이 '+(a[2]===b[2]?'같아':'달라')+' 십성으로는 '+p.god+'에 해당합니다.',
+  '지지 '+day[1]+'·'+p.pillar[1]+'의 관계는 '+(p.relations.length?p.relations.map(x=>x+'('+branchMeaning[x]+')').join(' · ')+'입니다.':'별다른 합이나 충이 없습니다.'),
+  '이번 해석에서는 '+p.god+'의 의미인 ‘'+godMeaning[p.god]+'’에 초점을 맞춰 '+area+' 이야기를 풀었습니다.'
+ ];
  if(p.month)lines.push('월별 생활 점검 항목은 달력상의 일반적인 계획이며 명리 계산에서 도출한 사건 예측이 아닙니다. 절입 시각은 참고 자료입니다.');
  return lines;
 }
@@ -72,17 +75,155 @@ function appendGuidance(section,e){
  const details=node('details','','jw4-reading-analysis');details.append(node('summary',e.basisTitle||'이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
 function annualExtrasText(r){return annualActions.map((_,i)=>{const e=annualExtras(r,i);return ['총운','직업과 사업','재물','애정과 인간관계','상·하반기 계획'][i]+'\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
+// Year stem and day branch supply separate parts of the opening reading.
+const firstStep={
+ 비견:'새해 달력에 나를 위해 비워 둘 시간을 먼저 표시해 보세요. 다른 사람이 일정을 물어올 때 내 기준을 지키기가 한결 쉬워집니다.',
+ 겁재:'가까운 사람과 함께 시작할 일이 있나요? 첫 만남에서 누가 시간을 내고 비용은 어떻게 나눌지 적어 두면 서로의 수고가 보입니다.',
+ 식신:'미뤄 둔 계획 중 이번 주에 끝낼 수 있는 일부터 골라 보세요. 작은 완성품 하나가 다음에 무엇을 익힐지 알려 줍니다.',
+ 상관:'매번 불편했던 일을 하나 골라 이렇게 물어보세요. “다음번엔 순서를 바꿔 보면 어떨까요?” 작은 제안이 대화의 문을 엽니다.',
+ 편재:'마음이 가는 제안이 두 개라면 달력 위에 나란히 올려 보세요. 준비와 이동에 드는 시간까지 세어 보면 선택의 기준이 또렷해집니다.',
+ 정재:'끝이 보이는 일에 먼저 힘을 실어 보세요. 마지막 확인이나 정산만 남은 일이 있다면 이번 주에 마칠 날짜를 잡아도 좋습니다.',
+ 편관:'큰 역할을 맡게 될 때는 내가 직접 결정할 수 있는 범위도 함께 물어보세요. 처음부터 도움을 청할 사람을 정해 두면 부담이 줄어듭니다.',
+ 정관:'오래된 약속 하나를 꺼내 지금도 서로 같은 뜻으로 이해하는지 확인해 보세요. 자주 만날 시간과 장소부터 맞춰 봐도 좋습니다.',
+ 편인:'요즘 자꾸 눈길이 가는 주제가 있나요? 가장 궁금한 점을 한 줄로 적고 이번 달에 직접 확인할 방법을 하나 골라 보세요.',
+ 정인:'올해 배우고 싶은 것이 있다면 처음 써 볼 날부터 정해 보세요. 그날 해 보고 싶은 일을 떠올리면 필요한 준비가 한결 선명해집니다.'
+};
+function digest(r){
+ const day=r.evidence.find(e=>e.id==='natal.day').value;
+ const focus=[['육합','함께할 일을 찾는 달'],['충','일정을 조율할 달']].map(([relation,label])=>{
+  const period=r.monthly.find(m=>m.relations.includes(relation));
+  return period&&{period,label,relation};
+ }).filter(Boolean);
+ return {day,step:firstStep[r.annual.god],focus};
+}
+function digestText(r){
+ const {day,step,focus}=digest(r);
+ return [
+  '나의 일주 '+day+' · 올해의 간지 '+r.annual.pillar+' · 올해의 십성 '+r.annual.god,
+  step,...focus.map(({period,label,relation})=>label+' · '+period.month+'월 ('+relation+') — '+period.title)
+ ].join('\n');
+}
+function makeButton(label,handler){
+ const b=node('button',label);b.type='button';b.addEventListener('click',handler);return b;
+}
+function appendTopics(fragment,r){
+ const p=r.annual;
+ const topics=node('section','','jw2-report-section annual-topics');
+ topics.append(node('h2','분야별 신년운세'));
+ const groups=[
+  ['올해의 총운',p.overview],
+  ['직업과 사업',p.workParagraphs],
+  ['재물과 지출',p.moneyParagraphs],
+  ['연애와 인간관계',p.relationshipParagraphs],
+  ['상·하반기 계획',[p.planning,'한 해의 주제를 생활에 적용하는 방법입니다. 반기별 운세를 따로 계산하지 않았습니다.']]
+ ];
+ for(const [i,[title,paragraphs]] of groups.entries()){
+  const chapter=node('details','','annual-chapter');
+  chapter.append(node('summary',title));
+  for(const text of paragraphs)chapter.append(node('p',text));
+  appendExtras(chapter,r,i);
+  topics.append(chapter);
+ }
+ fragment.append(topics);
+}
+function monthPanel(m,r){
+ const part=node('article','','annual-month');
+ part.id='annual-month-'+m.month;part.setAttribute('role','tabpanel');
+ part.setAttribute('aria-labelledby','annual-tab-'+m.month);
+ part.tabIndex=0;
+ part.append(node('h3',m.month+'월 · '+m.title),node('p',periodLabel(m.month-1),'jw2-help'));
+ for(const t of m.overview)part.append(node('p',t));
+ for(const [label,paragraphs] of [['일과 사업',m.workParagraphs],['재물관리',m.moneyParagraphs],['연애와 관계',m.relationshipParagraphs]]){
+  part.append(node('h4',label));
+  for(const text of paragraphs)part.append(node('p',text));
+ }
+ appendGuidance(part,monthlyExtras(m,r));
+ const item=r.calendarPlan.find(c=>c.month===m.month);
+ const plan=node('details','','annual-plan');
+ plan.append(node('summary',item.month+'월 생활 점검 · '+item.title),node('p',item.body),node('p','누구나 참고할 수 있는 달력 기준의 생활 계획입니다.','jw2-help'));
+ part.append(plan);
+ return part;
+}
+// Render all months once so printing and local export include the complete reading.
+function appendMonths(fragment,r){
+ const months=node('section','','jw2-report-section jw4-month-plan');
+ const tabs=node('div','','annual-tabs');
+ tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','월별 운세 선택');tabs.dataset.noExport='';
+ months.append(node('h2','월별 운세'),node('p','각 달은 절기가 시작되는 날부터 읽습니다. 1월은 소한부터 시작하며 절입 시각은 참고용입니다.','jw2-help'),tabs);
+ const panels=r.monthly.map(m=>monthPanel(m,r));
+ let active=-1;
+ function select(index,moveFocus=false){
+  if(index!==active){
+   if(active!==-1){
+    tabs.children[active].setAttribute('aria-selected','false');
+    tabs.children[active].tabIndex=-1;
+    panels[active].classList.remove('is-current');
+   }
+   active=index;
+   tabs.children[index].setAttribute('aria-selected','true');
+   tabs.children[index].tabIndex=0;
+   panels[index].classList.add('is-current');
+  }
+  if(moveFocus)tabs.children[index].focus();
+ }
+ function jump(m){
+  select(m-1);
+  tabs.children[active].focus({preventScroll:true});
+  months.scrollIntoView({block:'start'});
+ }
+ for(const [i,m] of r.monthly.entries()){
+  const tab=makeButton(m.month+'월',()=>select(i));tab.id='annual-tab-'+m.month;
+  tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panels[i].id);tab.setAttribute('aria-selected','false');tab.tabIndex=-1;
+  tab.addEventListener('keydown',e=>{
+   const count=panels.length;
+   const next={ArrowLeft:(i+count-1)%count,ArrowRight:(i+1)%count,Home:0,End:count-1}[e.key];
+   if(Number.isInteger(next)){e.preventDefault();select(next,true);}
+  });
+  tabs.append(tab);
+ }
+ months.append(...panels);
+ const next=node('nav','','annual-next');next.setAttribute('aria-label','월별 운세 이동');
+ next.append(
+  makeButton('이전 달',()=>jump((active+panels.length-1)%panels.length+1)),
+  makeButton('월 선택',()=>jump(active+1)),
+  makeButton('다음 달',()=>jump((active+1)%panels.length+1))
+ );
+ months.append(next);
+ fragment.append(months);
+ const now=Date.now();
+ let current=0;
+ for(const [i,[,date,time]] of annualTerms.slice(0,panels.length).entries()){
+  if(Date.parse(date+'T'+time+':00+09:00')<=now)current=i;
+ }
+ select(current);
+ return jump;
+}
 function render(r){
  const f=document.createDocumentFragment(),p=r.annual;
- f.append(node('p','정월재 · 신년운세','jw2-result-label'),node('h1',r.year+'년 신년운세'),node('p','정미년 丁未年 · 입춘 이후 연간 간지 기준','jw2-help'));
- const groups=[['올해의 총운 — '+p.title,p.overview],['직업과 사업',p.workParagraphs],['재물과 경제생활',p.moneyParagraphs],['애정과 인간관계',p.relationshipParagraphs],['상·하반기 점검 계획',[p.planning,'연간 주제에 따른 참고 계획이며 시기별 운세 예측이 아닙니다.']]];
- for(const [i,[title,paragraphs]] of groups.entries()){const section=node('section','','jw2-report-section');section.append(node('h2',title));for(const text of paragraphs)section.append(node('p',text));appendExtras(section,r,i);f.append(section);}
- const month=node('section','','jw2-report-section jw4-month-plan');month.append(node('h2','2027년 월별 운세'),node('p','양력 매월 1일이 아닌 절기 시작 기준입니다. 1월 소한 이전은 이 12개 기간에 포함되지 않습니다. 절입 시각은 참고 자료이며 최종 공식 자료와 다를 수 있습니다.','jw2-help'));
- for(const m of r.monthly){const part=node('article','','jw2-work-detail');part.append(node('h3',m.month+'월 · '+m.title),node('p',periodLabel(m.month-1),'jw2-help'));for(const t of m.overview)part.append(node('p',t));for(const [label,paragraphs] of [['일과 사업',m.workParagraphs||[m.work]],['재물관리',m.moneyParagraphs||[m.money]],['애정과 관계',m.relationshipParagraphs||[m.relationship]]]){part.append(node('h3',label));for(const t of paragraphs)part.append(node('p',t));}appendGuidance(part,monthlyExtras(m,r));month.append(part);}f.append(month);
- const plan=node('section','','jw2-report-section jw4-month-plan');plan.append(node('h2','월별 생활 점검 계획'),node('p','아래 내용은 모든 이용자가 참고할 수 있는 일반적인 월별 계획이며, 절기나 월간지로 계산한 운세가 아닙니다.','jw2-help'));
- for(const item of r.calendarPlan){const part=node('article','','jw2-work-detail');part.append(node('h3',item.month+'월 · '+item.title),node('p',item.body));plan.append(part);}f.append(plan);
- const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{title:r.year+'년 신년운세',summary:p.title,facts:[['연간 간지','정미 丁未'],['해석 범위','연간 해석'],['월별 해석','절기 기준 12개 기간']]});
+ const {day,step,focus}=digest(r);
+ f.append(node('p','정월재 · 정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
+ appendTopics(f,r);
+ const jump=appendMonths(f,r);
+ const details=node('details','','jw2-result-details');
+ details.append(node('summary','해석 범위와 참고 사항'));
+ for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));
+ f.append(details,node('p',r.notice,'jw2-notice'));
+ upgradeReport(f,{title:'올해의 주제',summary:p.title,facts:[['나의 일주',day],['올해의 간지',p.pillar],['올해의 십성',p.god]]});
+ const hero=f.querySelector('.jw4-service-hero');
+ hero.querySelector('h2').after(node('p',step,'annual-step'));
+ const picks=node('div','','annual-focus');
+ for(const {period,label,relation} of focus){
+  const row=node('p','','annual-focus-row');
+  const month=makeButton('',()=>jump(period.month));month.dataset.noExport='';
+  month.setAttribute('aria-label',period.month+'월 운세 보기 · '+label);
+  row.append(node('b',period.month+'월'),' ',node('span',label),' ',node('strong',period.title),month);
+  row.title='일지와 월지의 관계 · '+relation;
+  picks.append(row);
+ }
+ const why=node('details','','annual-focus-basis');
+ why.append(node('summary','두 달을 고른 이유'),node('p','태어난 날의 지지와 각 달의 지지를 비교했습니다. 육합은 협력의 접점으로, 충은 서로 다른 일정을 조율할 계기로 읽었습니다. 특정한 일이 일어나는 달을 예측한 것은 아닙니다.'));
+ picks.append(why);
+ hero.after(picks);
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
@@ -95,7 +236,7 @@ async function run(){
  if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  const r=generateAnnualReport({natal:data.natal,year:2027,months:monthlyPeriods});
  if(!auditService('annual',r).valid)throw Error('invalid report');
- record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r)+'\n\n절입 시각 참고 (한국시간)\n'+annualTerms.slice(0,12).map((_,i)=>periodLabel(i)).join('\n')+'\n\n'+annualExtrasText(r)+'\n\n'+monthlyExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
+ record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r,{introduction:digestText(r),periodLabel})+'\n\n'+annualExtrasText(r)+'\n\n'+monthlyExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('annual-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  if(root.dataset.bootExpired==='true')return;phase='render';render(r);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
  }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
@@ -104,6 +245,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
 root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
-root.querySelector('[data-share]')?.addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 · 2027년 신년운세',url='https://jungwoljae.com/annual.html';if(navigator.share){try{await navigator.share({title:text,text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다. 카카오톡에 붙여넣어 주세요.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'신년운세');
 run();

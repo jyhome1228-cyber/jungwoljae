@@ -13,17 +13,66 @@ export function birthDateOptions(year,month,calendarType,{now=new Date()}={}){
 }
 export function mountBirthDate(el,root,{now=()=>new Date()}={}){
  const year=el('year'),month=el('month'),day=el('day'),calendar=el('calendarType'),leap=el('isLeapMonth'),extra=root.querySelector('[data-leap]');
- const fill=(node,items,label,suffix)=>{const previous=node.value;node.replaceChildren(new Option(label,''));for(const v of items)node.add(new Option(Number(v)+suffix,v));node.value=items.includes(previous)?previous:'';};
- function sync(){
-  const opts=birthDateOptions(year.value,month.value,calendar.value,{now:now()});
-  fill(year,opts.years,'연도','년');
-  const months=birthDateOptions(year.value,month.value,calendar.value,{now:now()}).months;
-  fill(month,months,'월','월');month.disabled=!year.value;
-  const days=birthDateOptions(year.value,month.value,calendar.value,{now:now()}).days;
-  fill(day,days,'일','일');day.disabled=!month.value;
-  const lunar=calendar.value==='lunar';extra.hidden=!lunar;leap.disabled=!lunar;if(!lunar)leap.checked=false;
+ const row=year.closest('.jw2-date-row'), legend=row.closest('fieldset').querySelector('legend');
+ const toggle=document.createElement('button');
+ toggle.type='button';
+ toggle.className='jw-edit-date';
+ toggle.textContent='숫자로 입력';
+ legend.append(toggle);
+ const entry=document.createElement('input');
+ entry.type='text';
+ entry.className='jw2-input';
+ entry.inputMode='numeric';
+ entry.autocomplete='off';
+ entry.maxLength=10;
+ entry.placeholder='예) 19950314';
+ entry.setAttribute('aria-label','생년월일 8자리');
+ entry.hidden=true;
+ row.after(entry);
+ // Reuse options whenever their bounds did not change. Filling the year list once
+ // also keeps the selection stable when a native picker is open on a phone.
+ function fill(node,items,label,suffix,value){
+  if(node.options.length!==items.length+1||node.options[1]?.value!==items[0]){
+   node.replaceChildren(new Option(label,''),...items.map(v=>new Option(Number(v)+suffix,v)));
+  }
+  node.value=items.includes(value)?value:'';
  }
- function apply(p){calendar.value=p.calendarType;const [y,m,d]=p.birthDate.split('-');sync();year.value=y;sync();month.value=m;sync();day.value=d;leap.checked=calendar.value==='lunar'&&p.isLeapMonth===true;}
- for(const field of [year,month,calendar])field.addEventListener('change',()=>{if(field===calendar){day.value='';leap.checked=false;}sync();});
- sync();return {sync,apply};
+ function sync([y,m,d]=[year.value,month.value,day.value]){
+  const options=birthDateOptions(y,m,calendar.value,{now:now()});
+  fill(year,options.years,'연도','년',y);
+  fill(month,options.months,'월','월',m);month.disabled=!year.value;
+  fill(day,options.days,'일','일',d);day.disabled=!month.value;
+  const lunar=calendar.value==='lunar';
+  extra.hidden=!lunar;leap.disabled=!lunar;if(!lunar)leap.checked=false;
+ }
+ function typed(){
+  const v=entry.value.replace(/\D/g,'').slice(0,8);
+  if(entry.value!==v)entry.value=v;
+  if(v.length===8)sync([v.slice(0,4),v.slice(4,6),v.slice(6)]);
+  else if(year.value||month.value||day.value)sync(['','','']);
+ }
+ toggle.addEventListener('click',()=>{
+  row.hidden=!row.hidden;
+  entry.hidden=!row.hidden;
+  toggle.textContent=row.hidden?'목록에서 선택':'숫자로 입력';
+  if(row.hidden){entry.value=year.value+month.value+day.value;entry.focus();entry.select();}
+  else year.focus();
+ });
+ entry.addEventListener('input',typed);
+ function apply(p){
+  calendar.value=p.calendarType;
+  sync(p.birthDate.split('-'));
+  leap.checked=calendar.value==='lunar'&&p.isLeapMonth===true;
+  entry.value=p.birthDate.replaceAll('-','');
+ }
+ for(const field of [year,month,calendar])field.addEventListener('change',()=>{
+  if(field===calendar){
+   leap.checked=false;
+   if(row.hidden){typed();sync();return;}
+   day.value='';
+  }
+  sync();
+ });
+ sync();
+ return {sync,apply,firstMissing:()=>row.hidden?entry:[year,month,day].find(e=>!e.value)};
 }

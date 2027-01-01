@@ -1,7 +1,7 @@
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs';
-import {branchRelations,tenGod,seoulDate} from './v2/calculation-rules.mjs';
-import {annualPillar} from './v2/annual-report.mjs';
+import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
+import {branchRelations,tenGod,seoulDate} from './v2/calculation-rules.mjs?v=270101';
+import {annualPillar} from './v2/annual-report.mjs?v=270101';
 
 const raw=sessionStorage.getItem('jungwoljae_relationship_input');
 if(!raw){location.href='./relationship.html';throw new Error('missing relationship input');}
@@ -129,9 +129,7 @@ function render(d){
 const attempt=newAttempt();let phase='calculator';void recordStage('relationship','request',attempt);
 try{resultData=await calc();void recordStage('relationship',resultData.pillars.year&&resultData.pillars.month?'calculated':'partial',attempt);phase='render';render(resultData);addPractical(resultData);root.dataset.finalState='ready';void recordStage('relationship','rendered',attempt);}catch(error){void recordStage('relationship','failed',attempt,phase);root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
 
-const copyBtn=$('[data-copy]'),pdfBtn=$('[data-pdf]'),actionStatus=$('[data-action-status]');
-copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData)+'\n\n'+practicalText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});pdfBtn.addEventListener('click',()=>window.print());
+const copyBtn=$('[data-copy]'),actionStatus=$('[data-action-status]');
+copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData)+'\n\n'+practicalText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});
 
-const shareBtn=$('[data-share]');
-shareBtn?.addEventListener('click',async()=>{const text='정월재 연애와 인연 · '+elementInfo[resultData.dayElement].label+'\n관계 성찰을 위한 전통 명리 이야기',url='https://jungwoljae.com/relationship.html';if(navigator.share){try{await navigator.share({title:'정월재 연애와 인연',text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);actionStatus.textContent='공유 문구를 복사했습니다. 카카오톡에 붙여넣어 주세요.';}catch{actionStatus.textContent='공유 기능을 사용할 수 없습니다.';}});
 let printStates=null;window.addEventListener('beforeprint',()=>{if(printStates)return;printStates=[...root.querySelectorAll('details')].map(d=>[d,d.open]);for(const [d] of printStates)d.open=true;});window.addEventListener('afterprint',()=>{if(!printStates)return;for(const [d,open] of printStates)d.open=open;printStates=null;});

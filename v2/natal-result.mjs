@@ -1,8 +1,8 @@
-import {copyReport,printReport} from './report-actions.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs';
+import {copyReport,printReport} from './report-actions.mjs?v=270101';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs';
-import {generateNatalReport,natalToText} from './natal-report.mjs';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
+import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101';
 const root=document.querySelector('[data-natal-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,attempt=null;
@@ -49,7 +49,7 @@ function personalizedPair(s,r){
  const area=s.id==='work'?0:s.id==='money'?1:s.id==='love'?2:-1;
  if(area>=0)return godGuides[ev('month.tenGod')]?.[area];
  if(s.id==='social')return godGuides[ev('year.tenGod')]?.[3];
- 
+
  return null;
 }
 function guidance(s,r){
@@ -72,7 +72,7 @@ function appendGuidance(section,s,r){
 function guidanceText(r){return r.sections.map(s=>{const g=guidance(s,r);return s.title+'\n추천 행동: '+g.pair[0].join(' / ')+'\n피하면 좋은 행동: '+g.pair[1].join(' / ')+'\n해석 근거: '+g.evidence.join(' / ');}).join('\n\n');}
 function render(data,r){
  const f=document.createDocumentFragment();
- f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1',r.sections[0].title),node('p','전통 명리 해석 · '+(r.calculationStatus==='partial'?'일주 중심':'확인된 간지 중심'),'jw2-help'));
+ f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1','나의 사주'),node('p','전통 명리 해석 · '+(r.calculationStatus==='partial'?'일주 중심':'확인된 간지 중심'),'jw2-help'));
  const chart=node('section','','jw2-report-section');chart.append(node('h2','나의 사주팔자'));
  const grid=node('div','','jw2-pillar-grid');
  for(const [key,label] of [['year','연주'],['month','월주'],['day','일주'],['hour','시주']]){
@@ -106,6 +106,5 @@ async function run(){
 retry.addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
 root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
-root.querySelector('[data-share]')?.addEventListener('click',async()=>{if(!record||root.dataset.finalState!=='ready')return;const text='정월재 · 나의 사주',url='https://jungwoljae.com/saju.html';if(navigator.share){try{await navigator.share({title:text,text,url});return;}catch(e){if(e.name==='AbortError')return;}}try{await navigator.clipboard.writeText(text+'\n'+url);status.textContent='공유 문구를 복사했습니다.';}catch{status.textContent='공유 기능을 사용할 수 없습니다.';}});
 bindReportPDF(root,'나의 사주');
 run();

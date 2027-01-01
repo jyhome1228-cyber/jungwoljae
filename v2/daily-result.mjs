@@ -1,19 +1,20 @@
-import {copyReport,printReport} from './report-actions.mjs';
+import {readingIndex} from './reading-index.mjs';
+import {copyReport,printReport} from './report-actions.mjs?v=270101';
 import {dailyActions,actionsToText} from './daily-actions.mjs';
 import {explainDailySection,readingScope} from './daily-explanation.mjs';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
 import {dailyIndices,indicesToText} from './daily-indices.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs';
-import {generateDailyReport,reportToText} from './daily-report.mjs';
-import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs';
+import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs?v=270101';
+import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101';
+import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs?v=270101';
 import {auditReport} from './report-quality.mjs';
-import {seoulDate} from './calculation-rules.mjs';
+import {seoulDate} from './calculation-rules.mjs?v=270101';
 import {buildReadingRecord} from './member-records.mjs';
 const root=document.querySelector('[data-fortune-result]');
 const status=root.querySelector('[data-status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]');
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e;};
-let shareText='',input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=null,activeService=null;
+let input=null,reportText='',busy=false,record=null,recordId=null,activeAttempt=null,activeService=null;
 const read=()=>JSON.parse(sessionStorage.getItem('jungwoljae_fortune_input')||'null');
 function state(value){root.dataset.finalState=value;root.setAttribute('aria-busy',String(value==='loading'));}
 function fail(message){record=null;reportText='';activeAttempt=null;activeService=null;state('error');root.dataset.calculationStatus='failed';status.textContent=message;output.hidden=true;output.replaceChildren();actions.hidden=true;root.querySelector('[data-retry]').hidden=false;}
@@ -24,6 +25,13 @@ window.addEventListener('beforeprint',()=>{if(root.dataset.finalState!=='ready'|
 window.addEventListener('afterprint',restorePrint);
 function exportPDF(){printReport(root);}
 function render(core,preparation,indices,lucky,data){
+ root.dataset.period=input.mode;
+ if(input.mode==='tomorrow'){
+  for(const a of document.querySelectorAll('.jw2-header nav a')){
+   if(a.getAttribute('href')==='./tomorrow.html')a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+  }
+ }
  const fragment=document.createDocumentFragment();
  const intro=node('section','','jw2-report-intro jw4-daily-intro');
  const date=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date(core.targetDate+'T12:00:00+09:00'));
@@ -57,13 +65,13 @@ function render(core,preparation,indices,lucky,data){
  card('주의할 행동').append(node('strong',lucky.caution));
  luck.append(luckGrid,node('p',lucky.notice,'jw4-index-note'));fragment.append(luck);
  const limits=readingScope(data);
- const nav=node('nav','','jw2-result-nav jw4-section-nav');nav.setAttribute('aria-label','운세 영역');
- for(const [index,section] of core.sections.entries()){const a=node('a',section.label);a.href='#reading-'+section.id;if(index===0)a.setAttribute('aria-current','location');a.addEventListener('click',()=>{for(const link of nav.querySelectorAll('a'))link.removeAttribute('aria-current');a.setAttribute('aria-current','location');});nav.append(a);}fragment.append(nav);
  const chapters=node('div','','jw4-chapters');
  for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));const guide=node('div','','jw4-action-guide');const tips=dailyActions(section);
  for(const [label,items,cls] of [['추천 행동',tips.recommended,'recommended'],['피하면 좋은 행동',tips.avoid,'avoid']]){
  const group=node('section','','jw4-action-group '+cls);group.append(node('h3',label));const ul=node('ul');for(const item of items)ul.append(node('li',item));group.append(ul);guide.append(group);
- }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}fragment.append(chapters);
+ }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}const sections=[[dashboard,'운세 한눈에 보기'],[luck,luck.querySelector('h2').textContent],
+  ...core.sections.map((s,i)=>[chapters.children[i],s.label])];
+ fragment.insertBefore(readingIndex(sections),dashboard);fragment.append(chapters);
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','운세 풀이 안내'));for(const text of limits)disclosure.append(node('p',text));
  if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
  fragment.append(disclosure,node('p',core.notice,'jw2-notice'),node('p','정월재 · jungwoljae.com','jw4-print-end'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
@@ -81,7 +89,6 @@ async function run(){
   const core=tomorrow?.core||generateDailyReport(data);
   if(!auditReport(core).valid)throw Error('invalid-report');
   const indices=dailyIndices(core),lucky=dailyLucky(input,data,core);
-  shareText=[core.targetDate+' 정월재 '+(input.mode==='tomorrow'?'내일의 운세':'오늘의 운세'),core.headline,'행운의 숫자: '+lucky.numbers.join(', '),'행운의 컬러: '+lucky.color.name,'참고용 운세 콘텐츠'].join('\n');
   reportText=indicesToText(indices)+'\n\n'+luckyToText(lucky)+'\n\n'+(tomorrow?tomorrowToText(tomorrow):reportToText(core))+'\n\n'+core.sections.map(s=>s.label+' 행동 지침\n'+actionsToText(s)+'\n\n'+s.label+' 해석 근거\n'+explainDailySection(s,core,data).join('\n')).join('\n\n')+'\n\n'+readingScope(data).join('\n');
   record=buildReadingRecord({mode:input.mode,targetDate:core.targetDate,headline:core.headline,text:reportText,calculationStatus:core.calculationStatus,version:tomorrow?.version||core.schemaVersion});
   recordId=globalThis.crypto?.randomUUID?.()||('reading-'+Date.now()+'-'+Math.random().toString(36).slice(2));
@@ -94,10 +101,4 @@ async function run(){
 root.querySelector('[data-retry]').addEventListener('click',run);
 root.querySelector('[data-copy]').addEventListener('click',()=>{if(record&&reportText)void copyReport(root,reportText);});
 root.querySelector('[data-print]').addEventListener('click',exportPDF);
-root.querySelector('[data-share]').addEventListener('click',async()=>{
- if(root.dataset.finalState!=='ready'||!shareText)return;
- const url='https://jungwoljae.com/'+(input.mode==='tomorrow'?'tomorrow.html':'fortune.html');
- if(navigator.share){try{await navigator.share({title:'정월재 운세',text:shareText,url});return;}catch(e){if(e.name==='AbortError')return;}}
- try{await navigator.clipboard.writeText(shareText+'\n'+url);status.textContent='공유 문구를 복사했습니다. 카카오톡 대화창에 붙여넣어 주세요.';}catch{status.textContent='공유 기능을 사용할 수 없습니다. 내용 복사 버튼을 이용해 주세요.';}
-});
 run();

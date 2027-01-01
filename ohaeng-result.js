@@ -1,5 +1,5 @@
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs';
+import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
 
 const inputRaw=sessionStorage.getItem('jungwoljae_ohaeng_input');
 if(!inputRaw){location.href='./ohaeng.html';throw new Error('missing input');}
@@ -134,12 +134,9 @@ try{
 }
 
 const copyBtn=$('[data-copy]');
-const pdfBtn=$('[data-pdf]');
 const actionStatus=$('[data-action-status]');
 
 copyBtn.addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(reportText(reportData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}
   catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}
 });
-pdfBtn.addEventListener('click',()=>window.print());
-

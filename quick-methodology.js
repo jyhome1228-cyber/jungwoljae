@@ -1,10 +1,9 @@
 (()=>{
   const tool=document.body.dataset.quickTool;
   if(!['lucky-number','important-day','moving'].includes(tool))return;
-  const form=document.querySelector('[data-quick-form]');
   const result=document.querySelector('[data-quick-result]');
   const body=document.querySelector('[data-quick-result-body]');
-  if(!form||!result||!body)return;
+  if(!result||!body)return;
 
   const purposeLabels={contract:'계약·서명',open:'개업·오픈',interview:'면접·중요 미팅',exam:'시험·평가',presentation:'발표·제안',project:'프로젝트 시작',relationship:'고백·관계 시작',travel:'여행·출발'};
   const purposeRules={
@@ -37,25 +36,29 @@
       const purposeName=purposeLabels[purpose]||'선택한 일정';
       return {
         label:'DATE SCORE METHODOLOGY',
-        title:`‘추천 점수’는 ${purposeName} 후보를 비교하기 위한 상대 지수입니다.`,
+        title:`${purposeName} 날짜를 이렇게 비교했어요`,
         intro:'표시되는 숫자는 성공 확률이나 길흉을 100점 만점으로 단정한 값이 아닙니다. 선택한 기간 안의 날짜들을 동일한 계산식으로 비교해 순서를 정하기 위한 내부 지수를 1~99 범위로 보여드립니다.',
         rows:[
-          ['① 날짜 관계','기본값 55에서 출생일의 지지와 후보 날짜의 지지 관계를 비교합니다. 육합 +18, 삼합 +12, 같은 지지 +5를 더하고, 충 -18, 형 -12, 해 -10, 파 -7을 반영합니다.'],
+          ['① 날짜 관계','52점에서 시작해 출생일과 후보일의 지지를 비교합니다. 육합 +18, 반합 +12, 충 −18, 형·자형 −12, 해 −10, 파 −7, 그 외 동일 지지 +5, 나머지 +2 중 먼저 해당하는 하나를 적용합니다.'],
           ['② 목적 가중치',purposeRules[purpose]||'선택한 일정의 성격과 후보 날짜 천간의 오행 성향이 얼마나 잘 맞는지 보조 가중치로 반영합니다.'],
-          ['③ 현실 일정 보정','계약·개업·면접·시험·발표·프로젝트처럼 실제 업무일이 중요한 항목은 평일에 +4, 주말에는 -4를 적용합니다. 이후 같은 기간의 후보를 높은 점수 순으로 정렬해 상위 5일을 보여드립니다.']
+          ['③ 천간과 순위','두 날짜의 천간을 오행과 음양으로 비교해 −7점부터 +8점까지 반영합니다. 높은 점수 순으로 최대 5일을 고르며, 동점이면 앞선 날짜가 우선입니다.']
         ],
         note:'추천 점수가 높아도 실제 계약조건, 기관 운영일, 상대방 일정, 준비 상태가 우선입니다. 이 점수는 여러 가능한 날짜가 있을 때 마지막 후보를 좁히기 위한 참고 기준입니다.'
       };
     }
-    const weekend=document.querySelector('#quick-weekend')?.checked;
+    const movingWeights={
+      home:'주거 이사는 토 +14, 수 +5, 목 +3을 더합니다.',
+      movein:'입주는 목 +12, 토 +10, 화 +4를 더합니다.',
+      office:'사무실 이전은 목 +11, 화 +10, 금 +6, 토 +3을 더합니다.'
+    };
     return {
       label:'MOVING SCORE METHODOLOGY',
-      title:'이사 추천 점수는 ‘정착하기 편한 후보’를 비교하는 상대 지수입니다.',
+      title:'이사 날짜를 이렇게 비교했어요',
       intro:'이사 택일의 숫자도 미래 결과를 확률로 계산한 값은 아닙니다. 선택한 기간의 모든 날짜에 같은 규칙을 적용해 서로 비교하고, 상대적으로 안정적인 후보와 주의할 후보를 나누는 방식입니다.',
       rows:[
-        ['① 출생일과 후보일 관계','기본값 55에서 출생일의 지지와 후보 날짜의 지지를 비교합니다. 육합·삼합처럼 연결이 부드러운 관계에는 가점을, 충·형·해·파처럼 마찰이 큰 관계에는 감점을 적용합니다.'],
-        ['② 정착 성향 보정','후보 날짜의 천간 성향 가운데 안정·관리로 해석하는 토 성향은 +10, 시작·성장으로 보는 목 성향은 +5를 더해 정착과 새 출발의 의미를 보조적으로 반영합니다.'],
-        ['③ 실제 일정 선호',weekend?'주말 선호를 선택했으므로 토·일 후보에는 +5를 추가했습니다.':'별도의 주말 가중치는 적용하지 않았습니다. 실제 가능한 기간 안에서 점수가 높은 5일과 낮은 3일을 각각 보여드립니다.']
+        ['① 출생일과 후보일 관계','52점에서 시작해 출생일과 후보일의 지지를 비교합니다. 육합·반합에는 가점을, 충·형·자형·해·파에는 감점을 적용합니다. 두 날짜의 천간은 오행과 음양으로 비교해 −7점부터 +8점까지 반영합니다.'],
+        ['② 이사 종류에 따른 가중치',movingWeights[document.querySelector('#quick-move-type')?.value]||movingWeights.home],
+        ['③ 순위','높은 점수 순으로 최대 5일을 고릅니다. 동점이면 앞선 날짜가 우선입니다. 나머지 날짜 중 점수가 낮은 날을 최대 3일까지 따로 표시합니다.']
       ],
       note:'이사업체 예약, 잔금·등기, 관리사무소와 엘리베이터 사용 가능시간이 가장 먼저입니다. 택일 점수는 그 현실 조건을 충족한 날짜들 사이에서 참고하는 보조 기준입니다.'
     };
@@ -71,9 +74,8 @@
     body.appendChild(box);
   }
 
-  let timer=0;
-  const schedule=()=>{clearTimeout(timer);timer=setTimeout(render,60);};
-  new MutationObserver(schedule).observe(result,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
-  form.addEventListener('submit',()=>setTimeout(render,120));
-  schedule();
+  // showResult finishes replacing its content before revealing the section.
+  // Observing the subtree here would repeatedly trigger render on our own writes.
+  new MutationObserver(render).observe(result,{attributes:true,attributeFilter:['hidden']});
+  render();
 })();

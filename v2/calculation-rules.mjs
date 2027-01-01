@@ -23,11 +23,19 @@ export function solarDateParts(s){
   if(y<1||date.getUTCFullYear()!==y||date.getUTCMonth()!==m-1||date.getUTCDate()!==d)throw new RangeError('invalid date');
   return [y,m,d];
 }
+let seoulFormatter;
 export function seoulDate(offset=0,now=new Date()){
   if(!Number.isInteger(offset))throw new RangeError('invalid offset');
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  seoulFormatter??=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'});
+  const parts=seoulFormatter.formatToParts(now);
   const get=t=>parts.find(p=>p.type===t).value;
   const date=new Date(get('year')+'-'+get('month')+'-'+get('day')+'T00:00:00Z');
   date.setUTCDate(date.getUTCDate()+offset);
   return date.toISOString().slice(0,10);
+}
+
+// A Korean calendar day advances both parts of the 60-day cycle by one.
+export function dayPillarAtOffset(first,offset){
+  if(!validPillar(first)||!Number.isInteger(offset))throw new RangeError('invalid day offset');
+  return STEMS[((STEMS.indexOf(first[0])+offset)%10+10)%10]+BRANCHES[((BRANCHES.indexOf(first[1])+offset)%12+12)%12];
 }

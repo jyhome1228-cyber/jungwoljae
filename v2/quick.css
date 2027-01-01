@@ -1,0 +1,27 @@
+.quick-result{grid-column:1/-1;max-width:784px;width:100%;margin:44px auto 0;min-width:0;overflow-wrap:anywhere}
+.jw-input:has(.quick-result:not([hidden])) .jw2-form-header{grid-row:1;align-self:start}
+.jw-input:has(.quick-result:not([hidden])) .jw-more{grid-column:1/-1;width:100%;max-width:784px;margin-inline:auto}
+.quick-result-head{margin-bottom:22px}.quick-result-head h2{font-size:26px;margin-bottom:10px}
+.quick-result-body{padding:26px;background:white;border:1px solid #e6e1da}
+.quick-result h3{font-size:17px;margin:0 0 5px}
+.quick-result p,.quick-note{font-size:15px;color:#514942;line-height:1.8}
+.quick-note{margin-top:20px}
+.date-row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:18px 0;border-bottom:1px solid #e6e1da}
+.date-row:first-child{padding-top:0}
+.rank{font:600 21px/1.4 var(--jw2-serif);color:var(--jw2-accent)}
+.date-row time{font-size:17px;font-weight:650}.date-row p{margin-top:4px}
+.score{color:#874c30;font-size:15px;font-weight:600}
+.number-set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-block:16px}
+.number-ball{background:#efebe3;width:48px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:600}
+.number-ball.is-key{background:#593a30;color:white}
+.quick-card{background:#f8f5f0;padding:18px;margin-block:12px}
+.quick-result .jw2-result-actions,.quick-result .jw-result-share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.quick-result .jw-share-button{background:#fff;border:1px solid #c9bcb0;border-radius:4px;min-height:46px;font-size:15px}
+.jw-share-status{grid-column:1/-1}.jw-share-status:empty{display:none}
+.jw4-action-feedback{padding-block:12px}
+.quick-result .quick-methodology{border-radius:4px;background:transparent;margin-bottom:24px;padding:16px}
+@media(max-width:600px){
+ .quick-result-head h2{font-size:22px}.quick-result-body{border:0;padding:0}.date-row{grid-template-columns:18px 1fr;gap:4px 8px}.date-row .score{grid-column:2}
+ .number-set{gap:6px}.number-ball{width:calc((100% - 32px) / 6);max-width:46px}
+}
+@media print{.jw2-form-header,.jw-entry,.jw-more,.no-print,.jw-result-share{display:none!important}.jw-input{display:block}}

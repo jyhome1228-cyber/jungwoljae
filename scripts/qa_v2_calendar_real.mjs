@@ -1,8 +1,9 @@
 import * as provider from 'manseryeok';
-import {loadCalculator,calculateNatalInput,calculateDailyInput} from '../v2/daily-calculator.mjs';
+import {loadCalculator,calculateNatalInput,calculateDailyInput,calculateDayRange} from '../v2/daily-calculator.mjs';
 import {validPillar,tenGod} from '../v2/calculation-rules.mjs';
 let count=0;const check=(v,m)=>{if(!v)throw Error(m);count++};
-const calc=await loadCalculator(8000,[()=>Promise.resolve(provider)]);
+// Exercise the browser bundle via the actual loader, checking parity against npm.
+const calc=await loadCalculator();
 const now=new Date('2026-12-07T00:00:00Z');
 const base={name:'QA',calendarType:'solar',birthDate:'2024-03-10',birthTime:'23:30'};
 const r=calculateNatalInput(base,calc,{now});
@@ -14,6 +15,14 @@ const lunar=calculateNatalInput({...base,calendarType:'lunar',birthDate:'1992-09
 check(JSON.stringify(solar)===JSON.stringify(lunar),'documented solar lunar equivalence');
 for(const year of [1900,1950,1988,2000,2023,2024,2026])for(const month of [1,2,6,12]){
  const l=provider.solarToLunar(year,month,15);
+ const localLunar=calc.solarToLunar(year,month,15);
+ check(JSON.stringify(localLunar)===JSON.stringify(l),'solar conversion parity '+year+'/'+month);
+ const localSolar=calc.lunarToSolar(l.year,l.month,l.day,l.isLeapMonth);
+ check(localSolar.year===year&&localSolar.month===month&&localSolar.day===15,'local lunar conversion '+year+'/'+month);
+ for(const hour of [0,12,23]){
+  const info={year,month,day:15,hour,minute:32,isLunar:false,dayBoundary:'midnight'};
+  check(JSON.stringify(calc(info).toObject())===JSON.stringify(provider.calculateFourPillars(info).toObject()),'calendar parity '+year+'/'+month+' '+hour);
+ }
  const s=provider.lunarToSolar(l.year,l.month,l.day,l.isLeapMonth);
  check(s.year===year&&s.month===month&&s.day===15,'round trip '+year+'/'+month);
  const date=[year,String(month).padStart(2,'0'),'15'].join('-');
@@ -51,5 +60,27 @@ const end=calculateNatalInput({...base,birthDate:boundaryDate,birthTime:'23:59'}
 const unknown=calculateNatalInput({...base,birthDate:boundaryDate,birthTime:''},calc,{now});
 check(start.natal.year!==end.natal.year,'Ipchun within day');
 check(!unknown.natal.year&&!unknown.natal.month&&!unknown.natal.hour,'uncertain pillars omitted');
+
+// Date comparisons must agree with the full calculator, including leap/year boundaries.
+for(const [startDate,endDate,length] of [
+ ['1900-02-28','1900-03-01',2],['1999-12-31','2000-01-01',2],
+ ['2027-01-01','2027-01-01',1],['2028-01-01','2028-12-31',366],
+ ['2029-10-01','2030-09-30',365]
+]){
+ let calls=0;
+ const days=calculateDayRange(startDate,endDate,info=>{calls++;return calc(info);});
+ check(calls===Math.min(2,length),'only evaluate the endpoints');
+ check(days.length===length&&days[0].date===startDate&&days.at(-1).date===endDate,'inclusive day range');
+ for(const item of days){
+  const [year,month,day]=item.date.split('-').map(Number);
+  const expected=provider.calculateFourPillars({year,month,day,hour:12,minute:0,dayBoundary:'midnight'}).toObject().day;
+  check(expected===item.pillar&&item.stem+item.branch===expected,'candidate date '+item.date);
+ }
+}
+rejects(()=>calculateDayRange('2027-03-01','2027-02-28',calc),'reversed date range');
+rejects(()=>calculateDayRange('2027-02-29','2027-03-01',calc),'invalid calendar date');
+rejects(()=>calculateDayRange('2028-01-01','2029-01-01',calc),'367 days');
+rejects(()=>calculateDayRange('2300-12-31','2301-01-01',calc),'unsupported dates');
+rejects(()=>calculateDayRange('2027-02-01','2027-02-02',()=>({day:'갑자'})),'inconsistent endpoints');
 
 console.log('Real package integration assertions: '+count);
