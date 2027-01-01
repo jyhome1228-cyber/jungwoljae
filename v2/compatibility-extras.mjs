@@ -35,8 +35,10 @@ const areaLens={perspectives:'서로 중요하게 여기는 관계 기준',affec
 function stemDescription(pillar){const [han,el,pol]=stems[pillar[0]];return pillar[0]+'('+han+', '+pol+'의 '+el+')';}
 function directionBasis(from,to,god,label){
  const a=stems[from[0]],b=stems[to[0]],delta=(elements.indexOf(b[1])-elements.indexOf(a[1])+5)%5;
- const relation=[a[1]+'과 '+b[1]+'은 같은 오행입니다',a[1]+'이 '+b[1]+'을 생하는 관계입니다',a[1]+'이 '+b[1]+'을 극하는 관계입니다',b[1]+'이 '+a[1]+'을 극하는 관계입니다',b[1]+'이 '+a[1]+'을 생하는 관계입니다'][delta];
- return label+': '+stemDescription(from)+'을 기준으로 '+stemDescription(to)+'을 비교하면 '+relation+'. 음양은 '+(a[2]===b[2]?'같으므로 ':'다르므로 ')+'십성 '+god+'에 해당합니다. 전통 명리의 참고 주제는 '+symbols[god][0]+'입니다.';
+ const particle=(word,closed,open)=>word+((word.charCodeAt(word.length-1)-0xac00)%28?closed:open);
+ const [source,target]=delta>2?[b[1],a[1]]:[a[1],b[1]];
+ const relation=delta===0?'두 일간의 오행은 모두 '+source+'입니다':particle(source,'이','가')+' '+particle(target,'을','를')+(delta===1||delta===4?' 생하는':' 극하는')+' 관계입니다';
+ return label+' · '+stemDescription(from)+' → '+stemDescription(to)+'. '+relation+'. 음양은 '+(a[2]===b[2]?'같으므로 ':'다르므로 ')+'십성 '+god+'에 해당합니다. 전통 명리의 참고 주제는 '+symbols[god][0]+'입니다.';
 }
 const value=(r,id)=>r.evidence.find(e=>e.id===id)?.value;
 export function pairSummary(r){
@@ -53,8 +55,8 @@ export function pairSectionExtras(s,r){
  const avoid=[...new Set([base[2],relationOnly?m[3]:selected[3],relationOnly?'관계 유형만으로 미래를 단정하기':y[3],'동의 없는 결정이나 약속을 강요하기'])].slice(0,3);
  const evidence=[];
  const ad=value(r,'a.day'),bd=value(r,'b.day');
- if(s.evidenceIds.includes('a.day'))evidence.push('나의 출생 일주 '+ad+'에서 일간 '+stemDescription(ad)+'을 확인했습니다. 전통적인 '+stems[ad[0]][3]+'의 상징을 첫 번째 사람의 기질 해석에 적용했습니다.');
- if(s.evidenceIds.includes('b.day'))evidence.push('상대방의 출생 일주 '+bd+'에서 일간 '+stemDescription(bd)+'을 확인했습니다. 전통적인 '+stems[bd[0]][3]+'의 상징을 두 번째 사람의 기질 해석에 적용했습니다.');
+ if(s.evidenceIds.includes('a.day'))evidence.push('나의 일주는 '+ad+'이며 일간은 '+stemDescription(ad)+'입니다. 전통적인 '+stems[ad[0]][3]+'의 상징을 첫 번째 사람의 기질 해석에 적용했습니다.');
+ if(s.evidenceIds.includes('b.day'))evidence.push('상대방의 일주는 '+bd+'이며 일간은 '+stemDescription(bd)+'입니다. 전통적인 '+stems[bd[0]][3]+'의 상징을 두 번째 사람의 기질 해석에 적용했습니다.');
  if(s.evidenceIds.includes('a.to.b')||s.evidenceIds.includes('b.to.a')){
   evidence.push(directionBasis(ad,bd,a,'나를 기준으로 본 상대방'),directionBasis(bd,ad,b,'상대방을 기준으로 본 나'));
   evidence.push('적용 이유: 두 관점의 상징을 '+(areaLens[s.id]||'관계의 상호작용')+'에 대한 참고 질문으로 연결했습니다. 상대의 실제 감정이나 행동을 확인한 것은 아닙니다.');

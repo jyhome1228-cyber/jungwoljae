@@ -82,6 +82,8 @@ if(finder?.showModal){
  choose(0);
  open.hidden=false;
  open.addEventListener('click',()=>{
+  // Only reserve a gutter if there was a visible, space-consuming scrollbar.
+  document.documentElement.classList.toggle('jw-scrollbar',innerWidth>document.documentElement.clientWidth);
   finder.showModal();
   tabs.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
  });
@@ -92,5 +94,8 @@ if(finder?.showModal){
   const rect=finder.getBoundingClientRect();
   if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)finder.close();
  });
- finder.addEventListener('close',()=>open.focus({preventScroll:true}));
+ finder.addEventListener('close',()=>{
+  document.documentElement.classList.remove('jw-scrollbar');
+  open.focus({preventScroll:true});
+ });
 }

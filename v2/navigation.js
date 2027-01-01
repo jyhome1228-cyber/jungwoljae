@@ -18,5 +18,6 @@
       menu.querySelector('summary').focus();
     }
   });
-  window.addEventListener('pageshow', close);
+  // A first load can finish while the visitor is already using the menu.
+  window.addEventListener('pageshow', event => { if (event.persisted) close(); });
 })();

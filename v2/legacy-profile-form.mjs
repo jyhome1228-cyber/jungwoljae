@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101c';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101d';
 const form=document.querySelector('[data-legacy-profile]'),mode=form.dataset.legacyProfile,status=form.querySelector('[role=status]'),el=n=>form.elements.namedItem(n),profile=mountBasicProfile(el,form),submit=form.querySelector('[type=submit]');
 function message(t){status.textContent=t;}
 

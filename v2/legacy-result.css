@@ -61,9 +61,9 @@ body[data-jw3-report] [data-relationship-result] .jw5-rel-group.avoid h3{color:#
 [data-relationship-result] .jw5-rel-evidence summary:after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:3px}
 [data-relationship-result] .jw5-rel-evidence[open] summary:after{transform:rotate(225deg)}
 [data-relationship-result] .jw5-rel-evidence[open]{padding-bottom:16px}
-body[data-jw3-report] [data-relationship-result] .jw5-rel-evidence p{font-size:13px!important;line-height:1.75!important;margin:0!important;color:#655C56!important}
+body[data-jw3-report] [data-relationship-result] .jw5-rel-evidence p{font-size:14px!important;line-height:1.75!important;margin:0!important;color:#655C56!important}
 body[data-jw3-report] [data-relationship-result] .relationship-button.jw5-rel-share{background:#FAE100!important;color:#302723!important;border-color:#FAE100!important}
-body[data-jw3-report] [data-relationship-result] .relationship-core-card{background:#F7F4EF!important;border-radius:10px!important;padding:14px!important}
+body[data-jw3-report] [data-relationship-result] .relationship-core-card{background:#F7F4EF!important;border-radius:3px!important;padding:14px!important}
 [data-relationship-result] :is(p,h1,h2,h3,li,strong,summary){overflow-wrap:anywhere;word-break:keep-all;white-space:normal}
 @media screen and (max-width:480px){[data-relationship-result] .jw5-rel-actions{grid-template-columns:minmax(0,1fr);gap:14px}body[data-jw3-report] [data-relationship-result] p:not(.relationship-label){font-size:15px!important}body[data-jw3-report] [data-relationship-result] .jw5-rel-evidence p{font-size:13px!important}}
 @media print{[data-relationship-result] .jw5-rel-actions,[data-relationship-result] .jw5-rel-evidence{break-inside:avoid}[data-relationship-result] .jw5-rel-evidence summary:after{display:none}[data-relationship-result] .jw5-rel-evidence summary{min-height:0}}
@@ -83,9 +83,9 @@ body[data-jw3-report] [data-relationship-result] .relationship-core-card{backgro
  body[data-jw3-report] :is(.report-section,.relationship-report) details summary::-webkit-details-marker{display:none}
  body[data-jw3-report] :is(.report-section,.relationship-report) details summary:after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:3px}
  body[data-jw3-report] :is(.report-section,.relationship-report) details[open] summary:after{transform:rotate(225deg)}
- body[data-jw3-report] :is(.report-section,.relationship-report) details p{font-size:13px!important;line-height:1.75!important;color:#655C56!important}
- body[data-jw3-report] :is(.result-button,.relationship-button){min-height:54px!important;border-radius:8px!important;font-size:15px!important;white-space:normal;max-width:100%}
- body[data-jw3-report] :is(.result-button,.relationship-button)[data-pdf]{background:#543A3A!important;color:#fff!important;border-color:#543A3A!important}
+ body[data-jw3-report] :is(.report-section,.relationship-report) details p{font-size:14px!important;line-height:1.75!important;color:#655C56!important}
+ body[data-jw3-report] :is(.result-button,.relationship-button){min-height:48px!important;border-radius:4px!important;font-size:15px!important;white-space:normal;max-width:100%}
+ body[data-jw3-report] :is(.result-button,.relationship-button)[data-pdf]{background:#49342d!important;color:#fff!important;border-color:#49342d!important}
  body[data-jw3-report] :is(.action-buttons,.relationship-action-buttons){display:flex;flex-wrap:wrap;gap:10px}
  body[data-jw2-legacy] .quick-result{margin-top:24px;scroll-margin-top:20px}
  body[data-jw2-legacy] .quick-result-head{display:block;padding-bottom:16px}
@@ -123,4 +123,24 @@ body[data-jw3-report] main :is(p,span,strong,summary,button,a,h1,h2,h3){letter-s
  body[data-jw3-report] main .relationship-core-grid .relationship-core-card>span{font-size:13px!important;font-weight:550;line-height:1.5!important;color:#795443;margin-bottom:4px}
  body[data-jw3-report] main .relationship-core-card>strong{margin-bottom:6px;font-weight:650}
  body[data-jw3-report] main :is(.relationship-core-grid,.element-cards,.relationship-condition-grid,.relationship-guide-grid)>article{border:0!important;border-radius:2px!important;background:#f8f6f1!important}
+}
+
+@media screen{
+ body[data-jw3-report] main :is(.relationship-report,.report-section) details{border-radius:4px;box-shadow:none}
+ body[data-jw3-report] main :is(.relationship-report,.report-section) details[open] summary{margin-bottom:6px}
+ body[data-jw3-report] main :is(.relationship-report,.report-section) details p+p{margin-top:8px!important}
+ body[data-jw3-report] main :is(.relationship-report,.report-section) h2{text-wrap:balance}
+ body[data-jw3-report] main :is(.relationship-report,.report-section) p{text-wrap:pretty}
+ body[data-jw3-report] main :is(.relationship-button,.result-button){height:auto!important;line-height:1.5!important;min-width:0}
+ body[data-jw3-report] main :is(.relationship-button,.result-button):not([data-pdf]){border-color:#b9ab9c!important;color:#49342d!important}
+ body[data-jw3-report] main .element-bar{font-variant-numeric:tabular-nums}
+ body[data-jw3-report] main .element-bar :is(.label,.score){font-size:13px;line-height:1.5}
+ body[data-jw3-report] main .element-bar .score{font-weight:550;color:#584a41}
+ body[data-jw3-report] main :is(.pillar-chip,.relationship-core-card span){font-size:13px}
+ /* The reading surface supplies its own space above the footer. */
+ body[data-jw3-report] .jw2-footer{margin-top:0}
+ body[data-jw3-report] main:is(.result-main,.relationship-result-main){padding-bottom:52px}
+ body[data-jw3-report] main :is(.report-actions,.relationship-actions){margin:22px auto 0;padding-bottom:0!important}
+ body[data-jw3-report] main :is(.action-copy,.relationship-action-copy) strong{font-size:16px}
+ body[data-jw3-report] main :is(.action-copy,.relationship-action-copy) p{font-size:14px!important;line-height:1.65!important}
 }

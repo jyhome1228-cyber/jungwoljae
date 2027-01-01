@@ -1,5 +1,5 @@
 import {readReport,textFile,reportAsText} from './report-download.mjs?v=270101b';
-import {reportPDF,printAssets} from './report-pdf.mjs?v=270101c';
+import {reportPDF,printAssets} from './report-pdf.mjs?v=270101d';
 
 // Retain at most one completed PDF for this reading, in memory only.
 // Compare the exported content so toggling details or a month still hits the cache.
@@ -80,7 +80,7 @@ async function makePDF(report,progress,signal){
   if(typeof Worker==='function' && typeof OffscreenCanvas==='function'){
     let worker,timer,cancel,started=false,stalled=false;
     try{
-      worker=new Worker(new URL('./report-pdf.mjs?v=270101c',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./report-pdf.mjs?v=270101d',import.meta.url),{type:'module'});
       return await new Promise((resolve,reject)=>{
         cancel=()=>reject(new Error('cancelled'));
         signal.addEventListener('abort',cancel,{once:true});

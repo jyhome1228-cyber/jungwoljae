@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101c';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101d';
 import {dailyPayload} from './profile-input.mjs';
 import {seoulDate} from './calculation-rules.mjs?v=270101';
 const form=document.querySelector('[data-jw2-daily-form]');

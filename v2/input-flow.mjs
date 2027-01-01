@@ -116,6 +116,20 @@ function setup(form){
  const domain=form.elements.domain;
  const blockers=form.querySelector('[data-blockers]'),focus=form.querySelector('[name=focus]')?.closest('.jw2-options');
  if(blockers||focus)boundedChoices(form,blockers||focus);
+ // Keep the optional qualifier in the accessible name while distinguishing it
+ // from the field title. Only touch plain text, never the label's controls.
+ for(const label of form.querySelectorAll('.jw2-field>label,.jw-choice-label>span:first-child')){
+  if(label.childElementCount||!label.textContent.endsWith(' (선택)'))continue;
+  const qualifier=document.createElement('span');
+  qualifier.className='jw-optional';
+  qualifier.textContent='(선택)';
+  label.replaceChildren(label.textContent.slice(0,-qualifier.textContent.length),qualifier);
+ }
+ // A few guides append more disclosures after their related links.
+ // Match keyboard order and visual order by keeping all questions together.
+ const faq=form.closest('.jw-input')?.querySelector('.jw-more .jw2-seo-faq');
+ const related=faq?.querySelector(':scope > p > a')?.parentElement;
+ if(related?.nextElementSibling?.matches('details'))faq.append(related);
  const consent=form.elements.consent;
  let issue,revision=0,calculator,pending=false;
  function clear(){

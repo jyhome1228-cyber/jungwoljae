@@ -88,41 +88,48 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
 .jw2-options input{flex:0 0 20px;width:20px;height:20px;margin:0}
 .jw2-header,.jw2-footer{font:500 15px/1.5 var(--jw2-sans);color:var(--jw2-ink);letter-spacing:-.03em}
 .jw2-header{position:sticky;inset-block-start:0;z-index:80;background:var(--jw2-paper);border-bottom:1px solid #e9e4db}
-.jw2-header-inner{position:relative;height:71px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.jw2-header-inner{position:relative;height:71px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:20px}
+.jw2-brand,.jw4-footer-brand{justify-self:start;min-height:44px}
+.jw-menu{justify-self:end}
+.jw2-header:has(.jw-menu[open])::before{content:"";position:absolute;inset:100% 0 auto;height:100vh;height:100dvh;background:#271d131f}
+.jw2-header :is(summary,a):focus-visible{outline-offset:1px}
 .jw2-brand,.jw4-footer-brand{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#543a3a;font:700 22px/1.3 var(--jw2-sans)}
 .jw2-brand img,.jw4-footer-brand img{display:block;object-fit:contain;flex:none;width:36px;height:auto}
 .jw2-nav,.jw-menu summary,.jw2-header nav a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
-.jw2-nav{gap:clamp(20px,3vw,48px);font-size:16px}
+.jw2-nav{gap:clamp(20px,3vw,44px);font-size:16px;font-weight:550}
 .jw2-header nav a[aria-current]{font-weight:650}
 .jw2-header a:is(:hover,[aria-current]),.jw-menu[open] summary,.jw-menu summary:hover,.jw4-footer-links a:hover{color:var(--jw2-accent)}
-.jw-menu summary{list-style:none;gap:10px;justify-content:flex-end;min-width:44px;cursor:pointer;font-size:15px}
+.jw-menu summary{list-style:none;gap:10px;justify-content:flex-end;min-width:44px;font-weight:550;cursor:pointer;font-size:15px}
 .jw-menu summary::-webkit-details-marker{display:none}
 .jw-menu i{width:20px;height:14px;border-block:1.5px solid;display:flex;align-items:center}
 .jw-menu i:before{content:"";width:100%;border-top:1.5px solid}
 .jw-menu[open] i{transform:rotate(45deg);border:0;position:relative}
 .jw-menu[open] i:after{content:"";height:20px;border-left:1.5px solid;position:absolute;left:9px}
-.jw-menu nav{position:absolute;top:100%;right:0;display:grid;grid-template-columns:1fr 1fr;column-gap:20px;background:var(--jw2-paper);width:min(100%,408px);padding:16px 26px 22px;box-shadow:0 16px 30px #25180e16;border:1px solid #e3ded4;max-height:calc(100dvh - 84px);overflow:auto}
+.jw-menu nav{position:absolute;top:100%;right:0;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;background:var(--jw2-paper);width:min(100%,408px);padding:12px 24px 14px;box-shadow:0 10px 22px #25180e12;border:1px solid #e3ded4;max-height:calc(100vh - 84px);max-height:calc(100dvh - 84px);overflow:auto;overscroll-behavior:contain}
 .jw-menu:not([open]) nav{display:none}
-.jw-menu nav a{font-size:15px;border-bottom:1px solid #ede9df;min-height:48px}
-.jw2-footer{padding:38px 0;margin-top:32px;border-color:#e5dfd5;background:#f4f1eb}
-.jw2-footer .jw2-shell{display:grid;grid-template-columns:1fr auto;gap:20px}
+.jw-menu nav a{font-size:15px;min-height:48px;white-space:normal;line-height:1.45;padding-block:8px}
+.jw-menu nav a:nth-child(n+3){border-top:1px solid #e9e4da}
+.jw-menu nav a[aria-current]::after{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor;margin-inline-start:8px}
+@media(hover:hover){.jw-menu nav a:hover{color:var(--jw2-accent)}}
+.jw2-footer{padding:32px 0 35px;margin-top:32px;border-color:#e5dfd5;background:#f4f1eb}
+.jw2-footer .jw2-shell{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
 .jw4-footer-brand{font-size:18px}
 .jw4-footer-brand img{width:28px}
 .jw4-footer-links{display:flex;align-items:center;gap:24px;font-size:14px}
 .jw4-footer-links a{min-height:44px;display:flex;align-items:center}
-.jw4-footer-bottom{display:flex;justify-content:space-between;gap:10px;grid-column:1/-1;color:var(--jw2-muted);font-size:13px;border-top:1px solid #e2dcd3;padding-top:20px;line-height:1.7}
-.jw4-footer-bottom span{font-size:12px}
+.jw4-footer-bottom{display:flex;justify-content:space-between;gap:10px;grid-column:1/-1;color:var(--jw2-muted);font-size:13px;border-top:1px solid #e2dcd3;padding-top:18px;line-height:1.7;font-weight:450}
+.jw4-footer-bottom span{font-size:12px;align-self:baseline;white-space:nowrap}
 @media(max-width:880px){.jw2-nav a:nth-child(n+4){display:none}}
 @media(max-width:700px){
  :root{--jw2-gutter:20px;--jw2-section:36px;--jw2-form-gap:18px;--jw2-paragraph-gap:14px}
  html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
  h1{font-size:26px}h2{font-size:21px}
- .jw2-header-inner{height:59px;gap:12px}
+ .jw2-header-inner{height:59px;grid-template-columns:auto minmax(0,1fr) auto;gap:14px}
  .jw2-brand{font-size:19px;gap:7px}.jw2-brand img{width:30px}
  .jw2-nav{font-size:14px;margin-left:auto;gap:18px}.jw-menu summary span{display:none}
- .jw-menu nav{padding:10px 16px 16px;column-gap:14px}.jw-menu nav a{font-size:14px}
- .jw2-footer .jw2-shell{grid-template-columns:1fr;gap:10px}.jw4-footer-links{gap:18px;font-size:13px;flex-wrap:wrap}
- .jw4-footer-bottom{display:grid;padding-top:16px}.jw2-footer{padding:26px 0;margin-top:20px}
+ .jw-menu nav{padding:6px 18px 10px;column-gap:18px;max-height:calc(100dvh - 72px)}.jw-menu nav a{font-size:14px}
+ .jw2-footer .jw2-shell{grid-template-columns:1fr;gap:6px}.jw4-footer-links{gap:8px clamp(15px,5vw,22px);font-size:14px;flex-wrap:wrap}
+ .jw4-footer-bottom{display:grid;gap:7px;padding-top:16px;margin-top:4px;text-wrap:pretty}.jw2-footer{padding:20px 0 26px;margin-top:20px}
 }
 @media(max-width:520px){.jw2-nav a:nth-child(3){display:none}}
-@media(max-width:360px){:root{--jw2-gutter:15px}.jw2-nav{font-size:13px;gap:12px}.jw2-header-inner{gap:5px}.jw2-brand{font-size:17px}.jw2-brand img{width:26px}.jw-menu nav a{font-size:13px}}
+@media(max-width:360px){:root{--jw2-gutter:15px}.jw2-nav{font-size:13px;gap:12px}.jw2-header-inner{gap:5px}.jw2-brand{font-size:17px}.jw2-brand img{width:26px}.jw-menu nav a{font-size:13px}.jw4-footer-links{font-size:13px}.jw-menu nav{padding-inline:14px;column-gap:14px}}

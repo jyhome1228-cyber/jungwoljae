@@ -1,5 +1,5 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101c';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101c';
+import {copyReport,printReport} from './report-actions.mjs?v=270101d';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101';
@@ -72,7 +72,7 @@ function appendGuidance(section,s,r){
 function guidanceText(r){return r.sections.map(s=>{const g=guidance(s,r);return s.title+'\n추천 행동: '+g.pair[0].join(' / ')+'\n피하면 좋은 행동: '+g.pair[1].join(' / ')+'\n해석 근거: '+g.evidence.join(' / ');}).join('\n\n');}
 function render(data,r){
  const f=document.createDocumentFragment();
- f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1','나의 사주'));
+ f.append(node('p',data.natal.day+'일주','jw2-result-label'),node('h1','나의 사주'));
  const counts=r.evidence.find(e=>e.id==='visible.elements')?.value;
  if(counts){const section=node('section','','jw2-report-section');section.append(node('h2','오행 구성'));
  const total=Object.values(counts).reduce((a,b)=>a+b,0);

@@ -7,20 +7,21 @@
 .jw-input>*{min-width:0}
 .jw2-form-header{position:sticky;top:110px;grid-column:1;grid-row:1/3}
 .jw2-form-header img{width:100%;aspect-ratio:1.34;height:auto;object-fit:cover}
-.jw2-form-header>div{padding-top:26px}
-.jw2-form-header h1{font-size:32px;line-height:1.32;font-weight:700}
-.jw2-form-header p{margin-top:12px;font-size:16px;line-height:1.7;color:#544d47;text-wrap:pretty}
-.jw2-form-header [data-jw2-date]{min-height:22px;margin:0 0 6px}
+.jw2-form-header>div{min-width:0;padding-top:24px}
+.jw2-form-header h1{font-size:31px;line-height:1.32;font-weight:670;text-wrap:balance}
+.jw2-form-header p{margin-top:10px;font-size:16px;line-height:1.7;color:#544d47;text-wrap:balance}
+.jw2-form-header [data-jw2-date]{min-height:22px;margin:0 0 6px;font-variant-numeric:tabular-nums}
 .jw2-form-header :is(.jw-benefits,[data-jw2-date]){font-size:14px;color:var(--jw2-accent);font-weight:550}
 .jw-entry,.jw-more{grid-column:2}
 .jw-entry{background:white;border:1px solid #e7e1d7;padding:clamp(22px,2.5vw,40px)}
 .jw-more{margin-top:40px}.jw-more:empty{display:none}
 .jw-more .jw-search-links{margin:32px 0 0;max-width:none;width:100%}
-.jw-entry h2{font-size:20px}
+.jw-entry h2{font-size:20px;font-weight:650;line-height:1.4}
 .jw2-stack,.jw2-stack [data-person]{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--jw2-form-gap)}
 .jw2-stack [data-person]+[data-person],.jw2-stack>h2:not(:first-child){border-top:1px solid #dcd2c7;padding-top:26px;margin-top:6px}
 .jw2-form fieldset{padding:0;margin:0;min-width:0;border:none}
-.jw2-form legend,.jw2-form .jw2-field>label{font-size:15px;font-weight:620;line-height:1.6}
+.jw2-form legend,.jw2-form .jw2-field>label{font-size:15px;font-weight:620;line-height:24px}
+.jw-entry .jw-optional{font-size:13px;font-weight:450;line-height:1;color:var(--jw2-muted)}
 .jw2-form legend{padding:0;margin-bottom:8px}
 .jw2-form-row,.jw2-date-row,.jw2-time-row,.jw2-calendar-choice{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .jw2-date-row{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}
@@ -28,41 +29,60 @@
  width:100%;min-width:0;height:50px;min-height:50px;background:white;line-height:1.4;font-size:16px;
  color:#382e29;border:1px solid #d6cfc4;border-radius:var(--jw2-radius);padding:10px 13px;
 }
-.jw2-input::placeholder{color:#837b75}
+.jw-entry .jw2-input::placeholder{color:#70675f;opacity:1}
+.jw-entry select.jw2-input:enabled:has(option:is([value=""],[value=general]):checked){color:#70675f}
+.jw-entry select.jw2-input option{color:var(--jw2-ink)}
 .jw2-input[type=date]{appearance:none;min-inline-size:0;max-width:100%;text-align:left}
 .jw2-input::-webkit-date-and-time-value{text-align:left}
 select.jw2-input{
  appearance:none;cursor:pointer;padding-right:30px;
  background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='M2 2.5 7 7.5 12 2.5' stroke='%23534239' stroke-width='1.4' fill='none'/%3E%3C/svg%3E") no-repeat right 13px center;
 }
-.jw2-input:disabled{cursor:default;background-color:#f6f4f0;color:#80776e;opacity:.85}
-.jw2-input:focus{border-color:#674638;outline-offset:1px}
+.jw2-input:disabled{cursor:default;background-color:#f6f4f0;border-color:#e5dfd8;color:#776e67;-webkit-text-fill-color:currentColor;opacity:1}
+.jw2-input:focus{border-color:var(--jw2-focus)}
 .jw2-input[aria-invalid=true]{border-color:var(--jw2-warning)}
 .jw2-calendar-choice button{font-size:15px;color:#5d5047;min-height:44px;height:44px}
 .jw2-calendar-choice button[aria-pressed=true]{background:#f8f1e9;border-color:#8b5642;color:#713821;font-weight:650}
-.jw2-form .jw2-options{gap:6px 12px}
+.jw2-form .jw2-options{gap:10px}
 .jw2-form .jw2-options label,.jw2-device-profile label{
  display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;column-gap:10px;
  font-size:15px;line-height:24px;cursor:pointer;min-height:44px;padding:10px 0;min-width:0;
 }
 .jw2-form .jw2-options input,.jw2-device-profile input{margin:2px 0 0;width:20px;height:20px;accent-color:var(--jw2-brand);cursor:pointer}
+/* Give native checkboxes a consistent stroke and tick on Safari and Chromium.
+   Leave the system rendering intact in high-contrast modes. */
+@media (forced-colors:none){
+ .jw-entry input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;border:1px solid #948679;border-radius:4px;
+  padding:0;background-color:white;
+ }
+ .jw-entry input[type=checkbox]:checked{
+  background:var(--jw2-brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.6 10.1 8.3 13.6 15.4 6.4' fill='none' stroke='white' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center/18px;
+  border-color:var(--jw2-brand);
+ }
+ .jw-entry input[type=checkbox][aria-invalid=true]{border-color:var(--jw2-warning)}
+}
 .jw2-options:has(input[name=focus]),.jw2-form [data-blockers]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label{border:1px solid #e6dfd6;padding-inline:10px;border-radius:6px}
+.jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label{align-content:center;border:1px solid #dcd4cb;padding-inline:12px;border-radius:6px;text-wrap:balance}
 .jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label:has(input:checked){background:#f8f1e9;border-color:#967663}
 .jw2-field:has(.jw2-time-row){position:relative}
 .jw2-field:has(.jw2-time-row)>.jw2-options{position:absolute;right:0;top:-10px}
-.jw2-field:has(.jw2-time-row)>.jw2-options label{font-size:14px}
+.jw2-field:has(.jw2-time-row)>.jw2-options label{font-size:14px;font-weight:500;color:#55483e}
+.jw2-field:has(.jw2-time-row)>.jw2-options label:has(:checked){font-weight:600;color:var(--jw2-brand)}
 .jw2-field:has(.jw2-time-row)>.jw2-help{font-size:13px}
 .jw2-device-profile{padding:10px 16px 15px;background:#f7f4ef;border-radius:5px}
-.jw2-device-profile :is(p,button){margin:0 0 0 30px;font-size:13px;color:var(--jw2-muted);line-height:1.6}
+.jw2-device-profile :is(p,button){margin:0 0 0 30px;font-size:14px;color:var(--jw2-muted);line-height:1.6;text-wrap:balance}
+.jw2-device-profile label{font-weight:550}
+.jw2-device-profile p{margin-top:-3px}
 .jw2-device-profile button,.jw-edit-date{background:transparent;padding:0;min-height:44px;border:0;color:#83452c;font-size:14px;font-weight:550}
 .jw2-device-profile button{text-decoration:underline;text-underline-offset:4px}
 .jw2-device-profile [role=status]{margin-top:6px;color:#633d2b}
 .jw2-form fieldset:has(.jw2-date-row){position:relative}
 .jw2-form fieldset:has(.jw2-date-row) legend{display:flex;align-items:center;justify-content:space-between;width:100%}
 .jw-edit-date{margin-block:-10px}
-.jw-agree{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.jw-agree a{display:inline-flex;align-items:center;min-height:44px;font-size:13px;flex-shrink:0;text-decoration:underline;text-underline-offset:3px}
+.jw-agree{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 8px}
+.jw-agree label{text-wrap:balance}
+.jw-agree a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
 .jw2-stack>[role=status]{margin:0;color:var(--jw2-warning);font-weight:550}
 .jw2-stack>[role=status]:empty{display:none}
 .jw2-stack button[type=submit]{min-height:54px;font-size:16px;font-weight:600}
@@ -87,6 +107,8 @@ select.jw2-input{
  .jw-entry{padding:0;border:0}
  .jw-more{border-top:1px solid #ded8d0;padding-top:28px}
  .jw2-date-row,.jw2-time-row{gap:7px}
+ .jw2-form .jw2-options{gap:8px}
+ .jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label{padding-inline:10px}
  .jw2-date-row select{padding-inline:10px 21px;background-position:right 7px center;background-size:11px}
  .jw2-device-profile{padding:6px 12px 12px}
  .jw2-form .jw2-options label,.jw2-device-profile label{font-size:14px}
@@ -94,7 +116,8 @@ select.jw2-input{
 @media(max-width:480px){.jw2-form-row{grid-template-columns:1fr;gap:18px}}
 @media(max-width:360px){
  .jw2-date-row select{padding-inline:7px 17px;background-position:right 5px center}
- .jw-agree{display:block}.jw-agree a{margin-left:30px}
+ .jw-agree{column-gap:6px}
+ .jw-agree a{font-size:13px}
  .jw2-form [data-blockers],.jw2-options:has(input[name=focus]){grid-template-columns:1fr}
 }
 
@@ -102,8 +125,9 @@ select.jw2-input{
 .jw-entry :is(input,select,button,[data-person]){scroll-margin-top:42px}
 .jw-entry .jw2-field .jw-error{margin:0}
 .jw-entry .jw-error{font-size:14px;font-weight:500;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
-.jw-entry [aria-invalid=true]:focus-visible{outline:2px solid var(--jw2-warning);outline-offset:2px}
-.jw-entry .jw-agree{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.jw-entry [aria-invalid=true]:focus-visible{outline:2px solid var(--jw2-warning)}
+/* Join the focus outline to the field edge without changing its dimensions. */
+.jw-entry .jw2-input:focus-visible{outline-offset:-1px}
 .jw-entry .jw-agree>.jw-error{grid-column:1/-1;margin:0 0 0 30px}
 .jw-entry .jw-date-help,.jw-entry .jw-choice-note,.jw-range-count{font-size:14px;line-height:1.6;color:#78523a;word-break:keep-all}
 .jw-entry .jw-date-help,.jw-entry .jw-choice-note{margin-top:7px}
@@ -114,7 +138,7 @@ select.jw2-input{
 .jw-entry .jw-person-jump,.jw-entry .jw-profile-swap{min-height:44px;padding:0 0 0 8px;border:none;background:transparent;color:#844027;font-size:14px;font-weight:550}
 .jw-entry .jw-person-jump{position:absolute;right:0;top:-7px}
 .jw-entry [data-person=a]{position:relative}
-.jw-entry [data-person] h2{margin:0;font-size:21px}
+.jw-entry [data-person] h2{margin:0}
 .jw-entry .jw-saved-name{position:relative}
 .jw-entry .jw-profile-swap{position:absolute;right:0;top:-10px}
 .jw-entry .jw-date-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -125,17 +149,23 @@ select.jw2-input{
 .jw-range button:disabled{opacity:.55}
 .jw-entry .jw-range-count{margin-top:calc(8px - var(--jw2-form-gap));color:#685b50}
 .jw-entry .jw-date-range:has(.jw-error)~.jw-range-count{display:none}
-.jw-entry [data-birth-hour],.jw-entry [data-birth-minute]{font-variant-numeric:tabular-nums}
+.jw-entry :is([data-birth-hour],[data-birth-minute],.jw2-date-row select,input[inputmode=numeric],input[type=date]){font-variant-numeric:tabular-nums}
+@media (hover:hover){
+ .jw-entry .jw2-input:enabled:not([aria-invalid=true]):hover,
+ .jw-entry .jw2-calendar-choice button:hover,.jw-entry .jw-range button:enabled:hover,
+ .jw-entry label:hover input[type=checkbox]{border-color:#907363}
+}
 @media (max-width:480px){
  .jw-entry .jw-date-range .jw2-input{padding-inline:8px;min-width:0}
- .jw-entry .jw2-device-profile p,.jw-entry .jw2-device-profile button{font-size:14px}
- .jw-entry .jw-agree a{font-size:14px}
 }
 @media (max-width:360px){
- .jw-entry .jw-agree{display:block}
  .jw-entry .jw-date-range{grid-template-columns:1fr}
  .jw-entry .jw-range{gap:6px}
  .jw-entry .jw-range span{font-size:14px}
+}
+@media (max-width:600px){
+ .jw-entry h2{font-size:18px}
+ .jw-entry .jw-choice-count,.jw-entry .jw-person-jump,.jw-entry .jw-profile-swap,.jw-entry .jw-edit-date{font-size:13px}
 }
 .jw-input .jw-more .jw2-seo-faq>details+p{margin-top:12px;font-size:14px;line-height:1.6;color:#806f61}
 .jw-input .jw-more .jw2-seo-faq>details+p a{display:inline-flex;align-items:center;min-height:44px;color:#71412e;white-space:nowrap}

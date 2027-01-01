@@ -1,6 +1,6 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101c';
+import {copyReport,printReport} from './report-actions.mjs?v=270101d';
 import {workSummary,workSectionExtras,workExtrasText} from './work-money-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101c';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs';
@@ -11,7 +11,7 @@ let busy=false,record=null,id=null,attempt=null;
 const contexts={employee:'직장인',business:'사업자',freelancer:'프리랜서',jobseeker:'취업·이직 준비',student:'학생',general:'직업 공통'};
 function render(r,data){
  const f=document.createDocumentFragment();
- f.append(node('p','정월재 · 일과 재물','jw2-result-label'),node('h1','나의 일과 재물운'));
+ f.append(node('p',contexts[r.context]||contexts.general,'jw2-result-label'),node('h1','나의 일과 재물운'));
  if(r.calculationStatus==='partial')f.append(node('p','일주 중심의 제한된 해석입니다. 월주 기반 해석은 제외했습니다.','jw2-help'));
  const groups=[['선택한 관심 분야',r.sections.filter(x=>x.id.startsWith('focus-'))],['명리에서 보는 일과 재물',r.sections.filter(x=>!x.id.startsWith('focus-')&&!x.evidenceIds.includes('user.context'))],['현재 직업 상황에 맞춘 참고 내용',r.sections.filter(x=>x.evidenceIds.includes('user.context'))]];
  for(const [title,sections] of groups){if(!sections.length)continue;const group=node('section','','jw2-report-section');group.append(node('h2',title));for(const s of sections){const a=node('article','','jw2-work-detail');a.append(node('h3',s.title));for(const p of s.paragraphs)a.append(node('p',p));const extra=workSectionExtras(s,r),guide=node('div','','jw4-action-guide');for(const [label,items,cls] of [['추천 행동',extra.recommended,'recommended'],['피하면 좋은 행동',extra.avoid,'avoid']]){const g=node('div','','jw4-action-group '+cls),ul=node('ul');g.append(node('h3',label));for(const t of items)ul.append(node('li',t));g.append(ul);guide.append(g);}a.append(guide);const detail=node('details','','jw4-reading-analysis');detail.append(node('summary',extra.basisTitle));for(const t of extra.evidence)detail.append(node('p',t));a.append(detail);group.append(a);}f.append(group);}

@@ -370,12 +370,115 @@ function layout(blocks,sets,annual,illustrated){
           const x=left+j*w;
           return strong(month,x,y+33,19,accent)+strong(label,x+49,y+28,12.5)+
             lines[j].map((l,k)=>mono(l,x+49,y+47+16*k,10.8,muted)).join('');
-        }).join(''));
+        }).join(''),{months:focus.map(m=>m[1])});
         i++;continue;
       }
     }
     if(annual && i===10 && style==='basis'){
       fixed(style,29,10,y=>rule(y)+strong(text,left,y+26,11.5),{heading:true});
+      continue;
+    }
+    // Keep a ranked date, its explanation and both scoring notes together.
+    // A short, fixed rank column gives the dates a common left edge.
+    const rank=style==='subtitle' && text.match(/^(\d+위 ·) (.+) (· 택일 \d+)$/u);
+    if(rank && next?.style==='body' && blocks[i+2]?.style==='note' && blocks[i+3]?.style==='note' &&
+        points(rank[1],bold,13)<42 && points(rank[2],bold,13)<measure-140 && points(rank[3],bold,12)<85){
+      const lines=[next,blocks[i+2],blocks[i+3]].map((b,j)=>spread(b.text,j?10:11,measure-46));
+      const h=34+lines[0].length*18+(lines[1].length+lines[2].length)*15.8;
+      fixed(style,h,12,y=>{
+        let out=rule(y)+strong(rank[1],left,y+21,13,accent)+strong(rank[2],left+46,y+21,13)+
+          line(rank[3],right,y+21,12,brand,bold,true);
+        y+=29;
+        for(const [j,group] of lines.entries()){
+          for(const l of group){
+            out+=mono(l,left+46,y+(j?10:11),j?10:11,j?muted:ink);
+            y+=j?15.8:18;
+          }
+          if(!j)y+=2;
+        }
+        return out;
+      },{text});
+      i+=3;continue;
+    }
+    // The daily number, colour and suggestions should read as one compact
+    // sequence, including when a long profile moves them onto the next page.
+    if(style==='subtitle' && text==='행운의 숫자' && next?.style==='fact' &&
+       blocks[i+2]?.style==='body' && /^중심 숫자 /.test(blocks[i+2].text) &&
+       points(next.text,bold,13.5)+points(blocks[i+2].text,regular,10.7)+130<measure){
+      const center=blocks[i+2].text;
+      fixed(style,24,8,y=>strong(text,left,y+16,10.7,muted)+
+        strong(next.text,left+108,y+16,13.5,accent)+line(center,right,y+16,10.7,muted,regular,true),
+        {heading:true});
+      i+=2;continue;
+    }
+    if(style==='subtitle' && next?.style==='subtitle' &&
+       points(text,bold,10.7)<=94 && points(next.text,bold,11.4)<=measure-108){
+      fixed(style,21,3,y=>strong(text,left,y+15,10.7,muted)+strong(next.text,left+108,y+15,11.4),
+        {heading:true});
+      i++;continue;
+    }
+    // Short numbered headings on legacy reports, e.g. 01 followed by a
+    // separate subtitle. Keep full-length headings on two lines if needed.
+    if(style==='label' && /^\d\d(?: · .+)?$/.test(text) && next?.style==='subtitle'){
+      const labelWidth=text.length===2?28:154;
+      if(points(text,bold,10.6)<labelWidth-10 && points(next.text,bold,12.5)<measure-labelWidth){
+        fixed(style,20,13,y=>strong(text,left,y+14,10.6,accent)+strong(next.text,left+labelWidth,y+14,12.5),{heading:true});
+        i++;continue;
+      }
+    }
+    // A six-number draw needs more visual weight than its supporting notes.
+    if(style==='fact' && /^\d+(?: · \d+){5}$/.test(text) && points(text,bold,21)<measure){
+      fixed(style,42,13,y=>rule(y)+strong(text,left,y+30,21,accent));
+      continue;
+    }
+    if(style==='label' && /^오늘의 (?:중심 숫자|행운 번호)$/.test(text) && next?.style==='subtitle' &&
+       points(next.text,bold,13.5)<measure-130){
+      fixed('subtitle',25,15,y=>strong(text,left,y+17,10.8,muted)+strong(next.text,left+124,y+17,13.5),
+        {text:next.text,heading:true});
+      i++;continue;
+    }
+    // The same profile data appears as fact cells in the main chapters and
+    // as labels in the calculation appendix. Align both to four fixed stops.
+    if((style==='fact'||style==='label') && /^[연월일시]주 /.test(text)){
+      const cells=[];
+      for(let j=i;j<blocks.length&&cells.length<4;j++){
+        const match=blocks[j].style===style && blocks[j].text.match(/^([연월일시]주) (\S+)$/);
+        if(!match || points(match[2],bold,11.8)>84)break;
+        cells.push(match);
+      }
+      if(cells.length>1){
+        fixed(style,30,8,y=>rule(y)+cells.map(([,key,value],j)=>{
+          const x=left+measure/4*j;
+          return mono(key,x,y+20,10.2,muted)+strong(value,x+26,y+20,11.8,brand);
+        }).join(''),{heading:next?.style==='label' || blocks[i+cells.length]?.style==='body'});
+        i+=cells.length-1;continue;
+      }
+    }
+    // Separate names from values in the opening profile summaries. Never
+    // truncate a set of conditions; wrap to the width of its own column.
+    if(style==='fact' && i<7){
+      const cells=[];
+      for(let j=i;j<blocks.length && cells.length<3;j++){
+        const match=blocks[j].style==='fact' && blocks[j].text.match(/^(나의 관점|상대방의 관점|일지의 관계|고민 분야|현재 상황|고려 조건|관심 분야|확인된 사주 기둥|일주) (.+)$/);
+        if(!match)break;
+        cells.push(match);
+      }
+      if(cells.length>=2){
+        const w=measure/cells.length;
+        const values=cells.map(c=>wrap(c[2],bold,(w-13)*em/12.6));
+        const h=28+Math.max(...values.map(l=>l.length))*17;
+        fixed(style,h,14,y=>rule(y)+cells.map(([,key],j)=>{
+          const x=left+j*w;
+          return mono(key,x,y+18,10.2,muted)+values[j].map((v,k)=>strong(v,x,y+37+k*17,12.6,brand)).join('');
+        }).join(''));
+        i+=cells.length-1;continue;
+      }
+    }
+    // A single line of birth or keyword metadata is subordinate to the
+    // profile introduction. It does not need another separator.
+    if(style==='fact' && i<7 && next?.style!=='fact' && prev?.style!=='fact' &&
+       points(text,regular,10.6)<=measure){
+      fixed(style,16,6,y=>mono(text,left,y+11,10.6,muted));
       continue;
     }
     if(style==='fact'){
@@ -392,7 +495,19 @@ function layout(blocks,sets,annual,illustrated){
       }
       if(row.length){
         if(paired && row.length>3 && blocks[i+step*row.length]?.style==='fact')row.length=3;
-        const h=paired?45:27,w=measure/row.length;
+        const w=measure/row.length;
+        const scores=paired && row.map(([a])=>a.match(/^(\S+) (\d+)( \/ \d+)?$/));
+        if(scores && scores.every(m=>m && points(m[2],bold,14)+points(m[3]||'',regular,10)<w-12)){
+          fixed(style,61,10,y=>rule(y)+row.map(([,note],j)=>{
+            const x=left+j*w;
+            const [,label,value,unit]=scores[j];
+            return mono(label,x,y+17,10.2,muted)+strong(value,x,y+36,14,j?ink:accent)+
+              mono(unit||'',x+points(value,bold,14)+2,y+36,10,muted)+
+              mono(note,x,y+53,10,muted);
+          }).join(''));
+          i+=row.length*step-1;continue;
+        }
+        const h=paired?45:27;
         fixed(style,h,9,y=>rule(y)+row.map(([a,b],j)=>{
           const x=left+j*w;
           return strong(a,x,y+19,11.2,brand)+(b?mono(b,x,y+35,10,muted):'');
@@ -400,22 +515,18 @@ function layout(blocks,sets,annual,illustrated){
         i+=row.length*step-1;continue;
       }
     }
-    if(style==='subtitle' && next?.style==='subtitle' &&
-       points(text,bold,11)<=108 && points(next.text,bold,11.2)<=measure-135){
-      fixed(style,21,4,y=>strong(text,left,y+15,10.5,muted)+strong(next.text,left+121,y+15,11.2));
-      i++;continue;
-    }
     const newMonth=annual && style==='chapter' && monthHeading.test(text);
     if(newMonth)monthly=true;
     if(monthly && style==='basis' && text==='해석 범위와 참고 사항'){
       monthly=false;
       // The final spread is also an index. Destinations are filled in after pagination.
-      fixed('index',355,0,()=>'',{pageBreak:true,text:'차례'});
+      fixed('index',382,0,()=>'',{pageBreak:true,text:'차례'});
     }
     const section=style==='chapter' && next?.style==='chapter';
     const hasLabel=style==='chapter' && ['chapter','label'].includes(prev?.style);
     const chapter=style==='chapter'&&!section&&!hasLabel;
-    const [size,leading,gap,color,heavy]=monthly&&monthStyles[style]||styles[section?'label':style];
+    const intro=!annual && style==='chapter' && hasLabel && i===3;
+    const [size,leading,gap,color,heavy]=intro?[19,26,5,ink,true]:monthly&&monthStyles[style]||styles[section?'label':style];
     const set=sets[Number(heavy)],indent=style==='item'?12:0;
     const lines=wrap(text,set,(measure-indent)*em/size);
     if(!lines.length)continue;
@@ -461,6 +572,11 @@ function minimum(runs,index){
     const r=runs[j];
     if(j>index)h+=r.gap;
     if(r.heading){h+=r.h;continue;}
+    if(r.style==='note' && runs[j+1]?.style==='note' && runs[j-1]?.style==='basis'){
+      const following=runs[j+1];
+      const pair=r.h+following.gap+following.h;
+      if(pair<=105)return h+pair;
+    }
     if(r.style==='item'){
       let list=0;
       for(let k=j;runs[k]?.style==='item'&&list<=104;k++){
@@ -498,9 +614,13 @@ function paginate(runs,spacing=1,shorten=-1){
       if(first<r.lines.length)next();
     }
   }
-  if(plan.length>1 && y<top+190 && spacing===1 && shorten<0){
+  if(plan.length>1 && y<top+275 && spacing===1 && shorten<0){
     const compact=paginate(runs,0.78);
-    if(compact.length<plan.length)return compact;
+    if(compact.length<plan.length){
+      const relaxed=paginate(runs,0.9);
+      return relaxed.length===compact.length?relaxed:compact;
+    }
+    if(y>=top+190)return plan;
     const balanced=paginate(runs,1,plan.length-1);
     if(balanced.length===plan.length)return balanced;
   }
@@ -535,7 +655,7 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
   const art=annual&&image?.[0]===255&&image[1]===216;
   if(art)objects.push('/Moon '+pdf.stream(image,'/Type /XObject /Subtype /Image /Width 1760 /Height 784 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode'));
   check(signal);
-  const pages=[],entries=[],links=[],runs=layout(blocks,sets,annual,art);
+  const pages=[],entries=[],links=[],featured=[],runs=layout(blocks,sets,annual,art);
   const bookmark=runs.some(r=>r.style==='chapter')?'chapter':'subtitle';
   let start=performance.now();
   for(const parts of paginate(runs)){
@@ -545,6 +665,11 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
         entries.push({text:r.text,page:pages.length,y});
       }
       if(r.style==='index')entries.push({text:r.text,y,page:pages.length});
+      if(r.months){
+        const w=measure/r.months.length;
+        r.months.forEach((month,i)=>featured.push({month,from:pages.length,
+          rect:[left+i*w,height-y-r.h,left+(i+1)*w,height-y]}));
+      }
       body+=r.draw(y,first,last);
       if(performance.now()-start>8){await pause();check(signal);start=performance.now();}
     }
@@ -557,17 +682,22 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
     const from=directory.page;
     let index=line('차례',left,top+20,20,ink,sets[1]);
     const topics=entries.filter(e=>e!==directory);
-    const rows=Math.ceil(topics.length/2),width=(measure-32)/2;
+    // One unbroken column for January through December. The other column
+    // contains the overview and life areas, in their original reading order.
+    const split=topics.findIndex(e=>monthHeading.test(e.text));
+    const rows=split>0?split:Math.ceil(topics.length/2),width=(measure-32)/2;
+    const pitch=Math.min(27,324/Math.max(rows,topics.length-rows));
     for(const [j,destination] of topics.entries()){
-      const x=left+Math.floor(j/rows)*(width+32),y=top+44+(j%rows)*27;
+      const second=j>=rows;
+      const x=second?left+width+32:left,y=top+44+(second?j-rows:j)*pitch;
       const size=Math.min(10.8,(width-25)/points(destination.text,sets[0],1));
       index+=rule(y,x,x+width)+line(destination.text,x,y+17.5,size,ink,sets[0])+
         line(folio(destination.page+1),x+width,y+17.5,10,accent,sets[0],true);
-      links.push({from,rect:[x,height-y-27,x+width,height-y],to:destination.page,y:destination.y});
+      links.push({from,rect:[x,height-y-pitch,x+width,height-y],to:destination.page,y:destination.y});
     }
     pages[from]=index+pages[from];
   }
-  return pdf.finish(pages.map((body,i)=>{
+  const streams=pages.map((body,i)=>{
     const scale=(i?20:27)/252.79;
     const seal=pack?'q 0.329 0.227 0.227 rg '+scale+' 0 0 '+(-scale)+' '+left+' '+(height-43+scale*123.03)+' cm /Seal Do Q\n':'';
     const logo=seal+line('정월재',left+(pack?(i?26:35):0),i?47:48,i?11.5:14.5,'0.329 0.227 0.227',sets[1]);
@@ -580,7 +710,13 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
     return pdf.stream(logo+running+body+rule(787)+jump+
       line('jungwoljae.com',left,806,9,muted,sets[0])+
       line(folio(i+1)+' / '+folio(pages.length),right,806,9.4,brand,sets[0],true));
-  }),fonts,entries,objects,links);
+  });
+  // Use chapter destinations rather than assuming a fixed page number.
+  for(const {month,from,rect} of featured){
+    const chapter=entries.find(e=>e.text.startsWith(month+' · '));
+    if(chapter)links.push({from,rect,to:chapter.page,y:chapter.y});
+  }
+  return pdf.finish(streams,fonts,entries,objects,links);
 }
 
 if(typeof WorkerGlobalScope!=='undefined' && globalThis instanceof WorkerGlobalScope){

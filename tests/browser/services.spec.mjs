@@ -199,6 +199,7 @@ test('homepage keeps aligned responsive columns and opens the service menu',asyn
  }
  expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(viewport>960?4:2);
  await page.locator('.jw-menu summary').click();
+ await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:false})));
  await expect(page.locator('.jw-menu a[href="./annual.html"]')).toBeVisible();
  await page.keyboard.press('Escape');
  await expect(page.locator('.jw-menu nav')).toBeHidden();
@@ -593,5 +594,38 @@ test('monthly bookmark restores the selected month and fallback share only copie
  const text=await page.evaluate(()=>window.qaClip);
  expect(text).toContain('10월 생활 점검');
  expect(text).not.toMatch(/내 갈피|갈피 표시|저장·공유|맨 위로/);
+ await width(page);
+});
+
+test('brand type and alignment remain stable across cards, questions and long dates',async({page})=>{
+ await page.goto('/');
+ const brand=page.locator('.jw2-brand img');
+ await expect(brand).toHaveAttribute('src','./logo.svg');
+ await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.jw2-brand img').decode()});
+ const faces=await page.locator('header, .jw2-home-copy h1, .jw-home h3, .jw-day-lunar, .jw2-seo-faq summary, .jw4-footer-bottom').evaluateAll(nodes=>nodes.map(el=>{
+   const s=getComputedStyle(el);
+   return [s.fontFamily,parseFloat(s.letterSpacing)/parseFloat(s.fontSize)];
+ }));
+ for(const [family,tracking] of faces){expect(family).toContain('Pretendard Variable');expect(tracking).toBeCloseTo(-0.03,4);}
+ const before=await brand.boundingBox();
+ await page.locator('[data-open-finder]').click();
+ await expect(page.locator('#fortune-finder')).toBeVisible();
+ expect((await brand.boundingBox()).x).toBeCloseTo(before.x,0);
+ await page.locator('[data-finder-close]').click();
+ await page.locator('[data-day="1"]').click();
+ const geometry=await page.evaluate(()=>{
+  document.querySelector('[data-date]').textContent='12월 31일';
+  document.querySelector('[data-week]').textContent='목요일';
+  document.querySelector('[data-lunar]').textContent='음력 윤11월 30일 · 경진일';
+  const box=selector=>document.querySelector(selector).getBoundingClientRect();
+  const daily=box('[data-day-link]'),annual=box('.jw-cover .jw2-button');
+  const links=box('.jw-home-notes .jw-search-links a:last-child'),answers=box('.jw-home-notes details:last-child');
+  return {gap:daily.left-Math.max(box('.jw-day-lunar').right,box('.jw-day h2').right),
+    offset:Math.abs(daily.bottom-annual.bottom),list:Math.abs(links.bottom-answers.bottom)};
+ });
+ if(page.viewportSize().width>700){
+  expect(geometry.offset).toBeLessThan(1.5);
+  expect(geometry.list).toBeLessThan(1.5);
+ }else expect(geometry.gap).toBeGreaterThan(5);
  await width(page);
 });

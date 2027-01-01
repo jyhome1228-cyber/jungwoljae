@@ -1,6 +1,6 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101c';
-import {pairSummary,pairSectionExtras,pairExtrasText} from './compatibility-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101c';
+import {copyReport,printReport} from './report-actions.mjs?v=270101d';
+import {pairSummary,pairSectionExtras,pairExtrasText} from './compatibility-extras.mjs?v=270101d';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateCompatibilityReport,compatibilityToText} from './compatibility-report.mjs?v=270101';
@@ -10,7 +10,7 @@ let busy=false,record=null,id=null,attempt=null;
 function render(r,a,b){
  const summary=pairSummary(r);
  const f=document.createDocumentFragment();
- f.append(node('p','정월재 · 사주 궁합','jw2-result-label'),node('h1','사주 궁합'));
+ f.append(node('p',a.natal.day+'일주 · '+b.natal.day+'일주','jw2-result-label'),node('h1','사주 궁합'));
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));const extra=pairSectionExtras(s,r),guide=node('div','','jw4-action-guide');for(const [label,items,cls] of [['추천 행동',extra.recommended,'recommended'],['피하면 좋은 행동',extra.avoid,'avoid']]){const group=node('div','','jw4-action-group '+cls),ul=node('ul');group.append(node('h3',label));for(const t of items)ul.append(node('li',t));group.append(ul);guide.append(group);}section.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const t of extra.evidence)analysis.append(node('p',t));section.append(analysis);f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','궁합 풀이 안내'));for(const p of [...r.limitations,'출생지역에 따른 시각 보정은 적용하지 않습니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
  upgradeReport(f,{kind:'pair',profile:a,options:{other:b},title:'두 사람의 일주 · '+a.natal.day+' · '+b.natal.day,summary:summary.headline,facts:[['나의 관점',summary.a],['상대방의 관점',summary.b],['일지의 관계',summary.relations.join(' · ')||'주요 관계 없음']]});
