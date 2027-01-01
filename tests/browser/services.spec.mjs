@@ -9,6 +9,18 @@ test.beforeEach(async({page})=>{
  });
 });
 async function width(page){expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);}
+// Check the actual content edges, including the sticky header, on every viewport.
+async function alignedFrame(page,...selectors){
+ const viewport=await page.evaluate(()=>document.documentElement.clientWidth);
+ const gutter=viewport<=360?16:viewport<=700?20:viewport<=880?24:32;
+ const expected=Math.min(848,viewport-2*gutter);
+ for(const selector of ['.jw2-header-inner',...selectors,'.jw2-footer .jw2-shell']){
+  const box=await page.locator(selector).boundingBox();
+  expect(box,selector).not.toBeNull();
+  expect(box.width,selector).toBeCloseTo(expected,0);
+  expect(box.x,selector).toBeCloseTo((viewport-expected)/2,0);
+ }
+}
 async function profile(root,attr='name'){
  const f=n=>root.locator('['+attr+'="'+n+'"]');
  await f('name').fill('QA synthetic');
@@ -26,6 +38,7 @@ for(const [input,result] of services)test(input+' input to output',async({page})
  await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
  await expect(page.locator('[data-report]')).toBeVisible();await expect(page.locator('[data-report]')).not.toBeEmpty();
  await expect(page.locator('[data-save],[data-save-reading]')).toHaveCount(0);
+ await alignedFrame(page,'main.jw2-reading','.jw-chapter-index');
  if(input==='fortune'||input==='tomorrow'){
   await expect(page.locator('.jw4-index-row')).toHaveCount(5);
   await expect(page.locator('.jw4-lucky-ball')).toHaveCount(6);
@@ -145,14 +158,12 @@ for(const [input] of services)test(input+' shared control geometry and tablet wi
   const fields=[...node.querySelectorAll('.jw2-input:not([type=checkbox]):not([type=radio]),.jw2-calendar-choice button')].filter(visible);
   const buttons=[...node.querySelectorAll('.jw2-form-tools button,button[type=submit]')].filter(visible);
   const sizes=els=>els.map(e=>({height:e.getBoundingClientRect().height,radius:getComputedStyle(e).borderTopLeftRadius,font:getComputedStyle(e).fontSize}));
-  const main=node.closest('main'),box=main.getBoundingClientRect();
-  return {fields:sizes(fields),buttons:sizes(buttons),width:box.width,left:box.left,right:innerWidth-box.right,viewport:innerWidth};
+  return {fields:sizes(fields),buttons:sizes(buttons)};
  });
  expect(metrics.fields.length).toBeGreaterThan(0);
- for(const field of metrics.fields){expect([44,50]).toContain(Math.round(field.height));expect(['6px']).toContain(field.radius);expect(['15px','16px']).toContain(field.font);}
- for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('6px');}
- if(metrics.viewport>=744)expect(metrics.width).toBeCloseTo(metrics.viewport<=900?680:Math.min(1056,metrics.viewport-64),0);
- expect(Math.abs(metrics.left-metrics.right)).toBeLessThan(2);
+ for(const field of metrics.fields){expect([44,50]).toContain(Math.round(field.height));expect(field.radius).toBe('8px');expect(['15px','16px']).toContain(field.font);}
+ for(const button of metrics.buttons){expect(button.height).toBeGreaterThanOrEqual(52);expect(button.radius).toBe('8px');}
+ await alignedFrame(page,'main.jw-input');
  await width(page);
 });
 
@@ -161,6 +172,7 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
  await page.goto('/'+input+'.html');
  const form=page.locator('main form');
  await expect(form.locator('[data-calendar-choice=solar]')).toBeVisible();
+ await alignedFrame(page,'main.jw-input');
  await profile(form);
  await form.locator('[name=birthTimeUnknown]').uncheck();
  await form.locator('[data-birth-hour]').selectOption('14');
@@ -184,6 +196,7 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
  }else{
   await form.locator('[type=submit]').click();
   await expect(page.locator('[data-quick-result]')).toBeVisible({timeout:25000});
+  await alignedFrame(page,'[data-quick-result]');
   const result=page.locator('[data-quick-result-body]');
   await expect(result).not.toBeEmpty();
   if(input==='lucky-number'){
@@ -204,12 +217,12 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
 test('homepage keeps aligned responsive columns and opens the service menu',async({page})=>{
  await page.goto('/');await width(page);
  const viewport=page.viewportSize().width;
- for(const selector of ['.jw2-home-hero','.jw2-header-inner','#services','.jw2-footer .jw2-shell']){
-  const b=await page.locator(selector).boundingBox();
-  if(viewport>=820)expect(b.width).toBeCloseTo(Math.min(viewport-64,1184),0);
-  expect(Math.abs(b.x-(viewport-b.x-b.width))).toBeLessThan(2);
+ await alignedFrame(page,'.jw2-home-hero','#services','.jw2-home-secondary','.jw-home-notes');
+ expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(viewport>700?4:2);
+ for(const selector of ['.jw-cover','.jw-day','.jw2-feature>div','.jw-find']){
+  const r=await page.locator(selector).first().evaluate(e=>parseFloat(getComputedStyle(e).borderTopLeftRadius));
+  expect(r,selector).toBeGreaterThanOrEqual(8);
  }
- expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(viewport>960?4:2);
  await page.locator('.jw-menu summary').click();
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:false})));
  await expect(page.locator('.jw-menu a[href="./annual.html"]')).toBeVisible();
@@ -589,6 +602,8 @@ test('monthly bookmark restores the selected month and fallback share only copie
  await form.locator('[type=submit]').click();
  await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
  const menu=page.locator('.jw-chapter-index select'),mark=page.locator('.jw-reader-mark');
+ await expect(page.locator('.jw-reader-caption')).toBeVisible();
+ await expect(page.locator('.jw-reader-current')).toBeHidden();
  await menu.selectOption({label:'월별 운세'});
  await page.locator('#annual-tab-10').click();
  await mark.click();

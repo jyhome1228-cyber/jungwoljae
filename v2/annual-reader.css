@@ -155,17 +155,24 @@
   [data-annual-result] .annual-chapter>summary:hover {color:var(--annual-accent)}
 }
 @media screen {
-  [data-annual-result] .annual-month:not(.is-current) {display:none}
+  [data-annual-result] .annual-focus {margin:0 var(--jw2-inset)}
+  [data-annual-result] .annual-focus-row:first-child {padding-top:4px}
+  [data-annual-result] .annual-focus-basis summary {min-height:44px;padding-block:8px}
+  [data-annual-result] [data-report] .annual-topics.jw4-service-card {padding-bottom:clamp(6px,calc(var(--jw2-inset) - 16px),12px)}
+  [data-annual-result] [data-report] .annual-tabs {
+    margin:16px 0 24px;border-radius:var(--jw2-radius);overflow:hidden
+  }
+  [data-annual-result] [data-report] .jw4-month-plan>h2{margin-bottom:8px}
+  [data-annual-result] [data-report] .annual-month:not(.is-current) {display:none}
   [data-annual-result] [data-report] .annual-month>h3 {font:650 19px/1.5 var(--jw2-sans);margin-bottom:6px;text-wrap:balance}
   [data-annual-result] [data-report] .annual-month>p.jw2-help {font-size:14px;line-height:1.65;margin:0 0 14px;font-variant-numeric:tabular-nums}
-  [data-annual-result] [data-report] .annual-chapter>summary{font-size:17px;font-weight:630}
+  [data-annual-result] [data-report] .annual-chapter>summary{font-size:var(--jw2-subheading);font-weight:600}
   [data-annual-result] [data-report] .annual-focus-basis[open] p{max-width:43em;padding:0 0 4px;text-wrap:pretty}
   [data-annual-result] [data-report] .annual-plan[open]>summary{padding-bottom:9px}
   [data-annual-result] [data-report] .annual-plan[open] p.jw2-help{font-size:14px;margin-top:8px}
   [data-annual-result] [data-report] .annual-month>p+p:not(.jw2-help),
   [data-annual-result] [data-report] .annual-chapter>p+p:not(.jw2-help) {margin-top:10px}
   [data-annual-result] [data-report] .annual-plan summary {font-size:15px}
-  [data-annual-result] [data-report] .jw4-reading-analysis {border-radius:4px}
 }
 @media screen and (max-width:540px) {
   [data-annual-result] [data-report] .jw4-fact {padding-inline:4px;text-align:center}
@@ -178,7 +185,6 @@
   [data-annual-result] .annual-focus-row b {grid-row:span 2}
   [data-annual-result] [data-report] .annual-month>h3 {font-size:18px}
   [data-annual-result] [data-report] .annual-month>p.jw2-help{font-size:13px}
-  [data-annual-result] [data-report] .annual-chapter>summary{font-size:16px}
   [data-annual-result] .annual-focus-row span {font-size:14px;color:#665448}
   [data-annual-result] .annual-focus-row strong{font-size:15px}
 }

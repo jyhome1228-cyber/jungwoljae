@@ -70,26 +70,30 @@ body[data-jw3-report] [data-relationship-result] .relationship-core-card{backgro
 
 /* Legacy reports: current shared result scale, without changing calculation or print layout. */
 @media screen{
- body[data-jw3-report] .jw2-header .jw2-header-inner,body[data-jw3-report] .jw2-footer>.jw2-shell{max-width:720px}
- body[data-jw3-report] :is(.result-container,.relationship-result-container){width:calc(100% - 2 * var(--jw2-gutter,32px));max-width:720px}
+ body[data-jw3-report] :is(.result-container,.relationship-result-container){width:calc(100% - 2 * var(--jw2-gutter,32px));max-width:var(--jw2-shell)}
  body[data-jw3-report] :is(.result-main,.relationship-result-main) :is(h1,h2,h3,p,li,strong,summary){word-break:keep-all;overflow-wrap:anywhere;white-space:normal}
- body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:28px!important;line-height:1.4!important;font-weight:700}
- body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:21px!important;line-height:1.45!important}
- body[data-jw3-report] :is(.result-main,.relationship-result-main) h3{font-size:17px!important}
+ body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:var(--jw2-title)!important;line-height:1.4!important;font-weight:700}
+ body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:var(--jw2-heading)!important;line-height:1.45!important}
+ body[data-jw3-report] :is(.result-main,.relationship-result-main) h3{font-size:var(--jw2-subheading)!important}
  body[data-jw3-report] :is(.element-cards,.life-grid,.relationship-condition-grid,.relationship-guide-grid)>*{min-width:0;padding:16px!important;border:1px solid #E8E2DA!important;border-radius:10px!important;background:#FAF9F7!important}
- body[data-jw3-report] :is(.report-section,.relationship-report) details{border-radius:8px;border:1px solid #E8E2DA;background:#F8F6F3;padding:0 14px;min-width:0}
+ body[data-jw3-report] main :is(.report-section,.relationship-report):not(.result-hero,.relationship-hero){
+   margin:0 0 var(--reading-gap)!important;padding:var(--jw2-inset)!important;
+   background:var(--jw2-surface)!important;border:1px solid var(--reading-line)!important;border-radius:var(--jw2-card-radius)!important
+ }
+ body[data-jw3-report] main .flow-chain span{border-radius:var(--jw2-radius)!important}
+ body[data-jw3-report] :is(.report-section,.relationship-report) details{border-radius:var(--jw2-radius);border:1px solid #E8E2DA;background:#F8F6F3;padding:0 14px;min-width:0}
  body[data-jw3-report] :is(.report-section,.relationship-report) details[open]{padding-bottom:14px}
  body[data-jw3-report] :is(.report-section,.relationship-report) details summary{min-height:48px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none;color:#543A3A;font-size:14px;font-weight:600;line-height:1.5}
  body[data-jw3-report] :is(.report-section,.relationship-report) details summary::-webkit-details-marker{display:none}
  body[data-jw3-report] :is(.report-section,.relationship-report) details summary:after{content:"";width:8px;height:8px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);flex-shrink:0;margin-right:3px}
  body[data-jw3-report] :is(.report-section,.relationship-report) details[open] summary:after{transform:rotate(225deg)}
  body[data-jw3-report] :is(.report-section,.relationship-report) details p{font-size:14px!important;line-height:1.75!important;color:#655C56!important}
- body[data-jw3-report] :is(.result-button,.relationship-button){min-height:48px!important;border-radius:4px!important;font-size:15px!important;white-space:normal;max-width:100%}
+ body[data-jw3-report] :is(.result-button,.relationship-button){min-height:48px!important;border-radius:var(--jw2-radius)!important;font-size:15px!important;white-space:normal;max-width:100%}
  body[data-jw3-report] :is(.result-button,.relationship-button)[data-pdf]{background:#49342d!important;color:#fff!important;border-color:#49342d!important}
  body[data-jw3-report] :is(.action-buttons,.relationship-action-buttons){display:flex;flex-wrap:wrap;gap:10px}
  body[data-jw2-legacy] .quick-result{margin-top:24px;scroll-margin-top:20px}
  body[data-jw2-legacy] .quick-result-head{display:block;padding-bottom:16px}
- body[data-jw2-legacy] .quick-result-head h2{font-size:21px!important;line-height:1.45!important;letter-spacing:-.03em}
+ body[data-jw2-legacy] .quick-result-head h2{font-size:var(--jw2-heading)!important;line-height:1.45!important;letter-spacing:-.03em}
  body[data-jw2-legacy] .quick-result-head p{max-width:none;text-align:left;font-size:15px!important;margin-top:8px!important;color:#655C56!important}
  body[data-jw2-legacy] .quick-result-body{padding-top:18px;min-width:0}
  body[data-jw2-legacy] .quick-result :is(.quick-card,.date-row,.quick-note){background:#FAF9F7!important;border-radius:10px!important}
@@ -104,11 +108,11 @@ body[data-jw3-report] [data-relationship-result] .relationship-core-card{backgro
 }
 @media screen and (max-width:600px){
  body[data-jw3-report] :is(.result-container,.relationship-result-container){width:calc(100% - 2 * var(--jw2-gutter,20px))}
- body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:25px!important}
- body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:19px!important}
- body[data-jw3-report] :is(.result-main,.relationship-result-main) p:not(.section-label):not(.relationship-label):not(.relationship-kicker){font-size:15px!important}
+ body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:var(--jw2-title)!important}
+ body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:var(--jw2-heading)!important}
+ body[data-jw3-report] :is(.result-main,.relationship-result-main) p:not(.section-label):not(.relationship-label):not(.relationship-kicker){font-size:var(--jw2-body)!important}
  body[data-jw3-report] :is(.report-section,.relationship-report) details p{font-size:13px!important}
- body[data-jw2-legacy] .quick-result-head h2{font-size:19px!important}
+ body[data-jw2-legacy] .quick-result-head h2{font-size:var(--jw2-heading)!important}
  body[data-jw2-legacy] .quick-result .date-row{grid-template-columns:30px minmax(0,1fr);gap:8px}
  body[data-jw2-legacy] .quick-result .date-row .score{grid-column:2}
  body[data-jw2-legacy] .quick-result .number-set{gap:6px!important}
@@ -120,13 +124,16 @@ body[data-jw3-report] [data-relationship-result] .relationship-core-card{backgro
 body[data-jw3-report] main :is(p,span,strong,summary,button,a,h1,h2,h3){letter-spacing:-.03em!important}
 @media screen{
  body[data-jw3-report] main :is(.report-section,.relationship-report) :is(h2,h3){font-weight:670}
+ /* Four short observations form two balanced pairs, then a single column on phones. */
+ body[data-jw3-report] main .relationship-core-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))!important}
  body[data-jw3-report] main .relationship-core-grid .relationship-core-card>span{font-size:13px!important;font-weight:550;line-height:1.5!important;color:#795443;margin-bottom:4px}
  body[data-jw3-report] main .relationship-core-card>strong{margin-bottom:6px;font-weight:650}
- body[data-jw3-report] main :is(.relationship-core-grid,.element-cards,.relationship-condition-grid,.relationship-guide-grid)>article{border:0!important;border-radius:2px!important;background:#f8f6f1!important}
+ body[data-jw3-report] main .relationship-core-grid>.relationship-core-card,
+ body[data-jw3-report] main :is(.element-cards,.relationship-condition-grid,.relationship-guide-grid)>article{border:0!important;border-radius:var(--jw2-radius)!important;background:#f8f6f1!important}
 }
 
 @media screen{
- body[data-jw3-report] main :is(.relationship-report,.report-section) details{border-radius:4px;box-shadow:none}
+ body[data-jw3-report] main :is(.relationship-report,.report-section) details{box-shadow:none}
  body[data-jw3-report] main :is(.relationship-report,.report-section) details[open] summary{margin-bottom:6px}
  body[data-jw3-report] main :is(.relationship-report,.report-section) details p+p{margin-top:8px!important}
  body[data-jw3-report] main :is(.relationship-report,.report-section) h2{text-wrap:balance}

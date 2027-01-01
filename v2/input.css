@@ -1,22 +1,22 @@
 /* One entry form shared by every reading, including comparison and date tools. */
 .jw-input{
- --jw2-form:1056px;--jw2-form-gap:20px;--jw2-radius:6px;--jw2-control:50px;
- display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
- column-gap:clamp(40px,7vw,112px);align-items:start;
+ --jw2-form-gap:20px;--jw2-control:50px;
+ display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+ column-gap:32px;align-items:start;padding-top:32px;
 }
 .jw-input>*{min-width:0}
-.jw2-form-header{position:sticky;top:110px;grid-column:1;grid-row:1/3}
-.jw2-form-header img{width:100%;aspect-ratio:1.34;height:auto;object-fit:cover}
+.jw2-form-header{grid-column:1;grid-row:1;align-self:stretch}
+.jw2-form-header img{display:block;width:100%;aspect-ratio:1.4;height:auto;object-fit:cover;border-radius:var(--jw2-panel-radius)}
 .jw2-form-header>div{min-width:0;padding-top:24px}
-.jw2-form-header h1{font-size:31px;line-height:1.32;font-weight:670;text-wrap:balance}
-.jw2-form-header p{margin-top:10px;font-size:16px;line-height:1.7;color:#544d47;text-wrap:balance}
+.jw2-form-header h1{font-size:var(--jw2-title);line-height:1.32;font-weight:670;text-wrap:balance}
+.jw2-form-header p{margin-top:10px;font-size:var(--jw2-body);line-height:1.7;color:#544d47;text-wrap:balance}
 .jw2-form-header [data-jw2-date]{min-height:22px;margin:0 0 6px;font-variant-numeric:tabular-nums}
-.jw2-form-header :is(.jw-benefits,[data-jw2-date]){font-size:14px;color:var(--jw2-accent);font-weight:550}
-.jw-entry,.jw-more{grid-column:2}
-.jw-entry{background:white;border:1px solid #e7e1d7;padding:clamp(22px,2.5vw,40px)}
-.jw-more{margin-top:40px}.jw-more:empty{display:none}
+.jw2-form-header :is(.jw-benefits,[data-jw2-date]){font-size:var(--jw2-meta);color:var(--jw2-accent);font-weight:550}
+.jw-entry{grid-column:2;background:var(--jw2-surface);border:1px solid #e7e1d7;padding:var(--jw2-inset);border-radius:var(--jw2-panel-radius)}
+.jw-more{grid-column:1/-1;margin-top:40px}.jw-more:empty{display:none}
 .jw-more .jw-search-links{margin:32px 0 0;max-width:none;width:100%}
-.jw-entry h2{font-size:20px;font-weight:650;line-height:1.4}
+.jw-input .jw-more .jw-search-links h2{font-size:var(--jw2-heading);font-weight:650;line-height:1.5}
+.jw-entry h2{font-size:var(--jw2-heading);font-weight:650;line-height:1.4}
 .jw2-stack,.jw2-stack [data-person]{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--jw2-form-gap)}
 .jw2-stack [data-person]+[data-person],.jw2-stack>h2:not(:first-child){border-top:1px solid #dcd2c7;padding-top:26px;margin-top:6px}
 .jw2-form fieldset{padding:0;margin:0;min-width:0;border:none}
@@ -26,7 +26,7 @@
 .jw2-form-row,.jw2-date-row,.jw2-time-row,.jw2-calendar-choice{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .jw2-date-row{grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr))}
 .jw2-input,.jw2-calendar-choice button{
- width:100%;min-width:0;height:50px;min-height:50px;background:white;line-height:1.4;font-size:16px;
+ width:100%;min-width:0;height:var(--jw2-control);min-height:var(--jw2-control);background:white;line-height:1.4;font-size:var(--jw2-body);
  color:#382e29;border:1px solid #d6cfc4;border-radius:var(--jw2-radius);padding:10px 13px;
 }
 .jw-entry .jw2-input::placeholder{color:#70675f;opacity:1}
@@ -63,14 +63,14 @@ select.jw2-input{
  .jw-entry input[type=checkbox][aria-invalid=true]{border-color:var(--jw2-warning)}
 }
 .jw2-options:has(input[name=focus]),.jw2-form [data-blockers]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label{align-content:center;border:1px solid #dcd4cb;padding-inline:12px;border-radius:6px;text-wrap:balance}
+.jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label{align-content:center;border:1px solid #dcd4cb;padding-inline:12px;border-radius:var(--jw2-radius);text-wrap:balance}
 .jw2-form :is(.jw2-options:has(input[name=focus]),[data-blockers]) label:has(input:checked){background:#f8f1e9;border-color:#967663}
 .jw2-field:has(.jw2-time-row){position:relative}
 .jw2-field:has(.jw2-time-row)>.jw2-options{position:absolute;right:0;top:-10px}
 .jw2-field:has(.jw2-time-row)>.jw2-options label{font-size:14px;font-weight:500;color:#55483e}
 .jw2-field:has(.jw2-time-row)>.jw2-options label:has(:checked){font-weight:600;color:var(--jw2-brand)}
 .jw2-field:has(.jw2-time-row)>.jw2-help{font-size:13px}
-.jw2-device-profile{padding:10px 16px 15px;background:#f7f4ef;border-radius:5px}
+.jw2-device-profile{padding:10px 16px 15px;background:#f7f4ef;border-radius:var(--jw2-card-radius)}
 .jw2-device-profile :is(p,button){margin:0 0 0 30px;font-size:14px;color:var(--jw2-muted);line-height:1.6;text-wrap:balance}
 .jw2-device-profile label{font-weight:550}
 .jw2-device-profile p{margin-top:-3px}
@@ -88,23 +88,33 @@ select.jw2-input{
 .jw2-stack button[type=submit]{min-height:54px;font-size:16px;font-weight:600}
 .jw-error{font-size:14px;color:var(--jw2-warning);margin-top:6px}
 .jw2-form [aria-invalid=true]{scroll-margin-block:110px}
-@media(max-width:900px){
- .jw-input{--jw2-form:680px;display:block;padding-top:32px}
- .jw2-form-header{position:static;display:flex;align-items:center;gap:24px;margin-bottom:26px}
+/* Pin only the copy inside the first row, so it stops before the FAQ and results. */
+@media(min-width:744px){
+ .jw2-form-header>div{position:sticky;top:80px}
+ .jw-more{border-top:1px solid #e6dfd6;padding-top:32px}
+ .jw-more:has(.jw-search-links){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:inherit}
+ .jw-input .jw-more .jw-search-links{margin:0;padding:0;border:0}
+ .jw-input .jw-more .jw-search-links a{display:flex;align-items:center;min-height:49px;padding-block:12px;font-size:15px;font-weight:500}
+}
+@media(min-width:744px) and (max-width:880px){
+ .jw-input{column-gap:24px}
+ .jw-entry{padding:22px}
+}
+@media(max-width:743px){
+ .jw-input{display:block}
+ .jw2-form-header{display:flex;align-items:center;gap:24px;margin-bottom:26px}
  .jw2-form-header img{order:1;width:34%;aspect-ratio:1.25}
  .jw2-form-header>div{flex:1;padding-top:0}
  .jw2-form-header p{margin-top:8px;font-size:15px}
- .jw2-form-header h1{font-size:28px}
 }
 @media(max-width:600px){
  .jw-input{--jw2-form-gap:18px;padding-top:24px}
  body:has(.jw-input){background:white}
  .jw2-form-header{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e6dfd6;gap:12px;align-items:flex-start}
- .jw2-form-header h1{font-size:clamp(22px,6vw,26px)}
- .jw2-form-header p{font-size:14px;line-height:1.65}
- .jw2-form-header img{width:27%;max-width:116px;aspect-ratio:.96}
+ .jw2-form-header p{font-size:var(--jw2-meta);line-height:1.65}
+ .jw2-form-header img{width:27%;max-width:116px;aspect-ratio:.96;border-radius:var(--jw2-card-radius)}
  .jw2-form-header :is(.jw-benefits,[data-jw2-date]){font-size:13px}
- .jw-entry{padding:0;border:0}
+ .jw-entry{padding:0;border:0;border-radius:0}
  .jw-more{border-top:1px solid #ded8d0;padding-top:28px}
  .jw2-date-row,.jw2-time-row{gap:7px}
  .jw2-form .jw2-options{gap:8px}
@@ -144,7 +154,7 @@ select.jw2-input{
 .jw-entry .jw-date-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .jw-entry .jw-range{display:grid;grid-template-columns:1.45fr repeat(3,minmax(0,1fr));gap:7px;align-items:center}
 .jw-range span{font-size:15px;font-weight:600}
-.jw-range button{min-height:44px;color:#554538;border-radius:6px;border:1px solid #d6cfc4;background:#fff;font-size:15px;padding:6px}
+.jw-range button{min-height:44px;color:#554538;border-radius:var(--jw2-radius);border:1px solid #d6cfc4;background:#fff;font-size:15px;padding:6px}
 .jw-range button[aria-pressed=true]{color:#713821;border-color:#8b5642;background:#f8f1e9;font-weight:650}
 .jw-range button:disabled{opacity:.55}
 .jw-entry .jw-range-count{margin-top:calc(8px - var(--jw2-form-gap));color:#685b50}
@@ -164,7 +174,6 @@ select.jw2-input{
  .jw-entry .jw-range span{font-size:14px}
 }
 @media (max-width:600px){
- .jw-entry h2{font-size:18px}
  .jw-entry .jw-choice-count,.jw-entry .jw-person-jump,.jw-entry .jw-profile-swap,.jw-entry .jw-edit-date{font-size:13px}
 }
 .jw-input .jw-more .jw2-seo-faq>details+p{margin-top:12px;font-size:14px;line-height:1.6;color:#806f61}

@@ -1,31 +1,124 @@
+/* The three legacy pages place their content inside full-width section bands. */
 body:has(.jw2-header){padding-top:0}
 body .jw2-header{width:100%;inset-block-start:0}
-body .jw2-header .jw2-shell,body .jw2-footer .jw2-shell{width:min(var(--jw2-shell),calc(100% - 2 * var(--jw2-gutter)))}
-body :is(.about-hero,.about-story-section,.about-principles-section,.about-ending-section,.talisman-gallery-section,.talisman-guide-section,.privacy-main) :is(.container,.wide-container){max-width:1100px;width:calc(100% - 2 * var(--jw2-gutter));margin-inline:auto}
-body .privacy-card{border-radius:4px}
-body .talisman-modal-actions{flex-wrap:wrap}
-body .jw-result-share .jw-share-button{background:white;border-color:#c9bcb0;border-radius:4px;color:#49342d}
-@media(max-width:700px){body .privacy-main{padding-block:32px}body .privacy-card{padding:18px}}
-body .talisman-image-hero{width:min(var(--jw2-shell),calc(100% - 2 * var(--jw2-gutter)));border-radius:0;margin-top:26px}
-body .talisman-image-hero .button,body .talisman-main :is(.talisman-card,.talisman-filter button,.talisman-card-actions button,.talisman-use-strip),body .talisman-modal :is(.talisman-action,.talisman-modal-card){border-radius:4px!important}
-body .talisman-main :is(.talisman-filter button,.talisman-card-actions button,.talisman-saved-toggle){min-height:44px;font:550 14px/1.4 var(--jw2-sans)!important}
-body .talisman-image-hero-copy h1{font:600 38px/1.4 var(--jw2-serif)!important}
-body .talisman-image-hero-copy>p:not(.eyebrow),body .talisman-image-hero .button{font:500 16px/1.65 var(--jw2-sans)!important}
-body .talisman-image-hero-copy>p:not(.eyebrow){color:#fff!important}
-body .talisman-image-hero-inner{align-items:center}
-body .talisman-modal{z-index:100}
-body .talisman-modal-card{overscroll-behavior:contain}
-@media(max-width:700px){
- body .talisman-image-hero{width:100%;margin:0 0 28px}
- body .talisman-image-hero,body .talisman-image-hero-inner{min-height:318px}
- body .talisman-image-hero-copy h1{font-size:27px!important}
- body .talisman-image-hero-copy>p:not(.eyebrow),body .talisman-image-hero .button{font-size:14px!important}
- body .talisman-main :is(.talisman-filter button,.talisman-card-actions button){font-size:13px!important}
+body main :is(.container,.wide-container){
+  width:calc(100% - 2 * var(--jw2-gutter));
+  max-width:var(--jw2-shell);
+  margin-inline:auto;
 }
-
-/* The introduction, privacy and talisman pages also load their original styles. */
+/* hero-system.css and the embedded FAQ set their own widths. */
+html body main.talisman-main :is(.talisman-image-hero,.jw2-seo-faq){
+  width:calc(100% - 2 * var(--jw2-gutter))!important;
+  max-width:var(--jw2-shell)!important;
+  margin-inline:auto!important;
+}
 html body :is(main,.talisman-modal) :is(h1,h2,h3,h4,p,a,blockquote,li,strong,span,button),
-html body .talisman-main .talisman-image-hero .talisman-image-hero-copy :is(h1,p,.eyebrow){
+html body main.talisman-main .talisman-image-hero .talisman-image-hero-copy :is(h1,p,.eyebrow){
   font-family:var(--jw2-sans)!important;
   letter-spacing:-.03em!important;
+}
+html body main :is(.about-hero-copy,.privacy-head,.talisman-image-hero .talisman-image-hero-copy) h1{
+  font-size:var(--jw2-title)!important;line-height:1.38!important;
+}
+html body :is(main,.talisman-modal) :is(.section-head,.about-story-side,.about-ending,.privacy-section,.talisman-section-head,.talisman-modal-content,.jw2-seo-faq) h2{
+  font-size:var(--jw2-heading)!important;line-height:1.45!important;color:var(--jw2-ink);
+}
+html body main :is(.about-principles-grid,.talisman-card) h3,
+body :is(.talisman-guide-grid,.talisman-use-strip) strong{
+  font-size:var(--jw2-subheading)!important;line-height:1.5!important;
+}
+html body main .eyebrow,
+html body main .talisman-image-hero .talisman-image-hero-copy .eyebrow,
+body :is(.talisman-modal-kicker,.talisman-use-strip span,.talisman-guide-grid span,.about-principles-grid span){
+  font-size:13px!important;line-height:1.5!important;font-weight:650!important;
+}
+body main :is(.about-hero-copy,.about-story-copy,.privacy-head,.about-ending)>p:not(.eyebrow),
+body .privacy-section :is(p,li),body .talisman-modal-summary{
+  font-size:var(--jw2-body)!important;line-height:1.8!important;color:var(--jw2-muted)!important;
+}
+body main :is(.about-story-side,.about-principles-grid,.talisman-card,.talisman-use-strip,.talisman-guide-grid,.talisman-section-head) p:not(.eyebrow),
+body :is(.talisman-detail-item p,.talisman-detail-item span,.talisman-modal-note,.privacy-note,.talisman-empty){
+  font-size:var(--jw2-meta)!important;line-height:1.7!important;color:var(--jw2-muted)!important;
+}
+body .about-ending-actions .button,
+body .talisman-image-hero .button,
+body .talisman-main :is(.talisman-filter button,.talisman-card-actions button,.talisman-saved-toggle),
+body .talisman-modal .talisman-action,
+body .jw-result-share .jw-share-button{
+  min-height:44px;border-radius:var(--jw2-radius)!important;
+  font-size:var(--jw2-meta)!important;font-weight:600!important;line-height:1.45!important;
+}
+body .jw-result-share .jw-share-button{background:white;border-color:#c9bcb0;color:#49342d}
+body :is(.privacy-card,.about-ending,.about-hero-media,.talisman-modal-card){border-radius:var(--jw2-panel-radius)}
+body :is(.privacy-note,.about-story-image,.about-principles-grid article,.talisman-card,.talisman-use-strip,.talisman-empty,.talisman-guide-grid article,.talisman-modal blockquote){border-radius:var(--jw2-card-radius)}
+body :is(.privacy-card,.about-ending,.talisman-use-strip,.talisman-modal-content){padding:var(--jw2-inset)}
+
+/* Introduction and privacy */
+body .about-hero{padding-top:var(--jw2-section)}
+body .about-hero-copy{max-width:none;margin-bottom:var(--jw2-inset)}
+body .about-hero-copy>p:last-child{max-width:none;margin-top:var(--jw2-paragraph-gap)}
+body .about-hero-media img{height:auto;aspect-ratio:2/1}
+body .about-story-section{padding-block:var(--jw2-section)}
+body .about-story-copy{max-width:none}
+body .about-story-image img{height:auto;aspect-ratio:3/2}
+body .about-quote{
+  border-radius:0 var(--jw2-card-radius) var(--jw2-card-radius) 0;
+  padding:var(--jw2-inset);background:#f7f3ef;font-size:var(--jw2-subheading);line-height:1.65;
+}
+body .about-principles-section,body .about-ending-section{padding-bottom:var(--jw2-section)}
+body .about-principles-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body .about-principles-grid article{min-height:0;padding:var(--jw2-inset)}
+body .about-principles-grid span{margin-bottom:12px}
+body .about-ending{background:var(--jw2-paper);gap:var(--jw2-inset)}
+body .about-ending-actions{flex-wrap:wrap}
+body .privacy-main{padding-block:var(--jw2-section)}
+body .privacy-head{margin-bottom:var(--jw2-inset)}
+body .privacy-table{font-size:var(--jw2-meta);line-height:1.65;margin-bottom:var(--jw2-paragraph-gap)}
+body .privacy-table :is(th,td){line-height:inherit;overflow-wrap:anywhere}
+body .privacy-section ul{padding-left:1.25em}
+@media(min-width:1024px){
+  body .about-story-grid{grid-template-columns:1fr 2.6fr;gap:40px}
+}
+@media(max-width:600px){
+  body .about-principles-grid{grid-template-columns:1fr}
+  body .about-ending-actions .button{width:100%}
+  body .about-hero-media img{aspect-ratio:4/3}
+  body .privacy-table :is(th,td){padding:10px 8px}
+  body .privacy-table th{width:32%}
+}
+
+/* Talisman artwork, gallery and image viewer */
+body .talisman-main{padding-bottom:var(--jw2-section)}
+html body main.talisman-main .talisman-image-hero{
+  margin-block:var(--jw2-inset)!important;border-radius:var(--jw2-panel-radius)!important;
+}
+html body main.talisman-main .talisman-image-hero .talisman-image-hero-inner{
+  padding:var(--jw2-inset)!important;align-items:center!important;
+}
+html body main.talisman-main .talisman-image-hero .talisman-image-hero-copy h1{margin:0!important}
+html body main.talisman-main .talisman-image-hero .talisman-image-hero-copy>p:not(.eyebrow){
+  color:#fff!important;-webkit-text-fill-color:currentColor!important;
+  font-size:var(--jw2-body)!important;line-height:1.65!important;
+}
+body .talisman-use-strip{grid-template-columns:1fr;gap:8px}
+body .talisman-tools{flex:none}
+body .talisman-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+body .talisman-card{display:flex;flex-direction:column}
+body .talisman-card-body{display:flex;flex-direction:column;flex:1;padding:14px}
+body .talisman-card-top{align-items:center;flex-wrap:wrap;gap:4px}
+body .talisman-card-top :is(span,em),body .talisman-saved-toggle strong{font-size:12px;font-weight:600;color:var(--jw2-muted)}
+body .talisman-card-actions{margin-top:auto;padding-top:16px}
+body .talisman-card-actions button{padding-inline:4px}
+body .talisman-modal{z-index:100;padding-inline:var(--jw2-gutter)}
+body .talisman-modal-card{max-width:var(--jw2-shell);overscroll-behavior:contain}
+body .talisman-modal-close{width:44px;height:44px}
+body .talisman-toast{width:max-content;max-width:90vw;font-size:var(--jw2-meta)}
+@media(max-width:849px){
+  body .talisman-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body .talisman-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:500px){
+  body .talisman-grid{grid-template-columns:minmax(0,1fr)}
+  body .talisman-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  body .talisman-filter button{padding-inline:4px}
 }

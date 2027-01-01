@@ -1,6 +1,6 @@
 /* Shared FAQ typography and disclosure controls */
 html body .jw2-seo-faq{font-family:var(--jw2-sans,Pretendard),sans-serif!important;letter-spacing:-.03em;color:#302723;word-break:keep-all;overflow-wrap:anywhere}
-html body .jw2-seo-faq>h2{font-family:inherit!important;font-size:19px!important;font-weight:700!important;line-height:1.5!important;margin:0 0 12px!important}
+html body .jw2-seo-faq>h2{font-family:inherit!important;font-size:var(--jw2-heading)!important;font-weight:650!important;line-height:1.5!important;margin:0 0 12px!important}
 html body .jw2-seo-faq details{padding:0!important;border-bottom:1px solid #E8E2DC!important;background:transparent!important;border-radius:0!important}
 html body .jw2-seo-faq details>summary{display:flex!important;align-items:center;justify-content:space-between;gap:16px;list-style:none!important;cursor:pointer;font-family:inherit!important;font-size:15px!important;font-weight:550!important;line-height:1.6!important;min-height:48px;padding:12px 0;box-sizing:border-box;color:#302723!important}
 html body .jw2-seo-faq details>summary::-webkit-details-marker{display:none!important}
@@ -11,4 +11,4 @@ html body .jw2-seo-faq details[open]>summary::after{transform:rotate(225deg)}
 html body .jw2-seo-faq details:not([open])>p{display:none!important}
 html body .jw2-seo-faq details[open]>p{display:block!important;font-family:inherit!important;font-size:14px!important;font-weight:400!important;line-height:1.85!important;color:#655C56!important;margin:0!important;padding:0 24px 16px 0}
 html body .jw2-seo-faq>p{font-size:13px!important;line-height:1.8!important}
-@media(max-width:600px){html body .jw2-seo-faq>h2{font-size:18px!important}html body .jw2-seo-faq details>summary{font-size:14px!important}html body .jw2-seo-faq details[open]>p{padding-right:0}}
+@media(max-width:600px){html body .jw2-seo-faq details>summary{font-size:14px!important}html body .jw2-seo-faq details[open]>p{padding-right:0}}
