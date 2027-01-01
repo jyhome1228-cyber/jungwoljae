@@ -1,3 +1,6 @@
+import {indexChapters} from './v2/reading-index.mjs?v=270101b';
+import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
+import {reportAsText,readReport} from './v2/report-download.mjs?v=270101b';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
 
@@ -51,8 +54,9 @@ function basisLines(data,k){
 }
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function buildSummary(data){
-  const [a,b]=data.strongest,w=data.weakest;
-  return `${input.name}님의 명식에서는 ${elementInfo[a].name}(${elementInfo[a].hanja})와 ${elementInfo[b].name}(${elementInfo[b].hanja})의 흐름이 상대적으로 두드러집니다. 반면 ${elementInfo[w].name}(${elementInfo[w].hanja})의 작용은 다른 기운에 비해 의식적으로 보완해 볼 부분으로 읽힙니다. 이 비율은 확인된 글자의 자체 가중 분포입니다. 실제 성격이나 오행의 강약을 확정하지 않습니다.`;
+ const high=data.order.filter(k=>data.score[k]===data.score[data.order[0]]),low=data.order.filter(k=>data.score[k]===data.score[data.order.at(-1)]);
+ const names=keys=>keys.map(k=>elementInfo[k].name+'('+elementInfo[k].hanja+')').join(' · ');
+ return '확인된 글자에서 가장 큰 비중을 차지하는 기운은 '+names(high)+'입니다. '+(high.length<5?'비중이 작은 기운은 '+names(low)+'입니다. ':'')+'생활에서 어떤 방식을 자주 쓰는지 돌아보는 참고 자료로 읽어 주세요.';
 }
 function buildStrong(data){return `<p>${elementInfo[data.strongest[0]].strong}</p><p>${elementInfo[data.strongest[1]].strong}</p>`;}
 function buildWeak(data){
@@ -102,6 +106,10 @@ function reportText(data){
 }
 
 function render(data){
+  const panel=personalPanel('elements',{natal:data.pillars,timeKnown:data.timeKnown},{element:elementInfo[data.strongest[0]].name});
+  root.querySelector('.jw-personal')?.remove();
+  root.querySelector('.result-hero').after(panel);
+
   const total=totalSummary(data);
   $('[data-name]').textContent=input.name;
   $('[data-summary-name]').textContent=input.name;
@@ -127,7 +135,7 @@ const attempt=newAttempt();let phase='calculator';void recordStage('ohaeng','req
 try{
   reportData=await calc();
   void recordStage('ohaeng',reportData.pillars.year&&reportData.pillars.month?'calculated':'partial',attempt);phase='render';
-  render(reportData);
+  render(reportData);indexChapters(root);
   void recordStage('ohaeng','rendered',attempt);
 }catch(error){void recordStage('ohaeng','failed',attempt,phase);root.innerHTML=`<div class="result-container"><section class="report-section"><p class="section-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">오행 계산을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력한 날짜가 지원 범위를 벗어났거나 음력 정보가 올바르지 않을 수 있습니다. 입력 정보를 다시 확인해주세요.</p><a href="./ohaeng.html" class="result-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;
   throw error;
@@ -137,6 +145,6 @@ const copyBtn=$('[data-copy]');
 const actionStatus=$('[data-action-status]');
 
 copyBtn.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(reportText(reportData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}
+  try{await navigator.clipboard.writeText(reportAsText(readReport(root)));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}
   catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}
 });

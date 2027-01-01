@@ -413,3 +413,70 @@ test('talisman opens and saves the original image',async({page,browserName})=>{
  await expect(page.getByRole('dialog')).toBeHidden();
  await width(page);
 });
+
+test('personal reading uses the confirmed birth time and restores the selected month',async({page})=>{
+ await page.goto('/annual.html');
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('[name=birthTimeUnknown]').uncheck();
+ await form.locator('[data-birth-hour]').selectOption('09');
+ await form.locator('[data-birth-minute]').selectOption('30');
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ const panel=page.locator('.jw-personal');
+ await expect(panel).toBeVisible();
+ await panel.locator('summary').click();
+ await expect(panel.locator('.jw-chart-cell')).toHaveCount(4);
+ await expect(panel.locator('.jw-chart-cell').last()).not.toContainText('미확인');
+ await expect(panel.locator('.jw-source-body')).toContainText('시주');
+ await page.locator('.jw-chapter-index select').selectOption({label:'월별 운세'});
+ await page.locator('#annual-tab-8').click();
+ await expect(page.locator('#annual-month-8')).toBeVisible();
+ await page.locator('.jw-chapter-index select').selectOption({label:'나의 사주와 정미년'});
+ await expect(panel.locator('details')).toHaveJSProperty('open',true);
+ await expect(page.locator('#annual-month-8')).toBeVisible();
+ await width(page);
+});
+
+test('personal explanation excludes unknown hours and legacy reports support navigation',async({page})=>{
+ for(const input of ['ohaeng','relationship']){
+  await page.goto('/'+input+'.html');
+  const form=page.locator('main form');
+  await profile(form);
+  const state=form.locator('[name=relationshipStatus]');
+  if(await state.count())await chooseFirst(state);
+  await form.locator('[name=consent]').check();
+  await form.locator('[type=submit]').click();
+  const panel=page.locator('.jw-personal');
+  await panel.locator('summary').click();
+  await expect(panel.locator('.jw-chart-cell').last()).toContainText('미확인');
+  await expect(panel.locator('.jw-source-body')).toContainText('시주를 제외');
+  const menu=page.locator('.jw-chapter-index select');
+  await menu.selectOption({index:2});
+  await expect(menu).toHaveValue('');
+  await page.locator('.jw-chapter-index').getByRole('button',{name:'저장·공유'}).click();
+  await expect(page.locator('[data-download-text]')).toBeInViewport();
+  await width(page);
+ }
+});
+
+test('date comparisons expose a reproducible component total',async({page})=>{
+ await page.goto('/important-day.html');
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('#quick-purpose').selectOption('contract');
+ await form.locator('#quick-start').fill('2028-01-01');
+ await form.locator('#quick-end').fill('2028-12-31');
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ const rows=page.locator('.date-row');
+ await expect(rows).toHaveCount(5);
+ await rows.first().locator('summary').click();
+ await expect(rows.first().locator('details p').last()).toBeVisible();
+ const values=await rows.evaluateAll(list=>list.map(row=>{
+  const line=row.querySelector('details p:last-child').textContent;
+  return [[...line.matchAll(/([+-]?\d+)점/g)].reduce((sum,hit)=>sum+Number(hit[1]),0),Number(row.querySelector('.score').textContent.match(/\d+/)[0])];
+ }));
+ for(const [total,score] of values)expect(total).toBe(score);
+ await width(page);
+});

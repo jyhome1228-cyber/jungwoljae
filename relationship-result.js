@@ -1,7 +1,10 @@
+import {indexChapters} from './v2/reading-index.mjs?v=270101b';
+import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
+import {reportAsText,readReport} from './v2/report-download.mjs?v=270101b';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
 import {branchRelations,tenGod,seoulDate} from './v2/calculation-rules.mjs?v=270101';
-import {annualPillar} from './v2/annual-report.mjs?v=270101';
+import {annualPillar} from './v2/annual-report.mjs?v=270101b';
 
 const raw=sessionStorage.getItem('jungwoljae_relationship_input');
 if(!raw){location.href='./relationship.html';throw new Error('missing relationship input');}
@@ -34,7 +37,7 @@ function currentYearRelation(dayStem,dayBranch){
  const year=Number(seoulDate().slice(0,4)),yp=annualPillar(year),yb=yp[1],ys=yp[0],relations=branchRelations(dayBranch,yb),god=tenGod(dayStem,ys);
  const link=relations.some(x=>['육합','반합'].includes(x)),tension=relations.some(x=>['충','형','자형','해','파'].includes(x));
  const label=link&&tension?'협력과 조율':tension?'차이의 조율':link?'협력의 접점':relations.includes('동일')?'익숙한 관계 방식':'일상적 관계 점검';
- return {year,yearPillar:yp,yearStem:ys,yearBranch:yb,relations,god,label,tone:'연간 천간의 '+god+'('+godMeaning[god]+')과 일지 비교를 참고하여 '+label+'을 관계 성찰의 주제로 삼습니다.'};
+ return {year,yearPillar:yp,yearStem:ys,yearBranch:yb,relations,god,label,tone:'연간 천간의 '+god+'('+godMeaning[god]+')과 일지 비교를 참고하여 ‘'+label+'’에 주목했습니다.'};
 }
 async function calc(){
  const {natal:pillars,timeKnown}=calculateNatalInput(input,await loadCalculator());
@@ -52,20 +55,25 @@ async function calc(){
  return {pillars,dayStem,dayBranch,dayElement,palaceElement,elements,score,parts,order,strongest:order[0],weakest:order.at(-1),yinYang:stemYinYang[dayStem],timeKnown,yearFlow:currentYearRelation(dayStem,dayBranch)};
 }
 function dayBasis(d){return '출생 일주 '+d.pillars.day+'의 일간 '+d.dayStem+'('+ (d.yinYang==='yang'?'양':'음')+'의 '+elementInfo[d.dayElement].name+')을 확인했습니다. 전통적 상징은 '+elementInfo[d.dayElement].label+'입니다.';}
-function palaceBasis(d){return '출생 일지 '+d.dayBranch+'의 표면 오행은 '+elementInfo[d.palaceElement].name+'입니다. '+elementInfo[d.palaceElement].label+'이라는 전통적 상징을 친밀감과 관계의 거리라는 참고 주제에 연결했습니다.';}
+function palaceBasis(d){return '출생 일지 '+d.dayBranch+'의 표면 오행은 '+elementInfo[d.palaceElement].name+'입니다. 그 상징인 ‘'+elementInfo[d.palaceElement].label+'’에 비춰 친밀감과 관계의 거리를 살폈습니다.';}
 function distributionBasis(d){return '천간 1점, 지지 1.1점, 월지 추가 0.8점을 적용한 자체 가중 분포: '+Object.keys(d.elements).map(k=>elementInfo[k].name+' '+d.elements[k]+'%').join(' · ')+'. 실제 강약이나 성격 판정이 아닙니다.';}
-function yearBasis(d){const y=d.yearFlow;return y.year+'년 입춘 이후 연간 간지 '+y.yearPillar+'의 천간 '+y.yearStem+'과 출생 일간 '+d.dayStem+'의 십성은 '+y.god+'('+godMeaning[y.god]+')입니다. 연지 '+y.yearBranch+'와 일지 '+d.dayBranch+'의 비교 결과는 '+(y.relations.map(k=>k+'('+relationMeaning[k]+')').join(' · ')||'주요 관계 없음')+'입니다. 이를 '+y.label+'이라는 참고 주제로 적용했습니다. 정확한 입춘 시각, 대운과 월운은 계산하지 않았습니다.';}
-function summary(d){const main=elementInfo[d.dayElement],strong=elementInfo[d.strongest],weak=elementInfo[d.weakest];return `${input.name}님은 관계의 중심에서 ${main.name}(${main.hanja})의 방식인 ‘${main.label}’이 먼저 드러나는 편입니다. 확인된 명식의 자체 가중 분포에서는 ${strong.name}의 비중이 상대적으로 높고 ${weak.name}의 비중은 상대적으로 낮습니다. 이는 실제 성격이나 능력의 강약이 아닙니다. 연애의 좋고 나쁨보다 감정을 표현하고 거리를 조절하는 방식에서 이런 차이가 반복될 수 있습니다.`;}
+function yearBasis(d){const y=d.yearFlow;return y.year+'년 입춘 이후 연간 간지 '+y.yearPillar+'의 천간('+y.yearStem+')과 출생 일간('+d.dayStem+')의 관계는 '+y.god+'('+godMeaning[y.god]+')입니다. 연지('+y.yearBranch+')와 일지('+d.dayBranch+')의 비교 결과는 '+(y.relations.map(k=>k+'('+relationMeaning[k]+')').join(' · ')||'주요 관계 없음')+'입니다. 이를 '+y.label+'이라는 참고 주제로 적용했습니다. 정확한 입춘 시각, 대운과 월운은 계산하지 않았습니다.';}
+function summary(d){
+ const main=elementInfo[d.dayElement],close=elementInfo[d.palaceElement];
+ return main===close
+  ? '일간과 일지에 모두 '+main.name+'('+main.hanja+') 기운이 보입니다. 마음을 전할 때나 가까운 사이에서 편안함을 느낄 때 모두 ‘'+main.label+'’에 주목해 보세요.'
+  : '마음을 표현할 때는 ‘'+main.label+'’, 가까운 사이에서는 ‘'+close.label+'’에 주목해 보세요. 태어난 날의 두 글자에서 읽은 관계의 단서입니다.';
+}
 function emotionText(d){const e=elementInfo[d.dayElement],s=elementInfo[d.strongest];return `<p>${e.emotion}</p><p>전체적으로 ${s.name}(${s.hanja})의 기운도 강하게 작동해 ${s.label}의 방식이 관계 안에서 자연스럽게 반복될 수 있습니다. 감정 표현은 빠르거나 느리다는 평가보다, 상대가 내 속도를 이해할 수 있게 설명하는 것이 중요합니다.</p>`;}
 function distanceText(d){const p=elementInfo[d.palaceElement],w=elementInfo[d.weakest];return `<p>일지의 기운은 ${p.name}(${p.hanja})로 읽히며, 가까운 관계에서는 ${p.distance}</p><p>반대로 ${w.name}의 역할이 상대적으로 약할 때는 관계가 깊어질수록 ‘${w.label}’의 기능이 부족해질 수 있습니다. 내가 불편해지는 지점을 너무 늦게 말하지 않는 것이 관계의 균형에 도움이 됩니다.</p>`;}
 function coreCards(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],s=elementInfo[d.strongest],w=elementInfo[d.weakest];return [['01','사랑의 중심',`${e.hanja} ${e.name}`,`${e.label}의 방식이 관계에서 먼저 드러납니다.`],['02','가까운 관계',`${p.hanja} ${p.name}`,`친밀감이 깊어질수록 ${p.label}의 역할을 중요하게 느낄 수 있습니다.`],['03','자연스러운 힘',s.name,`${s.label}을 이미 익숙하게 사용합니다.`],['04','균형이 필요한 힘',w.name,`${w.label}을 의식적으로 넣으면 관계가 한쪽으로 치우치는 것을 줄일 수 있습니다.`]];}
-function conditions(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],w=elementInfo[d.weakest];return [['01','대화의 온도','설명할 수 있는 관계',`내 마음을 추측하게 하기보다 서로의 속도와 기대를 짧게라도 말로 확인할 수 있는 관계가 좋습니다.`],['02','편안한 거리',`${p.label}을 존중하는 관계`,p.distance],['03','관계를 오래 가게 하는 것',`${w.label}의 보완`,`내가 익숙하지 않은 ${w.name}의 역할을 상대에게 전부 맡기기보다 스스로 조금씩 만들어갈 때 관계 의존도가 줄어듭니다.`]];}
+function conditions(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],w=elementInfo[d.weakest];return [['01','대화의 온도','설명할 수 있는 관계',`내 마음을 추측하게 하기보다 서로의 속도와 기대를 짧게라도 말로 확인할 수 있는 관계가 좋습니다.`],['02','편안한 거리',`‘${p.label}’에 공감하는 관계`,p.distance],['03','관계를 오래 가게 하는 것',`${w.label}의 보완`,`내가 익숙하지 않은 ${w.name}의 역할을 상대에게 전부 맡기기보다 스스로 조금씩 만들어갈 때 관계 의존도가 줄어듭니다.`]];}
 function patternText(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],s=elementInfo[d.strongest],w=elementInfo[d.weakest];return `<p>${e.conflict}</p><p>특히 ${s.name}의 방식이 강하게 반복되면 관계에서도 익숙한 반응을 더 자주 선택할 수 있습니다. 이때 상대가 나와 다르게 반응하면 ‘마음이 다르다’고 해석하기보다 표현 방식이 다른지 먼저 살펴보는 것이 좋습니다.</p><p>가까운 관계에서는 ${p.name}의 필요가 커지지만, 상대적으로 약한 ${w.name}의 역할이 빠지면 관계가 한쪽으로 기울 수 있습니다. 갈등을 줄이는 핵심은 상대를 바꾸는 것보다 내가 반복하는 속도·표현·거리 조절 방식을 한 번 의식하는 데 있습니다.</p>`;}
 function guideCards(d){const e=elementInfo[d.dayElement],w=elementInfo[d.weakest];return [['01','마음을 표현할 때','추측보다 설명',`${e.label}의 장점을 살리되 상대가 알아서 이해할 것이라고 기대하지 말고 필요한 감정은 한 문장으로라도 직접 표현해보세요.`],['02','갈등이 생겼을 때','결론보다 확인',`${e.conflict} 감정의 강도보다 실제로 무엇이 불편했는지 한 가지씩 분리해서 말하는 편이 좋습니다.`],['03','관계를 선택할 때','끌림과 지속을 분리',`강한 끌림이 있다고 해서 오래 편한 관계라는 뜻은 아닙니다. 약속을 지키는 방식, 대화 후의 피로도, 일상 속 속도가 맞는지를 함께 보세요.`],['04','나를 지키는 기준',`${w.label}을 보완`,`${w.name}의 역할이 약할 때는 관계 안에서 상대에게 그 기능을 기대하기 쉽습니다. 내가 먼저 작은 기준과 루틴을 만들면 관계가 훨씬 덜 흔들립니다.`]];}
-function yearText(d){return `<p>${d.yearFlow.year}년은 정월재 기준으로 ${d.yearFlow.label}으로 읽힙니다. ${d.yearFlow.tone}</p><p>이 흐름을 ‘누군가를 반드시 만난다’거나 ‘관계가 끝난다’는 식으로 보지는 않습니다. 새로운 만남이 있다면 어떤 사람인지보다 내가 어떤 속도로 관계를 열고 있는지를, 현재 관계가 있다면 익숙함 속에서 설명을 줄이고 있지는 않은지를 살펴보는 해로 활용하는 편이 좋습니다.</p>`;}
+function yearText(d){return `<p>${d.yearFlow.year}년은 ‘${d.yearFlow.label}’에 주목해 볼 해입니다. ${d.yearFlow.tone}</p><p>이 흐름을 ‘누군가를 반드시 만난다’거나 ‘관계가 끝난다’는 식으로 보지는 않습니다. 새로운 만남이 있다면 어떤 사람인지보다 내가 어떤 속도로 관계를 열고 있는지를, 현재 관계가 있다면 익숙함 속에서 설명을 줄이고 있지는 않은지를 살펴보는 해로 활용하는 편이 좋습니다.</p>`;}
 function detailedStatusSections(d){
  const status=input.relationshipStatus||'single',e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement];
- const common=['전통 명리의 참고 관점','일간의 '+e.label+'과 일지의 '+p.label+'이라는 상징을 참고하여 자신의 표현 방식과 편안한 관계 조건을 돌아볼 수 있습니다. 상대의 감정이나 미래는 이 정보로 알 수 없습니다.'];
+ const common=['전통 명리의 참고 관점','일간에서 읽은 주제는 ‘'+e.label+'’, 일지에서 읽은 주제는 ‘'+p.label+'’입니다. 내 표현 방식과 가까운 관계에서 편안함을 느끼는 조건을 함께 살펴보세요. 상대의 감정이나 미래는 이 정보로 알 수 없습니다.'];
  const choices={
  single:[['새로운 만남의 기준','새 인연을 원한다면 공통 관심사를 나눌 수 있는 활동을 고려할 수 있습니다. 특정 장소나 시기에 인연이 생긴다는 예측은 아닙니다.'],['관계를 알아가는 과정','대화와 만남에서 서로의 의사와 경계를 존중하는지 살피는 것이 중요합니다.']],
  dating:[['현재 관계에서 확인할 부분','서로 원하는 연락 빈도와 함께 보내는 시간, 개인 시간을 구체적으로 이야기할 수 있습니다.'],['장기적인 관계의 조건','미래 계획과 생활 방식에 관한 합의가 실제로 가능한지 확인하는 편이 좋겠습니다.']],
@@ -74,7 +82,7 @@ function detailedStatusSections(d){
  };
  return [...(choices[status]||choices.single),common,['주의할 행동','운세만으로 상대의 감정을 판단하거나 관계를 시작하고 끝낼 시기를 확정하지 않는 것이 중요합니다.'],['관계에서 기억할 기준','서로의 실제 행동과 동의, 존중과 안전을 중심으로 선택을 돌아볼 수 있습니다.']];
 }
-function totalSummary(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],s=elementInfo[d.strongest],w=elementInfo[d.weakest];return `<p>${esc(input.name)}님의 관계 구조는 ${e.name}의 ‘${e.label}’을 중심으로 움직입니다. 마음을 주고받는 과정에서는 나만의 분명한 리듬이 있고, 가까워질수록 ${p.name}의 ‘${p.label}’이 중요한 기준으로 작동합니다.</p><p>이미 잘 쓰이는 ${s.name}의 힘은 관계의 장점이지만, 같은 방식이 반복되면 상대와의 속도 차이가 커질 수 있습니다. 반대로 ${w.name}의 ‘${w.label}’은 관계를 안정시키기 위해 의식적으로 넣어볼 요소입니다. 좋은 인연은 내 부족한 부분을 대신 채워주는 사람이 아니라 서로 다른 방식을 설명하고 조율할 수 있는 관계에 가깝습니다.</p><p>정월재는 연애 결과를 단정하기보다, 내가 어떤 관계에서 편안해지고 어떤 상황에서 반복해서 지치는지를 이해하는 데 초점을 둡니다. 그 패턴을 알면 새로운 인연에서도 현재 관계에서도 선택의 기준이 조금 더 분명해질 수 있습니다.</p>`;}
+function totalSummary(d){const e=elementInfo[d.dayElement],p=elementInfo[d.palaceElement],s=elementInfo[d.strongest],w=elementInfo[d.weakest];return `<p>${esc(input.name)}님에게는 ${e.name}의 상징인 ‘${e.label}’에 어울리는 대화 방식이 중요할 수 있습니다. 마음을 주고받는 과정에서는 나만의 분명한 리듬이 있고, 가까워질수록 ‘${p.label}’에 담긴 ${p.name}의 의미가 중요한 기준으로 작동합니다.</p><p>이미 잘 쓰이는 ${s.name}의 힘은 관계의 장점이지만, 같은 방식이 반복되면 상대와의 속도 차이가 커질 수 있습니다. 반대로 ${w.name}의 ‘${w.label}’은 관계를 안정시키기 위해 의식적으로 넣어볼 요소입니다. 좋은 인연은 내 부족한 부분을 대신 채워주는 사람이 아니라 서로 다른 방식을 설명하고 조율할 수 있는 관계에 가깝습니다.</p><p>정월재는 연애 결과를 단정하기보다, 내가 어떤 관계에서 편안해지고 어떤 상황에서 반복해서 지치는지를 이해하는 데 초점을 둡니다. 그 패턴을 알면 새로운 인연에서도 현재 관계에서도 선택의 기준이 조금 더 분명해질 수 있습니다.</p>`;}
 function evidence(d){return [Object.entries(d.pillars).map(([k,v])=>pillarLabels[k]+' '+v).join(' · '),dayBasis(d),palaceBasis(d),distributionBasis(d),...Object.keys(d.elements).map(k=>elementInfo[k].name+': '+(d.parts.filter(p=>p.el===k).map(p=>p.label+' '+p.char+' × '+p.weight).join(' + ')||'해당 글자 없음')),yearBasis(d),'특정 상대의 감정, 인연의 발생 장소·시기나 미래 사건을 계산하지 않았습니다.'].map(t=>'<p>'+esc(t)+'</p>').join('');}
 function reportText(d){const lines=['정월재 연애와 인연 리포트',`대상: ${input.name}`,`생년월일: ${input.birthDate}`,`관계 상태: ${statusInfo[input.relationshipStatus]?.title||input.relationshipStatus}`,'',summary(d),'','관계의 중심'];coreCards(d).forEach(x=>lines.push(`${x[1]}: ${x[2]} — ${x[3]}`));lines.push('','마음을 표현하는 방식',emotionText(d).replace(/<[^>]+>/g,' '),'','가까워질수록 필요한 거리',distanceText(d).replace(/<[^>]+>/g,' '),'','반복되는 관계 패턴',patternText(d).replace(/<[^>]+>/g,' '),'','현재 상태에 맞춘 인연 풀이');detailedStatusSections(d).forEach(([title,copy])=>lines.push('',title,copy));lines.push('','올해의 인연 흐름',yearText(d).replace(/<[^>]+>/g,' '),'','정월재 관계 총평',totalSummary(d).replace(/<[^>]+>/g,' '),'','※ 본 리포트는 전통 명리학을 바탕으로 한 해석 콘텐츠이며 특정 관계의 결과를 보장하지 않습니다.');return lines.join('\n');}
 
@@ -121,15 +129,22 @@ function addPractical(d){
 function practicalText(d){return practicalSections(d).map(item=>['추천 행동: '+item.recommended.join(' / '),'피하면 좋은 행동: '+item.avoid.join(' / '),item.reason].join('\n')).join('\n\n');}
 
 function render(d){
+  const invites={wood:'다음에는 우리 같이 배워 보고 싶은 걸 골라 볼까?',fire:'아까 그 이야기 재미있었어. 조금 더 들려줄래?',earth:'나는 조용한 곳에서 천천히 이야기하는 게 좋은데 너는 어때?',metal:'나는 주말 낮이 편해. 너는 언제가 좋아?',water:'평소에 마음이 편해지는 장소가 있어?'};
+  const questions={wood:'나는 조금 더 알아 가고 싶은데 너는 어때?',fire:'함께 있을 때 즐거웠어. 너는 어떤 마음이었어?',earth:'우리 둘 다 편한 연락 방식이 있을까?',metal:'나는 지금 우리 관계에 대해 이야기하고 싶은데 언제가 편해?',water:'내가 혼자 짐작한 부분이 있을 것 같아. 네 생각을 들어도 될까?'};
+  const status=input.relationshipStatus||'single';
+  const panel=personalPanel('love',{natal:d.pillars,timeKnown:d.timeKnown},{status,opener:(status==='complicated'?questions:invites)[d.dayElement]});
+  root.querySelector('.jw-personal')?.remove();
+  root.querySelector('.relationship-hero').after(panel);
+
   $('[data-name]').textContent=input.name;$('[data-summary]').textContent=summary(d);$('[data-meta]').innerHTML=`<span>${esc(input.birthDate)}</span><span>${esc(input.birthTimeUnknown?'출생시간 모름':(input.birthTime||'출생시간 미입력'))}</span><span>${input.calendarType==='lunar'?'음력':'양력'}</span><span>${statusInfo[input.relationshipStatus]?.title||'관계 흐름'}</span>`;
   $('[data-core-grid]').innerHTML=coreCards(d).map(([n,l,v,p])=>`<article class="relationship-core-card"><span>${n} · ${l}</span><strong>${v}</strong><p>${p}</p></article>`).join('');
   $('[data-emotion-text]').innerHTML=emotionText(d);$('[data-distance-text]').innerHTML=distanceText(d);$('[data-condition-grid]').innerHTML=conditions(d).map(([n,l,v,p])=>`<article class="relationship-condition-card"><span>${n} · ${l}</span><strong>${v}</strong><p>${p}</p></article>`).join('');$('[data-pattern-text]').innerHTML=patternText(d);
   const st=statusInfo[input.relationshipStatus]||statusInfo.single;$('[data-status-title]').textContent=st.title;$('[data-status-result]').innerHTML=detailedStatusSections(d).map(([t,p])=>`<article class="relationship-status-box"><strong>${esc(t)}</strong><p>${esc(p)}</p></article>`).join('');$('[data-year-text]').innerHTML=yearText(d);$('[data-guide-grid]').innerHTML=guideCards(d).map(([n,t,v,p])=>`<article class="relationship-guide-card"><span>${n}</span><h3>${t} · ${v}</h3><p>${p}</p></article>`).join('');$('[data-total-summary]').innerHTML=totalSummary(d);$('[data-evidence]').innerHTML=evidence(d);
 }
 const attempt=newAttempt();let phase='calculator';void recordStage('relationship','request',attempt);
-try{resultData=await calc();void recordStage('relationship',resultData.pillars.year&&resultData.pillars.month?'calculated':'partial',attempt);phase='render';render(resultData);addPractical(resultData);root.dataset.finalState='ready';void recordStage('relationship','rendered',attempt);}catch(error){void recordStage('relationship','failed',attempt,phase);root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
+try{resultData=await calc();void recordStage('relationship',resultData.pillars.year&&resultData.pillars.month?'calculated':'partial',attempt);phase='render';render(resultData);addPractical(resultData);indexChapters(root);root.dataset.finalState='ready';void recordStage('relationship','rendered',attempt);}catch(error){void recordStage('relationship','failed',attempt,phase);root.innerHTML=`<div class="relationship-result-container"><section class="relationship-report"><p class="relationship-label">CALCULATION ERROR</p><h1 style="font-size:26px;margin:0 0 12px">연애와 인연 분석을 완료하지 못했습니다.</h1><p style="color:#756b67;line-height:1.7">입력 정보를 다시 확인해주세요.</p><a href="./relationship.html" class="relationship-button primary" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:16px">입력 다시 하기</a></section></div>`;throw error;}
 
 const copyBtn=$('[data-copy]'),actionStatus=$('[data-action-status]');
-copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText(resultData)+'\n\n'+practicalText(resultData));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});
+copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportAsText(readReport(root)));actionStatus.textContent='보고서용 텍스트를 복사했습니다.';}catch(e){actionStatus.textContent='복사하지 못했습니다. 브라우저 권한을 확인해주세요.';}});
 
 let printStates=null;window.addEventListener('beforeprint',()=>{if(printStates)return;printStates=[...root.querySelectorAll('details')].map(d=>[d,d.open]);for(const [d] of printStates)d.open=true;});window.addEventListener('afterprint',()=>{if(!printStates)return;for(const [d,open] of printStates)d.open=open;printStates=null;});

@@ -1,6 +1,6 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101';
+import {copyReport,printReport} from './report-actions.mjs?v=270101b';
 import {guideExtras,guideExtrasText} from './guide-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101b';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateGuideReport,guideToText,GUIDE_OPTIONS} from './guide-report.mjs';
@@ -19,7 +19,7 @@ async function run(){
  if(root.dataset.bootExpired==='true')return;phase='render';const fragment=document.createDocumentFragment();fragment.append(node('p','정월도감 · '+r.label,'jw2-result-label'),node('h1','정월도감'));
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));const extra=guideExtras(s,r),guide=node('div','','jw4-action-guide');for(const [label,items,cls] of [['추천 행동',extra.recommended,'recommended'],['피하면 좋은 행동',extra.avoid,'avoid']]){const g=node('div','','jw4-action-group '+cls),ul=node('ul');g.append(node('h3',label));for(const t of items)ul.append(node('li',t));g.append(ul);guide.append(g);}section.append(guide);const detail=node('details','','jw4-reading-analysis');detail.append(node('summary',extra.basisTitle));for(const t of extra.evidence)detail.append(node('p',t));section.append(detail);fragment.append(section);}
  const limits=node('details','','jw2-result-details');limits.append(node('summary','정월도감 풀이 안내'));for(const p of r.limitations)limits.append(node('p',p));fragment.append(limits,node('p',r.notice,'jw2-notice'));
- upgradeReport(fragment,{title:'정월도감 · '+r.label,summary:r.headline,name:input.name,facts:[['고민 분야',GUIDE_OPTIONS[r.domain].label],['현재 상황',r.label],['고려 조건',input.blockers.map(k=>GUIDE_OPTIONS[r.domain].blockers.find(b=>b[0]===k)?.[1]).filter(Boolean).join(' · ')]]});
+ upgradeReport(fragment,{kind:'guide',profile:p,options:{domain:r.domain,situation:input.situation},title:'고민의 실마리',summary:r.headline,name:input.name,facts:[['고민 분야',GUIDE_OPTIONS[r.domain].label],['현재 상황',r.label],['고려 조건',input.blockers.map(k=>GUIDE_OPTIONS[r.domain].blockers.find(b=>b[0]===k)?.[1]).filter(Boolean).join(' · ')]]});
  output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
  record={type:'guide',title:'정월도감 · '+r.label,summary:r.headline,reportText:guideToText(r)+'\n\n'+guideExtrasText(r),reportVersion:r.version,schemaVersion:2};id=globalThis.crypto?.randomUUID?.()||('guide-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  activeAttempt=attempt;root.dataset.finalState='ready';root.dataset.calculationStatus=r.calculationStatus==='partial'?'partial':'success';status.textContent='';void recordStage('guide','rendered',attempt);window.dispatchEvent(new CustomEvent('jw:result-ready'));

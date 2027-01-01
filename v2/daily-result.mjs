@@ -1,13 +1,14 @@
-import {readingIndex} from './reading-index.mjs';
-import {copyReport,printReport} from './report-actions.mjs?v=270101';
+import {personalPanel} from './personal-reading.mjs?v=270101b';
+import {readingIndex} from './reading-index.mjs?v=270101b';
+import {copyReport,printReport} from './report-actions.mjs?v=270101b';
 import {dailyActions,actionsToText} from './daily-actions.mjs';
-import {explainDailySection,readingScope} from './daily-explanation.mjs';
+import {explainDailySection,readingScope} from './daily-explanation.mjs?v=270101b';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
 import {dailyIndices,indicesToText} from './daily-indices.mjs';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs?v=270101';
-import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101';
-import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs?v=270101';
+import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101b';
+import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs?v=270101b';
 import {auditReport} from './report-quality.mjs';
 import {seoulDate} from './calculation-rules.mjs?v=270101';
 import {buildReadingRecord} from './member-records.mjs';
@@ -53,7 +54,11 @@ function render(core,preparation,indices,lucky,data){
   const item=node('div','','jw4-index-row'),line=node('div','','jw4-index-row-label');
   line.append(node('span',row.label),node('span',row.score===null?'미산정':String(row.score),'jw4-index-value'));
   const track=node('div','','jw4-index-track');if(row.score!==null){const bar=node('div','','jw4-index-fill');bar.style.width=row.score+'%';track.append(bar);track.setAttribute('role','meter');track.setAttribute('aria-label',row.label+' 참고 지표');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(row.score));}else track.setAttribute('aria-hidden','true');
-  item.append(line,track,node('p',row.description,'jw4-index-description'));list.append(item);
+  const link=node('a','','jw-index-target');
+  link.href='#reading-'+row.id;
+  link.setAttribute('aria-label',row.label+' 풀이 읽기');
+  link.append(line,track,node('p',row.description,'jw4-index-description'));
+  item.append(link);list.append(item);
  }grid.append(list);dashboard.append(grid,node('p',indices.notice,'jw4-index-note'));fragment.append(dashboard);
  const luck=node('section','','jw4-lucky-panel');luck.setAttribute('aria-label','행운 요소');
  luck.append(node('h2',input.mode==='tomorrow'?'내일의 행운':'오늘의 행운'));
@@ -69,9 +74,11 @@ function render(core,preparation,indices,lucky,data){
  for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));const guide=node('div','','jw4-action-guide');const tips=dailyActions(section);
  for(const [label,items,cls] of [['추천 행동',tips.recommended,'recommended'],['피하면 좋은 행동',tips.avoid,'avoid']]){
  const group=node('section','','jw4-action-group '+cls);group.append(node('h3',label));const ul=node('ul');for(const item of items)ul.append(node('li',item));group.append(ul);guide.append(group);
- }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}const sections=[[dashboard,'운세 한눈에 보기'],[luck,luck.querySelector('h2').textContent],
+ }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}const personal=personalPanel(input.mode,data);
+ const sections=[[personal,personal.querySelector('h2').textContent],[dashboard,'운세 한눈에 보기'],[luck,luck.querySelector('h2').textContent],
   ...core.sections.map((s,i)=>[chapters.children[i],s.label])];
- fragment.insertBefore(readingIndex(sections),dashboard);fragment.append(chapters);
+ fragment.insertBefore(readingIndex(sections),dashboard);
+ fragment.insertBefore(personal,dashboard);fragment.append(chapters);
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','운세 풀이 안내'));for(const text of limits)disclosure.append(node('p',text));
  if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
  fragment.append(disclosure,node('p',core.notice,'jw2-notice'),node('p','정월재 · jungwoljae.com','jw4-print-end'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;

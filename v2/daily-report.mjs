@@ -1,3 +1,4 @@
+import {addDailyContext,personalDepth} from './daily-context.mjs?v=270101b';
 import {depthFor} from './daily-depth.mjs';
 import {groupDailyParagraphs,sectionText} from './editorial-format.mjs';
 import {interpretDaily} from './interpretation-rules.mjs';
@@ -5,7 +6,7 @@ import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs?v=270101';
 import {sceneFor} from './daily-scenes.mjs';
 import {narrativeFor} from './daily-narratives.mjs';
-export const REPORT_VERSION='3.09.2';
+export const REPORT_VERSION='3.10.0';
 // Explicit cautions follow the area-specific traditional relation, not an invented risk probability.
 const cautions={
  overall:{neutral:'별다른 변화가 없다고 해서 무리하게 일을 만들어 내지는 마세요. 평소 놓치던 작은 약속부터 확인하는 편이 낫습니다.',connection:'도움을 받을 여지가 있더라도 상대의 호의만 믿고 감당하기 어려운 약속까지 잡지 마세요.',friction:'예상과 다른 요청이나 일정 변경에는 특히 주의할 필요가 있습니다. 불쾌한 일이 있더라도 즉석에서 결론을 내리거나 책임을 떠안지 마세요.',mixed:'좋아 보이는 제안에도 일정이나 책임의 충돌이 없는지 확인하세요. 얻는 것만큼 포기해야 할 것도 따져볼 때입니다.',familiar:'익숙한 방식이라는 이유로 확인 절차를 생략하지 마세요. 반복되는 실수는 작은 부분에서 시작될 수 있습니다.'},
@@ -28,12 +29,13 @@ const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul
 // One target date produces the same report regardless of today/tomorrow entry point.
 export function generateDailyReport(input,{catalog=dailyCatalog}={}){
  const reading=interpretDaily(input);
+ addDailyContext(input,reading);
  const seen=new Set();
  const sections=reading.sections.map(section=>{
   const variants=[...selectVariants(catalog,section)].sort((a,b)=>a.id.localeCompare(b.id));
   const seed=[reading.ruleVersion,CONTENT_VERSION,reading.targetDate,section.id,section.themeId,section.modifier].join('|');
   const copy=variants[hash(seed)%variants.length];
-  const unique=s=>sentences(s).filter(line=>{const id=key(line);if(!id||seen.has(id))return false;seen.add(id);return true}).join(' ');
+  const unique=s=>sentences(s).filter(line=>{const id=key(line);if(!id||seen.has(id))return false;seen.add(id);return true}).join(' ').replace(/([.?!])\s+([’”])/gu,'$1$2');
   const headline=normalize(copy.headline);
   const caution=unique(cautionFor(section));
   const interpretation=caution||unique(copy.interpretation);
@@ -43,7 +45,7 @@ export function generateDailyReport(input,{catalog=dailyCatalog}={}){
   // Keep complete authored narrative, situation and advice; do not shorten a reading merely to meet a character ceiling.
   const narrative=unique(narrativeFor(section.id,section.themeId));
   const concrete=unique(sceneFor(section.id,section.themeId));
-  const depth=unique(depthFor(section.id,section.themeId));
+  const depth=unique(personalDepth(input,reading,section)||depthFor(section.id,section.themeId));
   const paragraphs=groupDailyParagraphs({narrative,interpretation,concrete,situation,advice:[depth,advice].filter(Boolean).join(' ')});
   return {...section,label:labels[section.id],variantId:copy.id,headline,interpretation,caution,narrative,situation,advice,paragraphs,body:paragraphs.join('\n\n')};
  });

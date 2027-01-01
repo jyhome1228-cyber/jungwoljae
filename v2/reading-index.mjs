@@ -31,10 +31,20 @@ export function readingIndex(sections, label='풀이 목차') {
  const save=document.createElement('button');
  save.type='button';save.textContent='저장·공유';
  save.addEventListener('click',()=>{
-  const actions=nav.closest('main').querySelector('[data-actions]');
+  const actions=nav.closest('main').querySelector('[data-actions],.action-buttons,.relationship-action-buttons');
   actions?.scrollIntoView({block:'center'});
   actions?.querySelector('button')?.focus({preventScroll:true});
  });
  nav.append(select,top,save);
  return nav;
+}
+
+// Long single-person reports originally used a separate template.
+export function indexChapters(root) {
+ const panel=root.querySelector('.jw-personal');
+ if(!panel)return;
+ root.querySelector('.jw-chapter-index')?.remove();
+ const chapters=[...root.querySelectorAll('h2')].filter(h=>h.closest('section')&&!h.closest('.no-print'));
+ const choices=chapters.map(h=>[h.closest('article')||h.closest('section'),h.textContent.trim()]);
+ panel.before(readingIndex(choices));
 }

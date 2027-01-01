@@ -1,5 +1,5 @@
-import {readReport,textFile} from './report-download.mjs';
-import {reportPDF} from './report-pdf.mjs';
+import {readReport,textFile,reportAsText} from './report-download.mjs?v=270101b';
+import {reportPDF} from './report-pdf.mjs?v=270101b';
 
 const busy = new WeakSet();
 const links = new WeakMap();
@@ -60,7 +60,7 @@ async function makePDF(report,progress){
   if(typeof Worker==='function' && typeof OffscreenCanvas==='function'){
     let worker,timer;
     try{
-      worker=new Worker(new URL('./report-pdf.mjs',import.meta.url),{type:'module'});
+      worker=new Worker(new URL('./report-pdf.mjs?v=270101b',import.meta.url),{type:'module'});
       return await new Promise((resolve,reject)=>{
         timer=setTimeout(reject,12000);
         worker.onerror=e=>{e.preventDefault();reject();};
@@ -196,6 +196,7 @@ function manualCopy(root,text){
  panel.hidden=false;const field=panel.querySelector('textarea');field.value=text;field.focus();field.select();field.setSelectionRange(0,text.length);
 }
 export async function copyReport(root,text){
+ if(root.querySelector('.jw-personal'))text=reportAsText(readReport(root));
  if(!text)return false;
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);showActionStatus(root,'내용을 복사했습니다.');return true;}}catch{}
  const field=document.createElement('textarea');field.value=text;field.readOnly=true;field.style.cssText='position:fixed;left:0;top:0;opacity:0.01;width:1px;height:1px;font-size:16px';document.body.append(field);let copied=false;const previous=document.activeElement;

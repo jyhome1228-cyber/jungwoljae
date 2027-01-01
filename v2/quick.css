@@ -25,3 +25,11 @@
  .number-set{gap:6px}.number-ball{width:calc((100% - 32px) / 6);max-width:46px}
 }
 @media print{.jw2-form-header,.jw-entry,.jw-more,.no-print,.jw-result-share{display:none!important}.jw-input{display:block}}
+
+.date-explainer summary{cursor:pointer;display:flex;gap:10px;align-items:center;min-height:44px;width:fit-content;color:#85412c;font-size:14px;font-weight:550;list-style:none}
+.date-explainer summary::-webkit-details-marker{display:none}
+.date-explainer summary:after{content:'';width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-2px) rotate(45deg)}
+.date-explainer[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.date-row .date-explainer p{font-size:14px;line-height:1.75;word-break:keep-all}
+.date-explainer[open]{padding-bottom:10px}
+@media print{.date-explainer summary{min-height:0}.date-explainer summary:after{display:none}}

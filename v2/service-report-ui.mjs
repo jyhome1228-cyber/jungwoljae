@@ -1,5 +1,6 @@
-import {readingIndex} from './reading-index.mjs';
-import {addReportHeading} from './report-actions.mjs?v=270101';
+import {personalPanel} from './personal-reading.mjs?v=270101b';
+import {readingIndex} from './reading-index.mjs?v=270101b';
+import {addReportHeading} from './report-actions.mjs?v=270101b';
 // Shared V4 report presentation. Existing authored paragraphs remain untouched.
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function reportFacts(items){
@@ -7,7 +8,7 @@ export function reportFacts(items){
  for(const [label,value] of items){const card=el('div',null,'jw4-fact');card.append(el('span',label),el('strong',value));grid.append(card);}
  return grid;
 }
-export function upgradeReport(fragment,{title,summary,facts=[],name=''}){
+export function upgradeReport(fragment,{title,summary,facts=[],name='',kind,profile,options}){
  const hero=el('section',null,'jw4-service-hero');
  hero.append(el('p',title,'jw4-service-kicker'),el('h2',summary||title));
  if(name)hero.append(el('p',name+'님을 위한 리포트','jw4-service-name'));
@@ -27,7 +28,11 @@ export function upgradeReport(fragment,{title,summary,facts=[],name=''}){
   if(fragment.querySelector('.annual-topics')){
    choices.splice(0,1,...Array.from(fragment.querySelectorAll('.annual-chapter'),d=>[d,d.querySelector('summary').textContent]));
   }
-  hero.after(readingIndex(choices));
+  const personal=profile?personalPanel(kind,profile,options):null;
+  if(personal)choices.unshift([personal,personal.querySelector('h2').textContent]);
+  const index=readingIndex(choices);
+  hero.after(index);
+  if(personal)index.after(personal);
  }
 }
 export function bindReportPDF(root,title){

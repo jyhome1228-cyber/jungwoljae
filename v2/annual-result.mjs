@@ -1,9 +1,9 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101';
+import {copyReport,printReport} from './report-actions.mjs?v=270101b';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101b';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateAnnualReport,annualToText} from './annual-report.mjs?v=20270101';
+import {generateAnnualReport,annualToText} from './annual-report.mjs?v=270101b';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -41,8 +41,9 @@ function periodActions(p){
 const stemInfo={갑:['甲','목','양'],을:['乙','목','음'],병:['丙','화','양'],정:['丁','화','음'],무:['戊','토','양'],기:['己','토','음'],경:['庚','금','양'],신:['辛','금','음'],임:['壬','수','양'],계:['癸','수','음']};
 const elementOrder=['목','화','토','금','수'];
 const godMeaning={비견:'자기 기준과 자율성',겁재:'경쟁과 협력',식신:'실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 약속',편인:'탐색과 관찰',정인:'학습과 준비'};
+const pairParticle=letter=>(letter.charCodeAt(0)-0xAC00)%28?'과':'와';
 const branchMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
-function periodEvidence(p,r,area){
+function periodEvidence(p,r,area,section=0){
  const day=r.evidence.find(e=>e.id==='natal.day').value;
  const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]],delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
  const pair=(x,y)=>x+'의 기운이 '+y+'의 기운을 ';
@@ -54,17 +55,44 @@ function periodEvidence(p,r,area){
   '지지 '+day[1]+'·'+p.pillar[1]+'의 관계는 '+(p.relations.length?p.relations.map(x=>x+'('+branchMeaning[x]+')').join(' · ')+'입니다.':'별다른 합이나 충이 없습니다.'),
   '이번 해석에서는 '+p.god+'의 의미인 ‘'+godMeaning[p.god]+'’에 초점을 맞춰 '+area+' 이야기를 풀었습니다.'
  ];
+ if(p.month){
+  for(const {label,pillar,area,relations} of p.links){
+   const meaning=relations.map(x=>x+'('+branchMeaning[x]+')').join(' · ');
+   lines.push(area+'의 예시는 출생 '+label+' '+pillar+'의 지지 ‘'+pillar[1]+'’'+pairParticle(pillar[1])+' 이달의 지지 ‘'+p.pillar[1]+'’ 사이의 '+meaning+'에서 착안했습니다.');
+  }
+ }else if(section){
+  const perspective=r.perspectives.find(x=>x.key===['','month','year','hour'][section]);
+  if(perspective){
+   const {label,pillar,god}=perspective;
+   lines.push('일간 ‘'+day[0]+'’'+pairParticle(day[0])+' 출생 '+label+' '+pillar+'의 천간 ‘'+pillar[0]+'’ 사이의 십성은 '+god+'입니다. 마지막 사례에는 '+god+'의 의미인 ‘'+godMeaning[god]+'’에 어울리는 장면을 담았습니다.');
+  }
+ }
  if(p.month)lines.push('월별 생활 점검 항목은 달력상의 일반적인 계획이며 명리 계산에서 도출한 사건 예측이 아닙니다. 절입 시각은 참고 자료입니다.');
  return lines;
 }
+const monthlyActions=[
+ ['달력에 꼭 지키고 싶은 개인 일정 하나 남겨 두기','연초에 들어온 부탁을 모두 올해의 의무로 정하기'],
+ ['처음 만난 자리에서 서로 생각하는 마무리 모습 묻기','시작 날짜 하나만 맞으면 준비가 끝났다고 여기기'],
+ ['작은 실험 하나를 정하고 처음과 끝을 사진으로 남기기','첫 반응만으로 앞으로의 가능성을 단정하기'],
+ ['함께 쓰는 자료를 마지막으로 고칠 사람 정하기','한 번 나눈 역할은 바꾸기 어렵다고 여기기'],
+ ['일주일 동안 가장 많이 반복한 일에 표시하기','쉴 틈을 줄여서 계속 같은 양의 일을 떠안기'],
+ ['1월에 적은 목표 중 지금도 의미 있는 항목 고르기','끝나지 않은 일은 전부 실패로 기록하기'],
+ ['하반기에 처음 시도할 일의 준비 시간을 달력에 넣기','상반기에 밀린 일을 한 달 안에 전부 끝내려 하기'],
+ ['하루쯤 알림을 끄고 쉴 수 있는 시간 찾기','쉬는 날까지 다른 사람의 일정에 빠짐없이 맞추기'],
+ ['올해 배운 것을 처음 써 본 경험 한 줄 남기기','도구를 새로 사는 것만으로 연습을 대신하기'],
+ ['마지막으로 자료를 건넨 뒤 남은 질문 모으기','끝낸 과제의 다음 담당자를 정하지 않은 채 넘기기'],
+ ['내년에도 이어질 약속에 다시 검토할 날짜 적기','예년과 같으리라 짐작하고 연장 조건을 건너뛰기'],
+ ['내년에도 간직하고 싶은 올해의 순간 세 가지 적기','가장 바빴던 한 주로 한 해 전체를 평가하기']
+];
 function monthlyExtras(m,r){
- const a=periodActions(m);
- return {...a,evidence:periodEvidence(m,r,'월별 업무·금전생활·관계')};
+ const [keep,skip]=monthlyActions[m.month-1];
+ const [practice,caution]=themeActions[m.god];
+ return {recommended:[practice,keep],avoid:[caution,skip],evidence:periodEvidence(m,r,'월별 업무·금전생활·관계')};
 }
 function monthlyExtrasText(r){return r.monthly.map(m=>{const e=monthlyExtras(m,r);return m.month+'월 실천 가이드\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 function annualExtras(r,i){
  const p=r.annual,themed=periodActions(p);
- return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['연간 주제에 맞춰 목표와 실제 생활 조건을 점검하는 일반 계획입니다. 상·하반기의 간지를 따로 계산한 결과는 아닙니다.']:periodEvidence(p,r,['연간 총운','직업과 사업','재물과 경제생활','애정과 인간관계'][i])};
+ return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['연간 주제에 맞춰 목표와 실제 생활 조건을 점검하는 일반 계획입니다. 상·하반기의 간지를 따로 계산한 결과는 아닙니다.']:periodEvidence(p,r,['연간 총운','직업과 사업','재물과 경제생활','애정과 인간관계'][i],i)};
 }
 function appendExtras(section,r,i){appendGuidance(section,annualExtras(r,i));}
 function appendGuidance(section,e){
@@ -198,7 +226,7 @@ function appendMonths(fragment,r){
  select(current);
  return jump;
 }
-function render(r){
+function render(r,data){
  const f=document.createDocumentFragment(),p=r.annual;
  const {day,step,focus}=digest(r);
  f.append(node('p','정월재 · 정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
@@ -208,7 +236,7 @@ function render(r){
  details.append(node('summary','해석 범위와 참고 사항'));
  for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));
  f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{title:'올해의 주제',summary:p.title,facts:[['나의 일주',day],['올해의 간지',p.pillar],['올해의 십성',p.god]]});
+ upgradeReport(f,{profile:data,kind:'annual',title:'올해의 주제',summary:p.title,facts:[['나의 일주',day],['올해의 간지',p.pillar],['올해의 십성',p.god]]});
  const hero=f.querySelector('.jw4-service-hero');
  hero.querySelector('h2').after(node('p',step,'annual-step'));
  const picks=node('div','','annual-focus');
@@ -234,11 +262,11 @@ async function run(){
  if(raw.year!==2027)throw Error('invalid year');
  phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
  if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
- const r=generateAnnualReport({natal:data.natal,year:2027,months:monthlyPeriods});
+ const r=generateAnnualReport({natal:data.natal,timeKnown:data.timeKnown,year:2027,months:monthlyPeriods});
  if(!auditService('annual',r).valid)throw Error('invalid report');
  record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r,{introduction:digestText(r),periodLabel})+'\n\n'+annualExtrasText(r)+'\n\n'+monthlyExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
  id=globalThis.crypto?.randomUUID?.()||('annual-'+Date.now()+'-'+Math.random().toString(36).slice(2));
- if(root.dataset.bootExpired==='true')return;phase='render';render(r);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
+ if(root.dataset.bootExpired==='true')return;phase='render';render(r,data);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
  }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }

@@ -1,5 +1,5 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101';
+import {copyReport,printReport} from './report-actions.mjs?v=270101b';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101b';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101';
@@ -72,12 +72,7 @@ function appendGuidance(section,s,r){
 function guidanceText(r){return r.sections.map(s=>{const g=guidance(s,r);return s.title+'\n추천 행동: '+g.pair[0].join(' / ')+'\n피하면 좋은 행동: '+g.pair[1].join(' / ')+'\n해석 근거: '+g.evidence.join(' / ');}).join('\n\n');}
 function render(data,r){
  const f=document.createDocumentFragment();
- f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1','나의 사주'),node('p','전통 명리 해석 · '+(r.calculationStatus==='partial'?'일주 중심':'확인된 간지 중심'),'jw2-help'));
- const chart=node('section','','jw2-report-section');chart.append(node('h2','나의 사주팔자'));
- const grid=node('div','','jw2-pillar-grid');
- for(const [key,label] of [['year','연주'],['month','월주'],['day','일주'],['hour','시주']]){
- const cell=node('div','','jw2-pillar');cell.append(node('p',label,'jw2-help'),node('strong',r.usedPillars.includes(key)?data.natal[key]:'미확인'));grid.append(cell);}
- chart.append(grid);f.append(chart);
+ f.append(node('p','정월재 · 나의 사주','jw2-result-label'),node('h1','나의 사주'));
  const counts=r.evidence.find(e=>e.id==='visible.elements')?.value;
  if(counts){const section=node('section','','jw2-report-section');section.append(node('h2','오행 구성'));
  const total=Object.values(counts).reduce((a,b)=>a+b,0);
@@ -85,7 +80,7 @@ function render(data,r){
  section.append(node('p','확인된 천간과 지지의 단순 집계이며 오행의 실제 강약을 의미하지 않습니다.','jw2-help'));f.append(section);}
  for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));appendGuidance(section,s,r);f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{title:'나의 사주',summary:r.sections[0].title,facts:[['확인된 사주 기둥',r.usedPillars.length+' / 4'],['일주',data.natal.day]]});
+ upgradeReport(f,{kind:'saju',profile:data,title:'타고난 기질',summary:r.sections[0].title,facts:[['확인된 사주 기둥',r.usedPillars.length+' / 4'],['일주',data.natal.day]]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){

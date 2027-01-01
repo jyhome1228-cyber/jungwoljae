@@ -6,7 +6,7 @@ const ignore = [
   '.jw4-print-brand', '.jw4-service-print-brand', '.jw4-print-end', '.annual-index',
   '.quick-result-head span', '.quick-methodology-head span', '.result-kicker', '.relationship-kicker'
 ].join(',');
-const compact = '.jw4-fact,.jw2-pillar,.jw2-element-row,.jw4-index-row-label,.jw4-index-ring-inner,.element-bar,.annual-focus-row';
+const compact = '.jw-chart-cell,.jw4-fact,.jw2-pillar,.jw2-element-row,.jw4-index-row-label,.jw4-index-ring-inner,.element-bar,.annual-focus-row';
 const group = '.jw4-lucky-balls,.number-set,.jw4-lucky-keywords,[data-meta],.flow-chain';
 const flat = 'p,li,summary,h1,h2,h3,h4,small,time';
 const clean = value => value.replace(/\s+/gu,' ').trim();
@@ -36,7 +36,7 @@ export function readReport(root) {
     if(node.matches('.date-row')){
       add('subtitle',[node.querySelector('.rank')?.textContent+'위',node.querySelector('time')?.textContent,
         node.querySelector('.score')?.textContent].join(' · '));
-      add('body',node.querySelector('p')?.textContent || '');
+      for(const line of node.querySelectorAll('p'))add(line.closest('details')?'note':'body',line.textContent);
       return;
     }
     if(node.matches(flat) || (node.matches('.quick-note') && !node.querySelector('p')) || !node.childElementCount) {
@@ -58,8 +58,11 @@ export function readReport(root) {
   return {title,blocks};
 }
 
-export function textFile({title,blocks}){
+export function reportAsText({title,blocks}){
   const paragraphs=blocks.map(({text,style})=>style==='item' ? '• '+text : text);
-  return new Blob(['\uFEFF정월재 · ',title,'\r\n\r\n',paragraphs.join('\r\n\r\n'),'\r\n\r\njungwoljae.com\r\n'],
+  return ['정월재 · '+title,...paragraphs,'jungwoljae.com'].join('\r\n\r\n')+'\r\n';
+}
+export function textFile(report){
+  return new Blob(['\uFEFF',reportAsText(report)],
     {type:'text/plain;charset=utf-8'});
 }

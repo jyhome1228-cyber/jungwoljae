@@ -2,7 +2,8 @@ import {annualExpansion} from './annual-expansion.mjs';
 import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
 import {annualDepth} from './annual-depth.mjs';
 import {annualCalendarPlan} from './annual-calendar-plan.mjs';
-export const ANNUAL_VERSION='3.19.0';
+import {knownPerspectives,applyYearPerspectives,applyMonthPerspectives} from './annual-perspectives.mjs?v=270101b';
+export const ANNUAL_VERSION='3.20.0';
 const topics={
   "비견": [
     "자신의 기준을 세우는 시기",
@@ -104,27 +105,44 @@ const monthThemes={
  정인:['배움과 기반 다지기','새로 배운 내용을 다음 업무에 한 번 써 볼 자리를 찾아보세요. 실제로 손을 움직여 보면 더 배워야 할 부분도 분명해집니다.','강의를 신청하기 전에 일주일 중 공부할 수 있는 시간을 먼저 찾아보세요. 이전에 사 둔 책이나 자료로 시작할 수 있는지도 살펴봅니다.','소중한 사람이 고민을 꺼낼 때 먼저 어떤 도움이 필요한지 물어보세요. 마음을 털어놓을 시간이 더 필요한 날도 있습니다.']
 };
 const monthTone={
- mixed:'함께할 부분과 조정할 부분을 동시에 구분하는',
- friction:'서로 다른 요구를 조정하고 부담의 범위를 점검하는',
- connection:'협력 가능한 지점과 각자의 역할을 확인하는',
- familiar:'익숙한 방식이 여전히 적절한지 살펴보는',
- neutral:'현재 확인 가능한 조건에 집중하는'
+ mixed:'함께하고 싶은 일과 조율할 조건을 나란히 놓아 보면 좋겠습니다.',
+ friction:'각자 원하는 바가 어디서 어긋나는지 짚어 볼 만합니다.',
+ connection:'서로의 수고를 덜어 줄 방법을 떠올려 보세요.',
+ familiar:'늘 해 오던 방식이 지금도 편한지 돌아볼 만합니다.',
+ neutral:'당장 눈으로 확인할 수 있는 것부터 살펴봅니다.'
 };
+// A calendar setting and a branch relationship give two distinct parts of a
+// monthly reading. The stem and its ten-god label are shown in the disclosure.
+const monthFocus=[
+ '새해 달력에는 하고 싶은 일보다 이미 잡힌 약속이 먼저 채워지기 쉽습니다.',
+ '새 일을 시작할 때는 첫 단추를 끼우는 데 생각보다 많은 사람의 손이 필요할 수 있어요.',
+ '작은 시도의 결과가 보이기 시작하면 앞으로도 계속할지 고민하게 됩니다.',
+ '각자 맡은 일을 잘 해내고도 서로 기다리느라 시간이 갈 때가 있어요.',
+ '일상에 작은 피로가 쌓였다면 유독 자주 반복하는 일 하나가 실마리일 수 있어요.',
+ '반년 전의 약속이 오늘의 나와 맞는지 가늠해 볼 때입니다.',
+ '하반기에 힘을 쏟을 일 하나를 고르면 무엇을 덜어 낼지도 보이기 시작합니다.',
+ '달력에 하루를 비워 두어도 마음까지 쉬기는 어려운 날이 있습니다.',
+ '배워 둔 것을 일상에서 처음 써 보는 날은 계획에 없던 질문이 생기기 마련이에요.',
+ '마무리 단계에서 생기는 작은 부탁 하나가 전체 일정에 영향을 줄 때가 있습니다.',
+ '내년까지 이어질 약속이라면 한 번의 선택이 여러 달의 생활을 바꿀 수 있어요.',
+ '한 해를 돌아보면 뜻밖의 순간이 긴 노력만큼이나 선명하게 남기도 합니다.'
+];
 const monthlyScenes=[["새해에 맡을 업무가 늘어난다면 기존 업무 중 무엇을 줄일 수 있는지 함께 확인할 필요가 있습니다.","연초의 일회성 비용과 매달 반복되는 비용을 구분하면 이후 예산을 비교하기 쉬워집니다.","새해 계획을 공유할 때 반드시 함께해야 할 일정과 각자 자유롭게 정할 일정을 나눌 만합니다."],["새 프로젝트를 준비할 때에는 담당자의 기대와 실제 완료 기준이 같은지 확인하는 과정이 중요합니다.","새로운 교육이나 활동을 시작할 때 등록비 외에 이동과 준비에 필요한 비용도 고려할 만합니다.","생활 일정이 바뀌는 경우 연락을 자주 하는 것보다 서로 가능한 시간을 합의하는 데 의미가 있습니다."],["작은 시도를 진행했다면 결과가 기대와 달랐던 이유를 기록하고 다음 실험의 범위를 좁힐 수 있습니다.","새로운 도구나 서비스에 사용한 비용은 실제 사용 빈도와 비교해 유지 여부를 판단할 만합니다.","함께 해보고 싶은 활동이 있다면 상대의 취향을 묻고 참여하지 않을 자유도 존중하는 것이 중요합니다."],["협업에서 의견 차이가 발생하면 개인의 능력보다 담당 범위와 전달 방식에 문제가 있었는지 돌아볼 만합니다.","공동으로 부담할 비용은 지급 시기와 분담 기준까지 합의해야 불필요한 오해를 줄일 수 있습니다.","기존 약속이 현재 생활 여건과 맞지 않는다면 변경 이유와 가능한 대안을 함께 이야기할 수 있습니다."],["반복해서 시간이 소요되는 작업은 실제 업무 기록을 확인해 개선할 수 있는 절차부터 찾아볼 만합니다.","예산이 부족해졌다면 최근 지출 가운데 앞으로도 유지할 필요가 있는 항목을 먼저 확인할 수 있습니다.","바쁜 일정 속에서 함께 보내는 시간의 길이보다 서로 충분히 쉴 수 있는 환경을 마련하는 것도 중요합니다."],["상반기에 기대만큼 진행하지 못한 과제도 중간 결과와 남은 작업을 살피면 계속할 이유가 분명해질 수 있습니다.","상반기 수입은 예상했던 금액이 아니라 실제로 입금된 금액을 기준으로 정리하는 것이 현실적입니다.","지난 몇 달 동안 서로에게 고마웠던 일과 바꾸고 싶은 생활 습관을 구분해 이야기할 수 있습니다."],["하반기에 맡을 과제는 중요한 목표를 기준으로 정리하고 필요한 지원을 구체적으로 요청할 만합니다.","남은 기간의 필수 납부 일정과 계획된 지출을 비교하여 실제로 사용할 수 있는 금액을 확인할 수 있습니다.","각자가 이루고 싶은 목표에 필요한 시간과 서로 제공할 수 있는 도움의 범위를 알아볼 만합니다."],["업무 집중력이 떨어진다고 느낀다면 일정의 밀도와 휴식 시간을 실제로 확인하고 조정할 수 있습니다.","여행이나 휴가 계획이 있다면 이동비뿐 아니라 현지 생활비와 귀가 후 필요한 자금까지 고려할 만합니다.","휴식 방법이 서로 다르다면 각자의 방식을 존중하면서 함께 즐길 수 있는 활동을 선택할 수 있습니다."],["올해 새롭게 익힌 기술은 실제로 활용한 사례를 기록하면 향후 업무 선택의 참고 자료가 됩니다.","학습이나 장비에 들인 비용은 활용 성과와 지속적으로 필요한 유지비를 나누어 평가할 수 있습니다.","서로 다른 경험을 이야기할 때 해결책을 제시하기 전에 어떤 이야기를 나누고 싶은지 확인할 만합니다."],["업무의 마무리 단계에서는 결과물을 전달하는 일뿐 아니라 인수인계와 수정 책임까지 정리할 필요가 있습니다.","미정산 금액과 연말까지 지급해야 하는 비용을 분리하면 실제 자금 흐름을 이해하기 쉬워집니다.","미뤄 둔 대화가 있다면 한 번에 모든 문제를 해결하기보다 가장 필요한 주제부터 다루는 방법이 있습니다."],["다음 해까지 이어질 계약이나 업무는 변경 가능한 조건과 이미 확정된 책임을 구분하여 검토할 만합니다.","자동 갱신되는 계약이나 구독 서비스는 다음 결제일과 해지 조건을 함께 확인하는 것이 유용합니다.","앞으로의 생활에 영향을 주는 약속은 어느 한쪽의 희망이 아니라 두 사람의 실제 동의가 필요합니다."],["올해 완료한 업무를 정리하면서 기대한 결과와 실제 결과의 차이를 다음 해의 준비 자료로 활용할 수 있습니다.","연간 결산에서는 일회성 수입과 지속 가능한 수입원을 구분해 내년의 계획을 검토할 만합니다.","함께한 경험을 돌아볼 때 좋았던 일뿐 아니라 앞으로 서로 존중하고 싶은 기준도 확인할 수 있습니다."]];
 function monthlyReading(natal,m){
  const base=periodReading(natal,m.pillar,'month-'+m.month),theme=monthThemes[base.god];
- const prefix=m.month+'월',scene=monthlyScenes[m.month-1];
+ const scene=monthlyScenes[m.month-1];
  // November and December repeat the first two stem themes. Revisit them through the
  // corresponding year-end review prompts, keeping the month-specific scenes.
  const prompts=m.month>10?topics[base.god].slice(2):theme.slice(1);
  // The calendar context is a general planning prompt; the ten-god theme is the symbolic interpretation.
- return {...base,title:theme[0],overview:[prefix+'의 십성은 '+base.god+'입니다. ‘'+theme[0]+'’에 초점을 두고 '+prefix+'에는 '+monthTone[base.tone]+' 시간을 가져 보세요.'],
+ const lens=monthFocus[m.month-1]+' '+m.month+'월에는 '+monthTone[base.tone];
+ return {...base,title:theme[0],overview:[lens],
  workParagraphs:[prompts[0],scene[0]],
  moneyParagraphs:[prompts[1],scene[1]],
  relationshipParagraphs:[prompts[2],scene[2]]};
 }
 
-export function generateAnnualReport({natal,year,months=[]}){
+export function generateAnnualReport({natal,year,months=[],timeKnown=Boolean(natal?.hour)}){
  if(!validPillar(natal?.day))throw new RangeError('invalid day pillar');
  if(!Array.isArray(months)||months.length>12)throw new RangeError('invalid months');
  const pillar=annualPillar(year),annual=periodReading(natal,pillar,'annual');
@@ -136,6 +154,8 @@ export function generateAnnualReport({natal,year,months=[]}){
  annual.workParagraphs=[annual.work,expansion[1]];
  annual.moneyParagraphs=[annual.money,expansion[2]];
  annual.relationshipParagraphs=[annual.relationship,expansion[3]];
+ const perspectives=knownPerspectives(natal,timeKnown);
+ applyYearPerspectives(annual,perspectives);
  const seen=new Set();let previousEnd='';
  const ordered=[...months].sort((a,b)=>String(a.startDate).localeCompare(String(b.startDate)));
  const monthly=ordered.map(m=>{
@@ -144,15 +164,34 @@ export function generateAnnualReport({natal,year,months=[]}){
   if(m.startDate>=m.endDate||m.startDate<previousEnd||Number(m.startDate.slice(0,4))!==year)throw new RangeError('invalid monthly interval');
   seen.add(m.month);previousEnd=m.endDate;
   const reading=monthlyReading(natal,m);
+  applyMonthPerspectives(reading,m.month,perspectives);
   return {...reading,month:m.month,startDate:m.startDate,endDate:m.endDate,source:m.source};
  });
+ // Compare only the supplied periods, never synthesise a missing month.
+ for(const m of monthly){
+  const first=monthly.find(x=>x.god===m.god);
+  if(first!==m){
+   m.overview.push(first.month+'월에도 같은 십성인 '+m.god+(m.god.endsWith('재')?'가':'이')+' 나왔어요. '+(m.month===11?'그때 새로 시작한 일 중 내년에도 기꺼이 이어 갈 일은 무엇인가요?':'그때 기대했던 모습과 지금 달라진 점을 하나씩 짚어 봅니다.'));
+   m.evidenceIds.push(first.id+'.tenGod');
+  }else if(annual.god===m.god&&m.month>1){
+   m.overview.push('이달은 올해의 주제인 ‘'+annual.title+'’에 한 번 더 주목할 만합니다. 연초에 적어 둔 목표가 여전히 중요한지 스스로에게 물어보세요.');
+   m.evidenceIds.push('annual.tenGod');
+  }
+ }
  const periods=[annual,...monthly];
  const evidence=[{id:'natal.day',value:natal.day},...periods.flatMap(p=>[{id:p.id+'.pillar',value:p.pillar},{id:p.id+'.tenGod',value:p.god},{id:p.id+'.relations',value:p.relations}])];
+ for(const {key,pillar,god} of perspectives){
+  evidence.push({id:'natal.'+key,value:pillar},{id:'natal.'+key+'.tenGod',value:god});
+ }
+ for(const m of monthly)for(const link of m.links)evidence.push({id:m.id+'.'+link.key+'Relations',value:link.relations});
  const limitations=['연간 간지는 입춘 이후의 명리학적 연도 표기입니다. 실제 입춘 시각과 대운은 계산하지 않았습니다.','일주와 대상 기간 간지의 상징 관계를 풀이하며 실제 사건이나 미래 성과를 예측하지 않습니다.'];
+ if(perspectives.length)limitations.push('확인된 출생 간지를 분야별 사례에 연결했습니다. 일과 월주, 돈과 연주, 대화와 시주의 연결은 생활 속 예시를 고르는 정월재의 편집 기준입니다.');
+ if(!perspectives.some(x=>x.key==='hour'))limitations.push('출생 시각이 확인되지 않아 시주를 사용하지 않았습니다.');
+ if(!perspectives.some(x=>x.key==='month'))limitations.push('태어난 달의 월주를 확정할 수 없어 월주에 따른 사례는 제외했습니다.');
  limitations.push('상·하반기 점검 계획은 연간 주제를 활용한 일반적인 계획이며 해당 시기의 운세 계산이 아닙니다.');
  if(monthly.length<12)limitations.push('월별 간지와 절기 자료가 충분하지 않아 확인된 입력 기간만 표시합니다.');
  if(monthly.length)limitations.push('월별 기간과 간지는 외부 입력 자료입니다. 출처 표기는 자료의 독립적인 검증을 의미하지 않습니다.');
- return {version:ANNUAL_VERSION,year,annual,monthly,calendarPlan:annualCalendarPlan(),evidence,limitations,notice:'전통 명리의 상징을 활용한 참고 콘텐츠입니다.'};
+ return {version:ANNUAL_VERSION,year,annual,monthly,perspectives:perspectives.map(({key,label,pillar,god,area})=>({key,label,pillar,god,area})),calendarPlan:annualCalendarPlan(),evidence,limitations,notice:'전통 명리의 상징을 활용한 참고 콘텐츠입니다.'};
 }
 export function annualToText(r,{introduction='',periodLabel}={}){
  const body=x=>[
