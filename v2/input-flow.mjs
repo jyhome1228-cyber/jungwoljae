@@ -1,6 +1,6 @@
 // One submit gate per form, including both people in a compatibility reading.
 // A failed check must never reach persistence or navigation handlers.
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
 
 const forms=new WeakMap();
 const button=text=>{

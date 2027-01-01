@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101d';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101h';
 import {GUIDE_OPTIONS} from './guide-report.mjs?v=270101e';
 const form=document.querySelector('[data-jw2-guide]'),el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]');
 const fill=(node,items,placeholder='선택')=>{node.replaceChildren(new Option(placeholder,''));for(const [v,t] of items)node.add(new Option(t,v));};

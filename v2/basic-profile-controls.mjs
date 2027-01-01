@@ -1,6 +1,6 @@
-import {registerProfile} from './input-flow.mjs?v=270101d';
-import {REGIONS,normalizeProfile,restoreProfile} from './profile-input.mjs';
-import {mountBirthDate} from './birth-date-select.mjs?v=270101c';
+import {registerProfile} from './input-flow.mjs?v=270101h';
+import {REGIONS,normalizeProfile,restoreProfile} from './profile-input.mjs?v=270101h';
+import {mountBirthDate} from './birth-date-select.mjs?v=270101h';
 import {mountBirthTime} from './birth-time-select.mjs';
 const STORAGE_KEY='jungwoljae_device_profile_v2';
 function savedProfile(){try{const item=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(!item||item.version!==2||!Number.isFinite(item.expiresAt)||item.expiresAt<=Date.now()){localStorage.removeItem(STORAGE_KEY);return null;}return normalizeProfile(item.profile);}catch{return null;}}

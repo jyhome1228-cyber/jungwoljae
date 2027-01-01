@@ -52,7 +52,7 @@ refresh();
 window.addEventListener('pageshow',refresh);
 window.addEventListener('pagehide',()=>clearTimeout(midnight));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-import('./daily-calculator.mjs?v=270101').then(async api=>{
+import('./daily-calculator.mjs?v=270101h').then(async api=>{
  calendar={calculate:await api.loadCalculator(),calculateDayRange:api.calculateDayRange};
  renderDate(selected);
 }).catch(()=>{});

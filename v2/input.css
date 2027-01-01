@@ -98,22 +98,20 @@ select.jw2-input{
 }
 @media(min-width:744px) and (max-width:880px){
  .jw-input{column-gap:24px}
- .jw-entry{padding:22px}
 }
 @media(max-width:743px){
  .jw-input{display:block}
  .jw2-form-header{display:flex;align-items:center;gap:24px;margin-bottom:26px}
  .jw2-form-header img{order:1;width:34%;aspect-ratio:1.25}
  .jw2-form-header>div{flex:1;padding-top:0}
- .jw2-form-header p{margin-top:8px;font-size:15px}
+ .jw2-form-header p{margin-top:8px}
 }
 @media(max-width:600px){
  .jw-input{--jw2-form-gap:18px;padding-top:24px}
  body:has(.jw-input){background:white}
  .jw2-form-header{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid #e6dfd6;gap:12px;align-items:flex-start}
- .jw2-form-header p{font-size:var(--jw2-meta);line-height:1.65}
- .jw2-form-header img{width:27%;max-width:116px;aspect-ratio:.96;border-radius:var(--jw2-card-radius)}
- .jw2-form-header :is(.jw-benefits,[data-jw2-date]){font-size:13px}
+ .jw2-form-header p{line-height:1.6}
+ .jw2-form-header img{width:27%;max-width:116px;aspect-ratio:.83;max-height:124px;border-radius:var(--jw2-card-radius)}
  .jw-entry{padding:0;border:0;border-radius:0}
  .jw-more{border-top:1px solid #ded8d0;padding-top:28px}
  .jw2-date-row,.jw2-time-row{gap:7px}

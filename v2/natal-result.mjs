@@ -1,7 +1,7 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101e';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
+import {copyReport,printReport} from './report-actions.mjs?v=270101h';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101h';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
 import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101e';
 const root=document.querySelector('[data-natal-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};

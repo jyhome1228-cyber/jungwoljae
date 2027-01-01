@@ -1,13 +1,13 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101e';
+import {copyReport,printReport} from './report-actions.mjs?v=270101h';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101h';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateAnnualReport,annualToText} from './annual-report.mjs?v=270101e';
+import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
+import {generateAnnualReport} from './annual-report.mjs?v=270101h';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
-let busy=false,record=null,id=null,attempt=null;
+let busy=false,attempt=null;
 const annualActions=[
  [['올해 가장 중요한 목표를 하나 정하고 분기마다 점검하세요.','현재 생활에서 유지할 것과 바꿀 것을 구분하세요.'],['운세만으로 중요한 결정을 내리는 일','여러 목표를 동시에 무리하게 추진하는 일']],
  [['업무의 완료 기준과 책임 범위를 먼저 정하세요.','새로운 제안은 일정과 수행 여력을 함께 확인하세요.'],['조건을 확인하지 않은 계약','준비 없이 기존 일정을 포기하는 행동']],
@@ -113,7 +113,6 @@ function monthlyExtras(m,r){
  const [practice,caution]=(m.revisit?reviewActions:themeActions)[m.god];
  return {recommended:[practice,keep],avoid:[caution,skip],evidence:periodEvidence(m,r)};
 }
-function monthlyExtrasText(r){return r.monthly.map(m=>{const e=monthlyExtras(m,r);return m.month+'월 실천 가이드\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 function annualExtras(r,i){
  const p=r.annual,themed=periodActions(p);
  return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['올해의 '+p.god+'에서 읽은 ‘'+godMeaning[p.god]+'’에 맞춰 두 번의 점검 시점을 제안했습니다. 반기별 간지는 따로 계산하지 않았습니다.']:periodEvidence(p,r,i)};
@@ -126,7 +125,6 @@ function appendGuidance(section,e){
  }
  const details=node('details','','jw4-reading-analysis');details.append(node('summary',e.basisTitle||'이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
-function annualExtrasText(r){return annualActions.map((_,i)=>{const e=annualExtras(r,i);return ['총운','직업과 사업','재물','애정과 인간관계','상·하반기 계획'][i]+'\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 // Year stem and day branch supply separate parts of the opening reading.
 const firstStep={
  비견:'새해 달력에 나를 위해 비워 둘 시간을 먼저 표시해 보세요. 다른 사람이 일정을 물어올 때 내 기준을 지키기가 한결 쉬워집니다.',
@@ -147,13 +145,6 @@ function digest(r){
   return period&&{period,label,relation};
  }).filter(Boolean);
  return {day,step:firstStep[r.annual.god],focus};
-}
-function digestText(r){
- const {day,step,focus}=digest(r);
- return [
-  '나의 일주 '+day+' · 올해의 간지 '+r.annual.pillar+' · 올해의 십성 '+r.annual.god,
-  step,...focus.map(({period,label,relation})=>label+' · '+period.month+'월 ('+relation+') — '+period.title)
- ].join('\n');
 }
 function makeButton(label,handler){
  const b=node('button',label);b.type='button';b.addEventListener('click',handler);return b;
@@ -279,7 +270,7 @@ function render(r,data){
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
 async function run(){
- if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('annual','request',attempt);record=null;output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
+ if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('annual','request',attempt);output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_annual_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
@@ -288,14 +279,12 @@ async function run(){
  if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  const r=generateAnnualReport({natal:data.natal,timeKnown:data.timeKnown,year:2027,months:monthlyPeriods});
  if(!auditService('annual',r).valid)throw Error('invalid report');
- record={type:'annual',title:'2027년 신년운세',summary:r.annual.title,reportText:annualToText(r,{introduction:digestText(r),periodLabel})+'\n\n'+annualExtrasText(r)+'\n\n'+monthlyExtrasText(r)+'\n\n출생지역 보정과 실제 절기 경계는 별도 검증이 필요합니다.',reportVersion:r.version,schemaVersion:2};
- id=globalThis.crypto?.randomUUID?.()||('annual-'+Date.now()+'-'+Math.random().toString(36).slice(2));
  if(root.dataset.bootExpired==='true')return;phase='render';render(r,data);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
- }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';record=null;output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
+ }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
 retry.addEventListener('click',run);
-root.querySelector('[data-copy]').addEventListener('click',()=>{if(record)void copyReport(root,record.reportText);});
+root.querySelector('[data-copy]').addEventListener('click',()=>{if(root.dataset.finalState==='ready')void copyReport(root);});
 root.querySelector('[data-print]').addEventListener('click',()=>printReport(root));
 bindReportPDF(root,'신년운세');
 run();

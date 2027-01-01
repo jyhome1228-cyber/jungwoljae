@@ -668,12 +668,43 @@ test('brand type and alignment remain stable across cards, questions and long da
  await width(page);
 });
 
+test('annual guide spacing and top PDF actions preserve the reading position',async({page})=>{
+ const viewport=page.viewportSize().width;
+ const inset=viewport<=700?'18px':viewport<=880?'24px':'28px';
+ await page.goto('/annual.html');
+ await alignedFrame(page,'main');
+ if(viewport>700)await expect(page.locator('.jw-entry')).toHaveCSS('padding-left',inset);
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const cover=page.locator('.jw4-service-hero');
+ await page.evaluate(async()=>{await document.fonts.ready;});
+ await alignedFrame(page,'main','.jw4-result-heading','.jw4-service-hero');
+ await expect(cover).toHaveCSS('padding-left',inset);
+ await expect(cover.locator('h2')).toHaveCSS('font-size',viewport<=700?'20px':'22px');
+ await expect(cover.locator('.jw4-fact span').first()).toHaveCSS('font-size','14px');
+ const before=await cover.boundingBox();
+ const [pdf]=await Promise.all([page.waitForEvent('download'),page.locator('.jw4-top-pdf').click()]);
+ expect(await pdf.failure()).toBeNull();
+ const status=page.locator('[data-annual-download]');
+ await expect(status).toBeInViewport();
+ expect((await cover.boundingBox()).y).toBeCloseTo(before.y,0);
+ await status.getByRole('button',{name:'다운로드 안내 닫기'}).click();
+ await expect(status).toHaveCount(0);
+ await expect(page.locator('.jw4-top-pdf')).toBeFocused();
+ expect((await cover.boundingBox()).y).toBeCloseTo(before.y,0);
+ await width(page);
+});
+
 test('annual invitation opens the reading once and does not interrupt the way back',async({page})=>{
  await page.clock.setFixedTime(new Date('2027-01-01T01:00:00Z'));
  await page.goto('/');
  const popup=page.locator('#annual-invite');
  await expect(popup).toBeVisible();
  await expect(popup.locator('a')).toBeInViewport();
+ await expect(popup.locator('#invite-desc')).toHaveCSS('font-size','14px');
  await expect(popup.locator('[data-invite-today]')).toBeInViewport();
  const bounds=await popup.boundingBox();
  expect(bounds.x).toBeGreaterThan(0);

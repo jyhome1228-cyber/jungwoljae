@@ -2,7 +2,7 @@ import {indexChapters} from './v2/reading-index.mjs?v=270101c';
 import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
 import {reportAsText,readReport} from './v2/report-download.mjs?v=270101e';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
+import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101h';
 
 const inputRaw=sessionStorage.getItem('jungwoljae_ohaeng_input');
 if(!inputRaw){location.href='./ohaeng.html';throw new Error('missing input');}

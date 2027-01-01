@@ -1,6 +1,6 @@
 // These are editorial prompts, not additional calendar predictions. Only the
 // source pillars present in the verified input can activate a perspective.
-import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
+import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs?v=270101';
 
 const work={
  비견:'내가 정한 기준을 지킬 수 있는 일에 마음이 간다면, 새 일을 맡을 때 “어디까지 제가 결정해도 될까요?”라고 물어볼 만합니다. 그 답이 직함보다 많은 것을 알려 줄 수 있어요.',

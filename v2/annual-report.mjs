@@ -1,8 +1,8 @@
 import {annualExpansion} from './annual-expansion.mjs?v=270101e';
-import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs';
+import {validPillar,tenGod,branchRelations,solarDateParts} from './calculation-rules.mjs?v=270101';
 import {annualDepth} from './annual-depth.mjs';
 import {annualCalendarPlan} from './annual-calendar-plan.mjs';
-import {knownPerspectives,applyYearPerspectives,applyMonthPerspectives} from './annual-perspectives.mjs?v=270101b';
+import {knownPerspectives,applyYearPerspectives,applyMonthPerspectives} from './annual-perspectives.mjs?v=270101h';
 export const ANNUAL_VERSION='3.20.0';
 const topics={
   "비견": [

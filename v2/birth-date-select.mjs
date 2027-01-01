@@ -1,4 +1,4 @@
-import {seoulDate} from './calculation-rules.mjs';
+import {seoulDate} from './calculation-rules.mjs?v=270101';
 const pad=n=>String(n).padStart(2,'0');
 export function birthDateOptions(year,month,calendarType,{now=new Date()}={}){
  const today=seoulDate(0,now),[cy,cm,cd]=today.split('-').map(Number),y=Number(year),m=Number(month);

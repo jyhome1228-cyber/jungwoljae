@@ -25,6 +25,7 @@ function release(root){
   const old=links.get(root);
   if(!old)return;
   clearTimeout(old.timer);
+  old.stopPreview?.();
   URL.revokeObjectURL(old.link.href);
   old.link.remove();
   links.delete(root);
@@ -42,12 +43,41 @@ function feedback(root,message,top=false){
     status.setAttribute('aria-live','polite');
   }
   const location=top && root.querySelector('.jw4-result-heading') || root.querySelector(actionSelector);
+  status.toggleAttribute('data-annual-download',top && root.hasAttribute('data-annual-result'));
   location?.after(status);
   status.textContent=message;
   return status;
 }
 export function showActionStatus(root,message){feedback(root,message);}
 
+// A status inserted between the title and cover displaced every chapter twice.
+// Keep the retry controls available at the end once the reader moves on.
+function previewDownload(root,status,entry){
+  const controller=new AbortController();
+  const {signal}=controller;
+  const close=document.createElement('button');
+  close.type='button';
+  close.textContent='닫기';
+  close.setAttribute('aria-label','다운로드 안내 닫기');
+  status.append(close);
+  function settle(){
+    if(links.get(root)!==entry)return;
+    entry.stopPreview();
+    status.removeAttribute('data-annual-download');
+    close.remove();
+    root.querySelector(actionSelector)?.after(status);
+  }
+  function dismiss(){
+    if(!status.contains(document.activeElement))settle();
+  }
+  const timer=setTimeout(dismiss,9000);
+  entry.stopPreview=()=>{clearTimeout(timer);controller.abort();};
+  close.addEventListener('click',()=>{
+    settle();
+    root.querySelector('.jw4-top-pdf')?.focus({preventScroll:true});
+  },{signal});
+  window.addEventListener('scroll',dismiss,{passive:true,signal});
+}
 function offerDownload(root,blob,name,status,canPrint){
   const link=document.createElement('a');
   link.href=URL.createObjectURL(blob);
@@ -56,15 +86,19 @@ function offerDownload(root,blob,name,status,canPrint){
   link.style.textDecoration='underline';
   const entry={link};
   links.set(root,entry);
-  status.replaceChildren('다운로드를 요청했어요. ',link);
+  const preview=status.hasAttribute('data-annual-download');
+  if(preview)link.textContent='다시 받기';
+  status.replaceChildren(preview?'PDF 준비 완료':'다운로드를 요청했어요. ',link);
   if(canPrint && typeof window.print==='function'){
     const print=document.createElement('button');
     print.type='button';
     print.textContent='인쇄';
     print.style.cssText='border:none;background:none;text-decoration:underline;padding:0';
     print.addEventListener('click',()=>window.print());
-    status.append(' · ',print);
+    if(!preview)status.append(' · ');
+    status.append(print);
   }
+  if(preview)previewDownload(root,status,entry);
   link.click();
   // Keep one retry link for webviews that require a new user gesture.
   entry.timer=setTimeout(()=>{
@@ -76,7 +110,9 @@ function offerDownload(root,blob,name,status,canPrint){
 
 // One idle, empty worker per page. No report is sent before an explicit save.
 let idleWorker=null,workerExpiry;
-const workerSupported=()=>typeof Worker==='function' && typeof OffscreenCanvas==='function';
+// The vector font path needs no canvas. Unpacked glyphs can still fall
+// back to the time-sliced main-thread renderer on older WebKit.
+const workerSupported=()=>typeof Worker==='function';
 function createWorker(){
   return new Worker(new URL('./report-pdf.mjs?v=270101e',import.meta.url),{type:'module'});
 }
@@ -206,8 +242,13 @@ async function save(root,pdf,top=false){
     if(!status.isConnected)return;
     if(signal.aborted){
       status.textContent='PDF 만들기를 취소했어요.';
+      if(status.hasAttribute('data-annual-download')){
+        const text=status.textContent;
+        setTimeout(()=>{if(status.textContent===text)status.remove()},3000);
+      }
       return;
     }
+    if(status.hasAttribute('data-annual-download'))status.removeAttribute('data-annual-download');
     status.textContent='다운로드를 시작하지 못했어요. ';
     if(pdf && typeof window.print==='function'){
       const print=document.createElement('button');
@@ -301,14 +342,18 @@ if(typeof document!=='undefined'){
   if(root){
     addControls(root);
     if(!navigator.connection?.saveData){
+      const annual=root.hasAttribute('data-annual-result');
       const warm=()=>{
         if(!ready(root)||document.hidden)return;
-        void printAssets(root.hasAttribute('data-annual-result'));
+        if(!annual)void printAssets(false);
         if(!jobs.has(root)&&!recent.has(root))warmWorker();
       };
       let scheduled=false;
       function schedule(){
-        if(scheduled||!ready(root))return;
+        if(scheduled||!ready(root)||document.hidden)return;
+        // Start the two static print resources as soon as a valid annual
+        // report exists. An immediate tap shares these same pending requests.
+        if(annual)void printAssets(true);
         scheduled=true;
         const run=()=>{scheduled=false;warm();};
         if('requestIdleCallback' in window)window.requestIdleCallback(run,{timeout:1000});
@@ -332,7 +377,7 @@ function manualCopy(root,text){
  panel.hidden=false;const field=panel.querySelector('textarea');field.value=text;field.focus();field.select();field.setSelectionRange(0,text.length);
 }
 export function copyReport(root,text){
- if(root.querySelector('.jw-personal'))text=reportAsText(readReport(root));
+ if(text===undefined||root.querySelector('.jw-personal'))text=reportAsText(readReport(root));
  return copyText(root,text,'내용을 복사했습니다.');
 }
 

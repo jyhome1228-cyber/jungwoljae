@@ -1,5 +1,5 @@
 import {validPillar,solarDateParts,seoulDate,dayPillarAtOffset} from './calculation-rules.mjs?v=270101';
-import {normalizeProfile} from './profile-input.mjs';
+import {normalizeProfile} from './profile-input.mjs?v=270101h';
 // The calendar is a pinned local bundle. No profile or dependency request goes to a CDN.
 // Browsers may cache a failed module fetch for the lifetime of a document. Use a fresh
 // URL only when the user retries after a failure, reusing the preloaded module otherwise.
