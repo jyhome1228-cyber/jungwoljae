@@ -7,9 +7,9 @@ const styles={
   // Size, line height, space above, ink, semibold
   title:    [27,35,0,ink,true],
   chapter:  [17,24,23,ink,true],
-  subtitle: [12,17,14,brand,true],
+  subtitle: [12.5,18,15,brand,true],
   label:    [10.5,15,12,accent,true],
-  basis:    [10.4,15,12,muted,true],
+  basis:    [10.8,16,13,brand,true],
   body:     [11.2,18.9,6,ink,false],
   item:     [10.9,17.6,2,ink,false],
   fact:     [11,16,6,brand,false],
@@ -257,17 +257,22 @@ function wrap(text,glyphs,limit){
       line+=char;width+=size;
     }
   }
-  // Avoid leaving just one short Korean word on the last line.
-  if(line && lines.length && !line.includes(' ') &&
-     width<limit*0.2){
-    const prev=lines.at(-1),split=prev.lastIndexOf(' ');
-    if(split>0){
-      const joined=prev.slice(split+1)+' '+line;
-      if(points(joined,glyphs,em)<=limit){
-        lines[lines.length-1]=prev.slice(0,split);
-        line=joined;
-      }
+  // Give short last lines enough context to read naturally. Rebalance
+  // only the last two lines, without adding lines or splitting words.
+  if(line && lines.length && width<limit*.30){
+    const last=lines.length-1;
+    let prev=lines[last],previous=points(prev,glyphs,em);
+    while(width<limit*.30){
+      const split=prev.lastIndexOf(' ');
+      if(split<=0)break;
+      const word=prev.slice(split+1);
+      const shift=points(word,glyphs,em)+glyphs.get(' ').width;
+      if(previous-shift<width+shift || width+shift>limit)break;
+      prev=prev.slice(0,split);
+      line=word+' '+line;
+      width+=shift;previous-=shift;
     }
+    lines[last]=prev;
   }
   if(line)lines.push(line);
   return lines;
@@ -300,7 +305,7 @@ const points=(text,set,size)=>{
 
 const monthHeading=/^(1[0-2]|[1-9])월 · /;
 const monthStyles={
-  chapter:[19,27,0,ink,true],subtitle:[11.5,16,10,brand,true],
+  chapter:[19,27,0,ink,true],subtitle:[12,17,11,brand,true],
   body:[10.8,17.2,4,ink,false],item:[10.6,16,1,ink,false],
   basis:[10.4,15,10,brand,true],note:[9.8,14.8,2.6,muted,false]
 };
@@ -378,9 +383,47 @@ function layout(blocks,sets,annual,illustrated){
       fixed(style,29,10,y=>rule(y)+strong(text,left,y+26,11.5),{heading:true});
       continue;
     }
+    // The two short checklists form a single comparison, in reading
+    // order. Keep the headings and all their bullets on the same sheet.
+    if((!annual||monthly) && style==='subtitle' && text==='추천 행동' && next?.style==='item'){
+      const gutter=24,w=(measure-gutter)/2;
+      const size=monthly?10.6:10.9,step=monthly?16.4:17.8;
+      let end=i+1;
+      const list=()=>{
+        const rows=[];
+        while(blocks[end]?.style==='item'){
+          rows.push(spread(blocks[end++].text,size,w-12));
+        }
+        return rows;
+      };
+      const yes=list();
+      const no=blocks[end];
+      if(no?.style==='subtitle' && no.text==='피하면 좋은 행동'){
+        end++;
+        const groups=[yes,list()];
+        const lines=groups.map(rows=>rows.reduce((n,part)=>n+part.length,0));
+        if(lines[1] && Math.max(...lines)<=7 && Math.abs(lines[0]-lines[1])<=3){
+          const h=23+Math.max(...lines)*step;
+          fixed('actions',h,monthly?12:17,y=>groups.map((rows,col)=>{
+            const x=left+col*(w+gutter);
+            let out=strong(col?no.text:text,x,y+12,12,col?accent:brand);
+            let base=y+33;
+            for(const row of rows){
+              out+=mono('•',x,base,10,accent);
+              for(const line of row){
+                out+=mono(line,x+12,base,size);
+                base+=step;
+              }
+            }
+            return out;
+          }).join(''));
+          i=end-1;continue;
+        }
+      }
+    }
     // Keep a ranked date, its explanation and both scoring notes together.
     // A short, fixed rank column gives the dates a common left edge.
-    const rank=style==='subtitle' && text.match(/^(\d+위 ·) (.+) (· 택일 \d+)$/u);
+    const rank=style==='subtitle' && text.match(/^(\d+위(?: ·)?) (.+) ((?:· )?택일 \d+)$/u);
     if(rank && next?.style==='body' && blocks[i+2]?.style==='note' && blocks[i+3]?.style==='note' &&
         points(rank[1],bold,13)<42 && points(rank[2],bold,13)<measure-140 && points(rank[3],bold,12)<85){
       const lines=[next,blocks[i+2],blocks[i+3]].map((b,j)=>spread(b.text,j?10:11,measure-46));
@@ -428,12 +471,22 @@ function layout(blocks,sets,annual,illustrated){
     }
     // A six-number draw needs more visual weight than its supporting notes.
     if(style==='fact' && /^\d+(?: · \d+){5}$/.test(text) && points(text,bold,21)<measure){
-      fixed(style,42,13,y=>rule(y)+strong(text,left,y+30,21,accent));
+      // Only the actual centre number uses the seal colour, just as
+      // on the result screen. Match the entire number, not a substring.
+      const center=next?.text==='오늘의 중심 숫자'?blocks[i+2]?.text:null;
+      fixed(style,42,13,y=>{
+        let x=left,out=rule(y);
+        for(const part of text.split(/( · )/u)){
+          out+=strong(part,x,y+30,21,part===center?accent:ink);
+          x+=points(part,bold,21);
+        }
+        return out;
+      });
       continue;
     }
-    if(style==='label' && /^오늘의 (?:중심 숫자|행운 번호)$/.test(text) && next?.style==='subtitle' &&
+    if(style==='label' && /^(?:오늘의 (?:중심 숫자|행운 번호)|다음 번호가 나오는 시간)$/.test(text) && next?.style==='subtitle' &&
        points(next.text,bold,13.5)<measure-130){
-      fixed('subtitle',25,15,y=>strong(text,left,y+17,10.8,muted)+strong(next.text,left+124,y+17,13.5),
+      fixed('subtitle',25,15,y=>strong(text,left,y+17,10.8,muted)+strong(next.text,left+124,y+17,13.5,text==='오늘의 중심 숫자'?accent:ink),
         {text:next.text,heading:true});
       i++;continue;
     }
@@ -473,6 +526,13 @@ function layout(blocks,sets,annual,illustrated){
         }).join(''));
         i+=cells.length-1;continue;
       }
+    }
+    // Put the daily byline and keywords on opposite ends of one row
+    // when they fit. Longer names keep the stacked presentation.
+    if(style==='note' && i===4 && next?.style==='fact' && /님을 위한 운세 리포트$/.test(text) &&
+       points(text,regular,10.4)+points(next.text,regular,10.6)+28<measure){
+      fixed(style,18,6,y=>mono(text,left,y+12,10.4,muted)+line(next.text,right,y+12,10.6,brand,regular,true));
+      i++;continue;
     }
     // A single line of birth or keyword metadata is subordinate to the
     // profile introduction. It does not need another separator.
@@ -538,7 +598,7 @@ function layout(blocks,sets,annual,illustrated){
         let out='';
         if(first===0){
           if(chapter && y>top)out+=rule(y);
-          y+=before;
+          if(y>top)y+=before;
           if(indent)out+=mono('•',left,y+size,10,accent);
         }
         for(let j=first;j<last;j++){
@@ -549,6 +609,20 @@ function layout(blocks,sets,annual,illustrated){
       }
     });
   }
+  // Let the score and daily actions share a page when a slight change
+  // to the gaps is sufficient. Point sizes and leading remain untouched.
+  const luck=runs.findIndex(r=>r.style==='chapter' && /^(오늘|내일)의 행운$/.test(r.text));
+  if(luck>0){
+    let end=luck+1;
+    while(runs[end]?.heading)end++;
+    if(runs[end]?.style==='note'){
+      const opening=runs.slice(0,end+1);
+      const h=opening.reduce((sum,r)=>sum+r.h+r.gap,0);
+      const gaps=opening.reduce((sum,r)=>sum+r.gap,0);
+      const factor=(bottom-top-4-h+gaps)/Math.max(1,gaps);
+      if(factor>.7 && factor<1)for(const r of opening)r.gap*=factor;
+    }
+  }
   // Give each month its own page. Adjust only inter-paragraph whitespace.
   // If a longer reading still needs two pages, preserve it in full.
   for(let j=0;j<runs.length;j++){
@@ -557,7 +631,7 @@ function layout(blocks,sets,annual,illustrated){
     while(end<runs.length && (end===j||!runs[end].pageBreak)){
       h+=runs[end].h;gaps+=runs[end++].gap;
     }
-    const factor=Math.max(0.55,Math.min(1.26,(bottom-top-h-6)/Math.max(1,gaps)));
+    const factor=Math.max(0.55,Math.min(1.88,(bottom-top-h-6)/Math.max(1,gaps)));
     for(let k=j;k<end;k++)runs[k].gap*=factor;
   }
   return runs;
@@ -571,6 +645,15 @@ function minimum(runs,index){
   for(let j=index;j<runs.length;j++){
     const r=runs[j];
     if(j>index)h+=r.gap;
+    // Explanations may contain multiple short notes. If they fit as a
+    // unit, avoid stranding the final sentences above the next chapter.
+    if(r.style==='basis' && runs[j+1]?.style==='note'){
+      let group=r.h;
+      for(let k=j+1;runs[k]?.style==='note' && group<=172;k++){
+        group+=runs[k].gap+runs[k].h;
+      }
+      if(group<=172)return h+group;
+    }
     if(r.heading){h+=r.h;continue;}
     if(r.style==='note' && runs[j+1]?.style==='note' && runs[j-1]?.style==='basis'){
       const following=runs[j+1];
@@ -603,7 +686,7 @@ function paginate(runs,spacing=1,shorten=-1){
     if(!r.lines){plan.at(-1).push({r,y,first:0});y+=r.h;continue;}
     let first=0;
     while(first<r.lines.length){
-      const inset=first===0?r.before:0;
+      const inset=first===0 && y>top?r.before:0;
       const count=r.lines.length-first;
       let take=Math.min(count,Math.floor((limit()-y-inset)/r.leading+1e-6));
       if(count-take===1)take--;
@@ -620,7 +703,7 @@ function paginate(runs,spacing=1,shorten=-1){
       const relaxed=paginate(runs,0.9);
       return relaxed.length===compact.length?relaxed:compact;
     }
-    if(y>=top+190)return plan;
+    if(y>=top+268)return plan;
     const balanced=paginate(runs,1,plan.length-1);
     if(balanced.length===plan.length)return balanced;
   }

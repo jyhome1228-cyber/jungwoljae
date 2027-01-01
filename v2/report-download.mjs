@@ -6,8 +6,8 @@ const ignore = [
   '.jw4-print-brand', '.jw4-service-print-brand', '.jw4-print-end', '.annual-index',
   '.quick-result-head span', '.quick-methodology-head span', '.result-kicker', '.relationship-kicker'
 ].join(',');
-const compact = '.jw-chart-cell,.jw4-fact,.jw2-pillar,.jw2-element-row,.jw4-index-row-label,.jw4-index-ring-inner,.element-bar,.annual-focus-row';
-const group = '.jw4-lucky-balls,.number-set,.jw4-lucky-keywords,[data-meta],.flow-chain';
+const compact = '.jw-chart-cell,.jw4-fact,.jw2-pillar,.jw2-element-row,.jw4-index-row-label,.jw4-index-ring-inner,.annual-focus-row';
+const group = '.jw4-lucky-balls,.number-set,.jw4-lucky-keywords,[data-meta]';
 const flat = 'p,li,summary,h1,h2,h3,h4,small,time';
 const clean = value => value.replace(/\s+/gu,' ').trim();
 
@@ -32,10 +32,12 @@ export function readReport(root) {
     if(node.nodeType===Node.TEXT_NODE) return add('body',node.nodeValue);
     if(node.nodeType!==Node.ELEMENT_NODE || node.matches(ignore)) return;
     if(node.matches(compact)) return add('fact',inlineText(node,'   '));
+    if(node.matches('.flow-chain')) return add('fact',Array.from(node.querySelectorAll('span'),s=>s.textContent).join(' → '));
+    if(node.matches('.element-bar'))return add('fact',node.querySelector('.label').textContent+' '+node.querySelector('.score').textContent);
     if(node.matches(group)) return add('fact',inlineText(node,' · '));
     if(node.matches('.date-row')){
       add('subtitle',[node.querySelector('.rank')?.textContent+'위',node.querySelector('time')?.textContent,
-        node.querySelector('.score')?.textContent].join(' · '));
+        node.querySelector('.score')?.textContent].join(' '));
       for(const line of node.querySelectorAll('p'))add(line.closest('details')?'note':'body',line.textContent);
       return;
     }

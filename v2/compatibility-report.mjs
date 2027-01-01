@@ -1,12 +1,12 @@
 import {relationshipExpansion,relationshipModeExpansion} from './compatibility-expansion.mjs';
 import {sectionText} from './editorial-format.mjs';
 import {validPillar,branchRelations,tenGod} from './calculation-rules.mjs?v=270101';
-import {natalTemperament} from './natal-report.mjs?v=270101';
+import {natalTemperament} from './natal-report.mjs?v=270101e';
 import {compatibilityDepth} from './compatibility-depth.mjs';
 import {relationshipDialogue,relationshipSituation} from './compatibility-life-scenes.mjs';
 export const COMPATIBILITY_VERSION='3.17.0';
 const styles={
- 비견:['독립과 존중','서로 스스로 결정할 수 있는 공간을 중시하는 관계로 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
+ 비견:['독립과 존중','각자가 스스로 결정할 수 있는 여지를 소중히 여기는 관계에 비유합니다.','상대의 선택이 나와 다르다는 이유만으로 설득해야 할 문제로 여기지 않는 편이 좋겠습니다.'],
  겁재:['협력과 경쟁','서로의 성취에서 자극을 받는 모습과 비교에서 오는 부담을 함께 살핍니다.','일이나 비용을 함께 맡을 때 공헌도와 책임을 미리 나누는 것이 도움이 됩니다.'],
  식신:['표현과 돌봄','함께하는 일상과 작은 행동에서 마음을 전하는 관계로 비유합니다.','상대가 원하는 배려와 자신이 주고 싶은 배려가 같은지 물어볼 만합니다.'],
  상관:['솔직함과 변화','익숙한 관계에 새로운 관점을 더하는 모습으로 읽습니다.','불편함을 말할 때 상대의 성격이 아니라 실제 상황을 중심으로 이야기하는 것이 좋겠습니다.'],
@@ -37,7 +37,7 @@ export function generateCompatibilityReport({a,b}){
  const add=(id,title,paragraphs,evidenceIds)=>sections.push({id,title,paragraphs,evidenceIds});
  add('person-a','첫 번째 사람의 기질',[natalTemperament(ad)],['a.day']);
  add('person-b','두 번째 사람의 기질',[ad[0]===bd[0]?'두 사람의 일간이 같아 기본 기질의 상징은 공통으로 읽힙니다. 실제 성격과 생활 경험까지 같다는 의미는 아닙니다.':natalTemperament(bd)],['b.day',...(ad[0]===bd[0]?['a.day']:[])]);
- add('perspectives','서로를 바라보는 두 관점',ab===ba?['두 사람의 일간을 서로 비교하면 양쪽 모두 '+styles[ab][0]+'이라는 공통 주제로 읽힙니다. '+styles[ab][1],'같은 주제라도 실제 생활에서 서로 원하는 것이 같다는 뜻은 아닙니다. 각자가 편안하게 느끼는 방식은 대화를 통해 알아갈 수 있습니다.']:['첫 번째 사람을 기준으로 읽으면 '+styles[ab][0]+'에 관한 상징이 나타납니다. '+styles[ab][1],'두 번째 사람을 기준으로 읽으면 '+styles[ba][0]+'에 관한 상징이 나타납니다. '+styles[ba][1]],['a.to.b','b.to.a']);
+ add('perspectives','서로를 바라보는 두 관점',ab===ba?['두 사람의 일간을 비교하면 어느 쪽에서 보아도 주제는 ‘'+styles[ab][0]+'’입니다. '+styles[ab][1],'같은 주제라도 실제 생활에서 서로 원하는 것이 같다는 뜻은 아닙니다. 각자가 편안하게 느끼는 방식은 대화를 통해 알아갈 수 있습니다.']:['첫 번째 사람을 기준으로 읽으면 '+styles[ab][0]+'에 관한 상징이 나타납니다. '+styles[ab][1],'두 번째 사람을 기준으로 읽으면 '+styles[ba][0]+'에 관한 상징이 나타납니다. '+styles[ba][1]],['a.to.b','b.to.a']);
  const da=compatibilityDepth(ab),db=compatibilityDepth(ba);
  const ea=relationshipExpansion(ab),eb=relationshipExpansion(ba);
  const expanded=i=>ab===ba?[ea[i]]:['첫 번째 관점 — '+ea[i],'두 번째 관점 — '+eb[i]];
@@ -59,7 +59,7 @@ export function generateCompatibilityReport({a,b}){
  };
  add('daily-life','일상에서 맞춰 볼 부분',[...scenarios[mode],...relationshipSituation(mode),...relationshipModeExpansion(mode)],['day.relations']);
  add('dialogue-practice','의견이 다를 때 대화를 이어가는 방법',[...(ab===ba?relationshipDialogue(ab):[...relationshipDialogue(ab),...relationshipDialogue(ba)]),...expanded(1)],['a.to.b','b.to.a']);
- add('shared-planning','함께 생활을 계획할 때',['앞으로의 관계를 생각할 때는 두 사람이 원하는 생활의 모습부터 확인할 필요가 있습니다. 만남의 빈도, 일과 휴식의 균형, 개인적인 지출과 공동 지출처럼 실제로 합의할 수 있는 조건을 이야기하는 것이 좋겠습니다.','서로의 계획이 다르다면 지금 결정할 수 있는 부분과 시간이 더 필요한 부분을 나누어 볼 수 있습니다. 중요한 선택은 상대의 동의와 현실적인 여건을 바탕으로 결정하는 것이 중요합니다.'],['a.to.b','b.to.a']);
+ add('shared-planning','함께 생활을 계획할 때',['앞으로의 관계를 생각할 때는 두 사람이 원하는 생활의 모습부터 확인할 필요가 있습니다. 만남의 빈도, 일과 휴식의 균형, 개인적인 지출과 공동 지출처럼 실제로 합의할 수 있는 조건을 이야기하는 것이 좋겠습니다.','서로의 계획이 다르다면 지금 결정할 수 있는 부분과 시간이 더 필요한 부분을 나누어 볼 수 있습니다. 함께 내릴 결정이라면 두 사람 모두 동의하는지, 현실적으로 가능한지부터 확인하세요.'],['a.to.b','b.to.a']);
 
  const practical={
  'person-a':['먼저 “나는 어떤 연락을 받으면 마음이 놓이지?”라고 스스로 물어보세요. 기대하는 연락과 내가 해 줄 수 있는 연락을 나란히 적어 보면 서로에게 무리한 부탁을 하는 일도 줄어듭니다.'],

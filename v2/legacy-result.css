@@ -144,3 +144,20 @@ body[data-jw3-report] main :is(p,span,strong,summary,button,a,h1,h2,h3){letter-s
  body[data-jw3-report] main :is(.action-copy,.relationship-action-copy) strong{font-size:16px}
  body[data-jw3-report] main :is(.action-copy,.relationship-action-copy) p{font-size:14px!important;line-height:1.65!important}
 }
+
+@media screen{
+ body[data-jw3-report] main :is(.relationship-report,.report-section) :is(h3,strong){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+ body[data-jw3-report] main .jw5-rel-actions{align-items:start}
+ body[data-jw3-report] main .jw5-rel-group li+li{margin-top:6px}
+ body[data-jw3-report] main .jw5-rel-group h3{font-size:15px!important;line-height:1.55!important;margin-bottom:8px}
+ body[data-jw3-report] main .element-bar .score{font-size:14px}
+ body[data-jw3-report] main .evidence-item{font-variant-numeric:tabular-nums}
+ body[data-jw3-report] main .evidence-item p+p{margin-top:4px!important}
+ body[data-jw3-report] main .flow-chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr) auto) minmax(0,1fr);align-items:center;gap:6px!important}
+ body[data-jw3-report] main .flow-chain span{padding:9px 0!important;text-align:center;white-space:nowrap}
+}
+@media screen and (max-width:690px){
+ body[data-jw3-report] main .flow-chain{grid-template-columns:1fr auto 1fr auto 1fr;row-gap:8px!important}
+ body[data-jw3-report] main .flow-chain i:nth-child(6){display:none}
+ body[data-jw3-report] main .flow-chain span{font-size:13px!important}
+}

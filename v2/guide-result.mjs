@@ -1,9 +1,9 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101d';
-import {guideExtras,guideExtrasText} from './guide-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
+import {copyReport,printReport} from './report-actions.mjs?v=270101e';
+import {guideExtras,guideExtrasText} from './guide-extras.mjs?v=270101e';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateGuideReport,guideToText,GUIDE_OPTIONS} from './guide-report.mjs';
+import {generateGuideReport,guideToText,GUIDE_OPTIONS} from './guide-report.mjs?v=270101e';
 const root=document.querySelector('[data-guide-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,activeAttempt=null;

@@ -1,7 +1,7 @@
 import {eveningPractice} from './daily-context.mjs?v=270101b';
 import {preparationDepth} from './tomorrow-depth.mjs?v=270101';
 import {sectionText} from './editorial-format.mjs';
-import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101b';
+import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101e';
 import {seoulDate} from './calculation-rules.mjs?v=270101';
 export const TOMORROW_VERSION='3.11.0';
 const preparation={

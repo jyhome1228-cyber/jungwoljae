@@ -1,9 +1,9 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101d';
-import {workSummary,workSectionExtras,workExtrasText} from './work-money-extras.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
+import {copyReport,printReport} from './report-actions.mjs?v=270101e';
+import {workSummary,workSectionExtras,workExtrasText} from './work-money-extras.mjs?v=270101e';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs';
+import {generateWorkMoneyReport,workMoneyToText,FOCUS_LABELS} from './work-money-report.mjs?v=270101e';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-work-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};

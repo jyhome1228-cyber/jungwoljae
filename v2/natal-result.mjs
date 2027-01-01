@@ -1,8 +1,8 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101d';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
+import {copyReport,printReport} from './report-actions.mjs?v=270101e';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101';
+import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101e';
 const root=document.querySelector('[data-natal-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,record=null,id=null,attempt=null;
@@ -27,13 +27,51 @@ const stemMeaning={갑:'방향 설정과 시작',을:'유연한 조율',병:'표
 const godMeaning={비견:'자율성과 독립적 판단',겁재:'협력과 경쟁',식신:'꾸준한 실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 신뢰',편인:'탐색과 관찰',정인:'학습과 준비'};
 const pillarLabel={year:'연주',month:'월주',day:'일주',hour:'시주'};
 const relationMeaning={육합:'협력의 접점',반합:'공통된 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
-function explainEvidence(e,r){
+function explainEvidence(e,r,section){
  const day=r.evidence.find(x=>x.id==='day.pillar')?.value;
- if(e.id==='day.stem')return '출생 일주 '+day+'의 첫 글자인 일간 '+e.value+'을 기준으로, '+stemMeaning[e.value]+'이라는 전통적 상징을 활용했습니다.';
- if(e.id.endsWith('.tenGod'))return pillarLabel[e.id.split('.')[0]]+'의 천간과 일간을 비교한 십성은 '+e.value+'입니다. 전통 명리에서 '+godMeaning[e.value]+'을 살피는 상징으로 읽습니다.';
- if(e.id.endsWith('.relations')){const [a,b]=e.id.split('.');return pillarLabel[a]+'와 '+pillarLabel[b]+'의 지지 관계는 '+e.value.join('·')+'입니다. '+e.value.map(v=>relationMeaning[v]).filter(Boolean).join(', ')+'을 돌아보는 참고 관점입니다.';}
- if(e.id==='visible.elements')return '확인된 '+r.usedPillars.length+'개 기둥의 천간과 지지를 분류한 결과: '+Object.entries(e.value).map(([k,v])=>k+' '+v+'개').join(' · ')+'. 지장간이나 계절에 따른 강약은 계산하지 않았습니다.';
- return '확인된 일주: '+day+'.';
+ if(e.id==='day.stem'){
+  const theme=stemMeaning[e.value];
+  const notes={
+   temperament:'태어난 날의 두 글자 ‘'+day+'’ 중 첫 글자가 일간 ‘'+e.value+'’입니다. 전통 명리에서 이 글자의 상징은 ‘'+theme+'’입니다.',
+   strength:'일간 ‘'+e.value+'’에서 읽은 주제는 ‘'+theme+'’입니다. 같은 성향이 힘이 되는 순간과 오히려 부담으로 돌아오는 순간을 함께 살폈습니다.',
+   decision:'결정이 필요한 때 가장 먼저 눈길이 가는 조건에 주목했습니다. 일간 ‘'+e.value+'’의 의미를 선택을 앞둔 상황에 비춰 본 이유입니다.',
+   'personal-growth':'‘'+theme+'’의 의미를 평소 익숙한 방식과 연결해 봤습니다. 자주 쓰는 강점에 다른 방식을 조금씩 더해 볼 수 있는 장면을 골랐습니다.'
+  };
+  return notes[section];
+ }
+ if(e.id.endsWith('.tenGod')){
+  const place=pillarLabel[e.id.split('.')[0]],theme=godMeaning[e.value];
+  const questions={
+   work:'어떤 업무를 할 때 스스로 판단하고 움직이기 편한가요?',
+   'work-context':'그런 방식으로 일하려면 동료와 무엇을 미리 정해야 할까요?',
+   money:'돈을 쓰고 나서도 오래 만족했던 물건에는 어떤 공통점이 있나요?',
+   'money-context':'결제 직전의 마음과 며칠 뒤의 마음은 어떻게 달랐나요?',
+   love:'처음 호감을 느꼈을 때 상대의 어떤 모습이 눈에 들어왔나요?',
+   'love-context':'마음이 가까워진 뒤 자주 주고받은 표현은 무엇인가요?',
+   social:'여럿이 있을 때 내가 자연스럽게 맡게 되는 역할은 무엇인가요?',
+   'social-context':'낯선 모임에서 먼저 다가가는 편인가요, 기다리는 편인가요?',
+   'hour-context':'누구와도 약속이 없는 하루라면 무엇부터 하고 싶나요?'
+  };
+  const source=place+'에서 읽은 '+e.value;
+  const notes={
+   work:place+'의 천간과 일간을 비교하면 십성은 '+e.value+'입니다. 이를 일하는 방식에 비춰 봤습니다.',
+   'work-context':source+'의 주제인 ‘'+theme+'’에 맞춰 업무 환경을 살폈습니다.',
+   money:'돈을 쓰는 기준을 돌아보는 단서로 '+e.value+'의 상징인 ‘'+theme+'’에 주목했습니다.',
+   'money-context':'소비의 순간에 나타나는 마음을 '+e.value+'의 의미와 연결했습니다.',
+   love:'사람에게 끌리는 이유를 살필 때는 '+source+'의 상징을 참고했습니다.',
+   'love-context':'연애가 일상으로 이어졌을 때 ‘'+theme+'’의 의미가 드러나는 장면을 골랐습니다.',
+   social:'주변 사람들과 맺는 관계에는 연주의 천간과 일간을 비교한 십성 '+e.value+'의 의미를 적용했습니다.',
+   'social-context':'새로운 사람을 만났을 때를 떠올리며 '+source+'의 주제인 ‘'+theme+'’에 비춰 봤습니다.',
+   'hour-context':'나만의 시간을 보내는 방식은 시주의 천간과 일간을 비교한 십성 '+e.value+'의 의미에서 풀었습니다.'
+  };
+  return notes[section]+' '+questions[section];
+ }
+ if(e.id.endsWith('.relations')){
+  const [a,b]=e.id.split('.');
+  return pillarLabel[a]+'와 '+pillarLabel[b]+'에서 확인한 지지 관계는 '+e.value.map(v=>v+'('+relationMeaning[v]+')').join(', ')+'입니다.';
+ }
+ if(e.id==='visible.elements')return '확인된 기둥 '+r.usedPillars.length+'개의 천간과 지지를 각각 한 글자씩 세어 모두 '+r.usedPillars.length*2+'자를 오행으로 나눴습니다. 지장간과 계절에 따른 강약은 이 집계에 포함하지 않았습니다.';
+ return '기준으로 삼은 일주는 '+day+'입니다.';
 }
 const stemGuides={"갑":["목표와 진행 방향을 한 문장으로 정리하기","처음 정한 방법만 고집하기"],"을":["내가 원하는 조건부터 한 가지 말하기","모든 부탁을 받아들이고 내 일정 미루기"],"병":["아이디어를 공유한 뒤 작은 결과 하나 완성하기","주변의 반응만 보고 내 능력 판단하기"],"정":["완료 기준과 수정 시간을 미리 정하기","이미 충분한 결과를 반복해서 수정하기"],"무":["기존 방식과 새로운 대안을 비교하기","익숙하다는 이유로 불편한 방식 유지하기"],"기":["도움을 줄 범위와 시간을 먼저 정하기","다른 사람의 책임까지 대신 맡기"],"경":["결론 전에 반대되는 근거 하나 확인하기","충분히 듣기 전에 상대 의견 단정하기"],"신":["필수 품질과 개인 취향을 구분하기","작은 차이 때문에 마무리 미루기"],"임":["새 아이디어를 기록하고 하나씩 실행하기","새 계획마다 진행 중인 일 중단하기"],"계":["궁금한 점을 직접 질문하고 확인하기","확인하지 않은 이유를 사실로 받아들이기"]};
 const godGuides={"비견":[["직접 결정할 업무 범위 확인하기","합의할 일까지 혼자 결정하기"],["개인 지출 한도 정하기","주변 소비 수준에 무조건 맞추기"],["서로 편한 개인 시간 이야기하기","상대와 상의 없이 약속 변경하기"],["친구의 다른 선택 존중하기","내 방법을 정답처럼 강요하기"]],"겁재":[["담당 역할과 보상 기준 합의하기","동료의 성과만으로 내 능력 판단하기"],["공동 비용과 정산 날짜 기록하기","친분 때문에 반복해서 대신 결제하기"],["서로의 성장을 구체적으로 응원하기","다른 커플과 비교하기"],["친구의 성과를 축하하고 내 목표 유지하기","타인의 성취를 내 부족함으로 받아들이기"]],"식신":[["작은 결과물을 직접 완성하기","계획만 세우고 제작 미루기"],["취미와 생활비 예산 따로 정하기","비슷한 물건을 반복 구매하기"],["상대에게 필요한 도움 먼저 물어보기","배려에 대한 보답을 강요하기"],["친구와 함께 즐길 활동 정하기","호의의 대가를 당연하게 기대하기"]],"상관":[["업무 문제와 개선안을 함께 제시하기","대안 없이 기존 방식을 비판하기"],["고가 물건은 하루 뒤 다시 살펴보기","기분이 답답하다고 즉시 결제하기"],["서운한 상황과 원하는 변화를 차분히 말하기","화난 상태에서 날카로운 메시지 보내기"],["상대가 노력한 부분부터 인정하기","공개적으로 상대의 잘못을 몰아붙이기"]],"편재":[["새 제안에 필요한 시간과 기존 일정 비교하기","흥미로운 제안을 모두 수락하기"],["확정 수입과 예상 수입 따로 기록하기","아직 받지 않은 돈을 미리 쓰기"],["함께 즐길 새로운 취미 찾아보기","첫인상만으로 관계를 서둘러 결정하기"],["오래 알고 지낸 사람과도 약속 잡기","새 인연 때문에 기존 약속 잊기"]],"정재":[["마감과 결과물 기준을 문서로 정리하기","변경된 요청을 확인 없이 진행하기"],["고정비와 필요한 생활비 구분하기","절약 때문에 필수 지출까지 줄이기"],["약속 변경 시 이유와 대안 이야기하기","한 번의 실수로 관계 전체 판단하기"],["작은 약속을 꾸준히 지키기","예상 밖의 사정을 무조건 무책임으로 보기"]],"편관":[["어려운 업무에 필요한 지원 요청하기","모든 책임을 혼자 떠안기"],["금전 부탁에 답하기 전 생활비 확인하기","부담하기 어려운 비용까지 대신 내기"],["감정이 격해지면 다시 대화할 시간 정하기","서운함을 참다가 한꺼번에 쏟아내기"],["부탁을 받을 때 가능한 범위 설명하기","휴식까지 희생하며 모든 부탁 수락하기"]],"정관":[["업무 책임과 평가 기준 확인하기","불합리한 지시도 무조건 받아들이기"],["계약 기간과 해지 비용 확인하기","약속을 이유로 불리한 조건 계속 유지하기"],["서로 지킬 수 있는 연락 약속 정하기","내 기준을 상대에게 일방적으로 적용하기"],["서로 다른 예절과 생활 방식 이해하기","익숙한 규칙을 모두에게 강요하기"]],"편인":[["조사할 질문과 종료 시점 정하기","자료만 계속 모으고 결론 미루기"],["이해되지 않는 계약 조건 직접 질문하기","정보가 많다고 위험까지 이해했다고 판단하기"],["짧은 답장의 이유를 편하게 물어보기","상대의 마음을 혼자 추측하기"],["새 모임에서 작은 의견부터 나누기","관찰만 하며 필요한 대화 피하기"]],"정인":[["배운 내용을 작은 과제에 적용하기","완벽한 준비만 기다리기"],["기존 강의 활용도를 먼저 확인하기","사용하지 않을 교육 자료 계속 구매하기"],["조언이 필요한지 먼저 물어보기","상대 고민을 모두 해결하려 하기"],["배운 내용을 친구와 나누기","원하지 않는 조언을 반복하기"]]};
@@ -57,8 +95,7 @@ function guidance(s,r){
  const secondary=extraGuides[s.id]||[guides[s.id]];
  const candidates=extraGuides[s.id]?[primary,...secondary]:[primary,guides[s.id]];
  const pair=[0,1].map(i=>[...new Set(candidates.filter(Boolean).map(p=>p[i]).filter(Boolean))].slice(0,2));
- const evidence=s.evidenceIds.map(id=>r.evidence.find(e=>e.id===id)).filter(Boolean).map(e=>explainEvidence(e,r));
- evidence.push('본문의 '+s.title+' 항목에서는 위 상징을 참고하여 실제 생활에서 돌아볼 조건을 설명했습니다. 추천 행동은 해당 해석에 연결한 생활 속 실천 제안입니다.');
+ const evidence=s.evidenceIds.map(id=>r.evidence.find(e=>e.id===id)).filter(Boolean).map(e=>explainEvidence(e,r,s.id));
  return {pair,evidence};
 }
 function appendGuidance(section,s,r){
@@ -67,7 +104,7 @@ function appendGuidance(section,s,r){
  const group=node('div','','jw4-action-group '+cls),ul=node('ul');group.append(node('h3',label));for(const item of pair[i])ul.append(node('li',item));group.append(ul);guide.append(group);
  }
  const d=node('details','','jw4-reading-analysis');d.append(node('summary','이렇게 해석했어요'));
- for(const text of evidence)d.append(node('p',text));d.append(node('p','확인된 명식의 전통적 상징을 생활 언어로 풀이했습니다. 과학적 성격 진단이나 미래 예측은 아닙니다.'));section.append(guide,d);
+ for(const text of evidence)d.append(node('p',text));section.append(guide,d);
 }
 function guidanceText(r){return r.sections.map(s=>{const g=guidance(s,r);return s.title+'\n추천 행동: '+g.pair[0].join(' / ')+'\n피하면 좋은 행동: '+g.pair[1].join(' / ')+'\n해석 근거: '+g.evidence.join(' / ');}).join('\n\n');}
 function render(data,r){
@@ -78,7 +115,7 @@ function render(data,r){
  const total=Object.values(counts).reduce((a,b)=>a+b,0);
  for(const [key,value] of Object.entries(counts)){const row=node('div','','jw2-element-row'),meter=document.createElement('meter');meter.min=0;meter.max=total;meter.value=value;meter.setAttribute('aria-label',key+' '+value+'개');row.append(node('span',key),meter,node('span',value+'개'));section.append(row);}
  section.append(node('p','확인된 천간과 지지의 단순 집계이며 오행의 실제 강약을 의미하지 않습니다.','jw2-help'));f.append(section);}
- for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.title));for(const p of s.paragraphs)section.append(node('p',p));appendGuidance(section,s,r);f.append(section);}
+ for(const s of r.sections){const section=node('article','','jw2-report-section');section.append(node('h2',s.id==='temperament'?'기본 기질과 일상의 모습':s.title));for(const p of s.paragraphs)section.append(node('p',p));appendGuidance(section,s,r);f.append(section);}
  const details=node('details','','jw2-result-details');details.append(node('summary','해석 범위와 참고 사항'));for(const p of [...r.limitations,'출생지역 보정과 실제 절기 경계 계산은 별도 검증이 필요합니다.'])details.append(node('p',p));f.append(details,node('p',r.notice,'jw2-notice'));
  upgradeReport(f,{kind:'saju',profile:data,title:'타고난 기질',summary:r.sections[0].title,facts:[['확인된 사주 기둥',r.usedPillars.length+' / 4'],['일주',data.natal.day]]});
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;

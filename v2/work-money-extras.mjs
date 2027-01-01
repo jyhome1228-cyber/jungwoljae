@@ -3,7 +3,7 @@ const gods={
 비견:['독립적인 판단','업무의 결정권과 책임을 문서로 확인하기','필요한 협업을 구체적으로 요청하기','혼자 모든 업무를 떠안기','주변 기대에 맞춰 예산을 초과하기'],
 겁재:['협력과 경쟁','공동 목표와 기여 기준을 합의하기','공동 비용과 개인 비용을 나누기','동료의 성과 때문에 무리하게 경쟁하기','친분만으로 비용이나 책임을 떠안기'],
 식신:['꾸준한 결과물','결과물의 완료 기준과 마감 정하기','구매 전 실제 사용 빈도 확인하기','완성도만 높이다 전달 시기 놓치기','편의 비용을 기록 없이 늘리기'],
-상관:['표현과 개선','개선안을 근거와 함께 제안하기','구매 목적과 필요성을 기록하기','기존 방식을 설명 없이 부정하기','기분 전환을 위한 계획 밖 지출'],
+상관:['표현과 개선','개선안을 근거와 함께 제안하기','구매 목적과 필요성을 기록하기','기존 방식을 설명 없이 부정하기','기분 전환을 핑계로 계획에 없던 물건 사기'],
 편재:['외부 기회와 교류','새로운 제안의 범위와 납기 확인하기','확정 수입과 예상 수입 구분하기','감당할 수 없는 거래를 동시에 수락하기','미확정 수입을 미리 지출하기'],
 정재:['실속과 지속','산출물과 마감 기준 점검하기','정산일과 고정비 기록하기','변경된 조건을 무시하고 절차 고집하기','작은 반복 비용을 방치하기'],
 편관:['책임과 긴장','권한과 책임 범위를 합의하기','추가 지출 전 부담 한도 확인하기','마감이 겹쳐도 모든 요청 수락하기','압박에 밀려 비용 확정하기'],
@@ -13,7 +13,7 @@ const gods={
 };
 const contexts={
 employee:['업무 요청과 완료 기준을 합의하기','확정 급여와 정기 지출 기록하기','담당 범위를 확인하지 않은 채 업무 수락하기','변동 성과급을 확정 수입처럼 계산하기'],
-business:['수주 전 인력과 납기 검토하기','미수금과 고정비, 지급일 구분하기','매출만 보고 수행 능력 이상 계약하기','입금 전 예상 매출을 지출하기'],
+business:['수주 전 인력과 납기 검토하기','미수금과 고정비, 지급일 구분하기','매출만 보고 감당하기 힘든 물량을 계약하기','예정된 입금액을 미리 쓰기'],
 freelancer:['수정 횟수와 납기 명확히 하기','프로젝트별 비용과 입금일 기록하기','계약 범위 밖 수정 무제한 수락하기','수입 변동을 무시하고 고정비 늘리기'],
 jobseeker:['지원 직무와 근무 조건 비교하기','구직 기간 필수 생활비 계산하기','직무 이름만 보고 지원 여부 판단하기','불안해서 준비 비용을 무리하게 늘리기'],
 student:['직무에 필요한 역량을 작은 과제로 경험하기','학습비와 생활비 구분하기','타인의 진로를 그대로 따라가기','활용 계획 없이 교재나 강의 결제하기'],
@@ -31,21 +31,66 @@ const stems={갑:['甲','목','양','방향과 시작'],을:['乙','목','음','
 const elements=['목','화','토','금','수'];
 const relationMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
 const contextLabels={employee:'직장인',business:'사업자',freelancer:'프리랜서',jobseeker:'취업·이직 준비',student:'학생',general:'상황 미선택'};
-const lens={career:'업무 환경과 수행 방식','career-depth':'업무의 강점과 부담',pressure:'업무 요구와 역할의 조율',money:'금전 관리 습관','money-depth':'일상적인 재정 판단'};
 function stemText(k){const x=stems[k];return x?k+'('+x[0]+', '+x[2]+'의 '+x[1]+')':k;}
-function tenGodBasis(day,month,god){const a=stems[day?.[0]],b=stems[month?.[0]];if(!a||!b)return null;const d=(elements.indexOf(b[1])-elements.indexOf(a[1])+5)%5;const relation=[a[1]+'과 '+b[1]+'은 같은 오행',a[1]+'이 '+b[1]+'을 생하는 관계',a[1]+'이 '+b[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 극하는 관계',b[1]+'이 '+a[1]+'을 생하는 관계'][d];return '계산 근거: 출생 일주 '+day+'의 일간 '+stemText(day[0])+'과 월주 '+month+'의 월간 '+stemText(month[0])+'을 비교했습니다. '+relation+'이며 음양이 '+(a[2]===b[2]?'같아':'달라')+' '+god+'에 해당합니다.';}
+function tenGodBasis(day,month,god){
+ const a=stems[day[0]],b=stems[month[0]];
+ const delta=(elements.indexOf(b[1])-elements.indexOf(a[1])+5)%5;
+ const [source,target]=delta>2?[b[1],a[1]]:[a[1],b[1]];
+ const relation=delta===0?'두 글자의 오행이 같고 ':source+(['목','금'].includes(source)?'이 ':'가 ')+target+(['목','금'].includes(target)?'을':'를')+(delta===1||delta===4?' 생하는 관계':' 극하는 관계');
+ return '일간은 '+stemText(day[0])+', 월간은 '+stemText(month[0])+'입니다. '+relation+ (delta===0?'음양이 ':'이고 음양이 ')+(a[2]===b[2]?'같아서':'달라서')+' 일간을 기준으로 본 월간의 십성은 '+god+'입니다.';
+}
 const value=(r,id)=>r.evidence.find(e=>e.id===id)?.value;
 export function workSummary(r){const g=value(r,'month.tenGod');return {headline:gods[g]?.[0]||'나의 업무 기준 돌아보기',god:g||null};}
+const focusChecks={
+ career:['최근 채용 공고에서 하루 일과를 짐작할 단서 찾기','연봉 외에 근무 시간과 평가 방식도 함께 살폈습니다.'],
+ organization:['혼자 맡을 때 새로 필요한 업무 적기','누가 결정하고, 누가 결과에 책임지는지에 따라 일의 무게도 달라집니다.'],
+ change:['새 근무지까지 실제 출근 시간 재기','옮기고 싶은 이유를 새 직장에서도 마주할 가능성이 있는지 살펴봤습니다.'],
+ business:['첫 주문을 처리하는 데 걸리는 시간 재기','주문을 받고 대금을 받기까지의 과정에서 필요한 자원을 살폈습니다.'],
+ money:['최근 한 달의 자동 결제 목록 확인하기','한 번의 큰 지출과 달마다 나가는 작은 비용을 구분해 살펴봤습니다.'],
+ growth:['추가 업무로 줄어드는 휴식 시간 따져 보기','시간과 비용을 제외하고 실제로 남는 몫에 초점을 맞췄습니다.']
+};
 export function workSectionExtras(s,r){
- const g=value(r,'month.tenGod'),t=gods[g],c=contexts[r.context]||contexts.general;
- const money=s.id.includes('money')||s.id==='focus-growth';const isFocus=s.id.startsWith('focus-'),isContext=s.evidenceIds.includes('user.context'),isGod=s.evidenceIds.includes('month.tenGod');
- const f=isFocus?focus[s.id.slice(6)]:null;
- let recommended,avoid,evidence=[];
- if(f){recommended=[f[0],f[1],money?c[1]:c[0]];avoid=[f[2],money?c[3]:c[2],'실제 조건을 검토하지 않고 중요한 결정 내리기'];evidence.push('선택한 관심 분야: '+s.title+'. 검토 기준은 '+f[0]+' 및 '+f[1]+'입니다. 이 항목은 사용자가 선택한 분야에 맞춘 생활 조언이며 명리 계산 결과가 아닙니다.');}
- else if(isContext){recommended=[money?c[1]:c[0],money?'다음 결제일과 가용 예산 확인하기':'오늘 완료할 업무와 필요한 협조 정리하기',money?'예상 비용과 확정 비용 구분하기':'진행 상황을 기록하고 점검하기'];avoid=[money?c[3]:c[2],money?'조건이 불명확한 금전 약속':'확인 없이 마감이나 책임 약속하기',money?'감당할 수 없는 비용 부담':'휴식 없이 일정 계속 늘리기'];evidence.push('선택한 직업 상황: '+contextLabels[r.context]+'. '+(money?c[1]:c[0])+'을 현실적인 점검 기준으로 삼았습니다. 이 항목은 명리 계산 결과가 아닙니다.');}
- else if(isGod&&t){recommended=[money?t[2]:t[1],money?c[1]:c[0],money?'기존 지출과 새 지출의 실제 부담 비교하기':'업무 목표와 완료 기준 확인하기'];avoid=[money?t[4]:t[3],money?c[3]:c[2],money?'충분한 검토 없는 금전 약속':'업무 범위를 확인하지 않고 약속 늘리기'];const basis=tenGodBasis(value(r,'day.pillar'),value(r,'work.month.pillar'),g);if(basis)evidence.push(basis);evidence.push('명리적 의미: '+g+'은 '+t[0]+'을 살피는 전통적인 상징입니다. 적용 이유: 이 상징을 '+(lens[s.id]||s.title)+'에 연결했습니다. '+(money?t[2]:t[1])+'은 이를 참고한 실천 제안입니다.');}
- else{recommended=['실제로 즐거웠던 업무와 부담스러운 업무 기록하기','자신이 결정할 수 있는 범위 정리하기',c[0]];avoid=['명리 상징만으로 직업을 확정하기','경험과 조건 확인 없이 중요한 선택 하기','다른 사람의 기준을 무조건 따르기'];const stem=value(r,'day.stem');evidence.push('계산 근거: 출생 일주 '+value(r,'day.pillar')+'의 일간 '+stemText(stem)+'. 전통 명리의 '+(stems[stem]?.[3]||'기본 기질')+'이라는 상징을 업무 성향을 돌아보는 참고 관점으로 사용했습니다.');}
- if(s.evidenceIds.includes('work.month-day.relations')){const rel=value(r,'work.month-day.relations')||[];evidence.push('지지 비교: 일지 '+value(r,'day.pillar')[1]+'와 월지 '+value(r,'work.month.pillar')[1]+'의 관계는 '+(rel.join(' · ')||'주요 관계 없음')+'입니다. '+(rel.length?rel.map(x=>x+' — '+relationMeaning[x]).join(' / ')+'의 상징을 업무 조건의 조율에 적용했습니다.':'별도의 합·충 관계를 가정하지 않았습니다.'));}
- return {recommended:[...new Set(recommended)],avoid:[...new Set(avoid)],evidence,basisTitle:isFocus||isContext?'조언의 기준':'이렇게 해석했어요'};
+ const v=id=>value(r,id),g=v('month.tenGod'),t=gods[g],c=contexts[r.context]||contexts.general;
+ const practical=s.evidenceIds.includes('user.context')||s.id.startsWith('focus-');
+ const basisTitle=practical?'조언의 기준':'이렇게 해석했어요';
+ const result=(recommended,avoid,...evidence)=>({recommended,avoid,evidence,basisTitle});
+ const context=contextLabels[r.context],day=v('day.pillar'),month=v('work.month.pillar');
+ switch(s.id){
+ case 'temperament':
+  return result(['몰입했던 업무의 공통점 찾기','직접 결정하고 싶은 범위 정리하기'],['평가 한 번으로 내 적성 단정하기','다른 사람의 진로를 그대로 따라가기'],
+   '일주 '+day+'의 첫 글자인 '+stemText(day[0])+'에서 ‘'+stems[day[0]][3]+'’의 의미를 읽었습니다. 실제로 편하게 느낀 작업 방식과 비교해 볼 수 있습니다.');
+ case 'career':
+  return result([t[1],'업무를 시작하기 전에 결과물의 용도 묻기'],[t[3],'요청한 사람의 의도를 짐작으로 정하기'],tenGodBasis(day,month,g));
+ case 'career-depth':
+  return result(['구체적인 피드백을 받았던 장면 기록하기','혼자 할 일과 협업할 일 나누기'],['익숙한 역할만 반복해서 맡기','한 가지 강점으로 모든 문제를 풀려 하기'],
+   '같은 '+g+'의 특징도 여건에 따라 다르게 나타납니다. ‘'+t[0]+'’의 장점이 드러난 때와 오히려 일이 더뎌진 때를 함께 살폈습니다.');
+ case 'pressure':{
+  const rel=v('work.month-day.relations')||[];
+  return result(['겹치는 마감을 날짜순으로 적기','새 요청을 받으면 미뤄도 되는 일 묻기'],['시간이 부족해도 모든 마감 약속하기','지원이 필요한 일을 혼자 떠안기'],
+   '일지와 월지는 각각 ‘'+day[1]+'’, ‘'+month[1]+'’입니다. '+(rel.length?'두 지지의 관계는 '+rel.map(k=>k+'('+relationMeaning[k]+')').join(', ')+'입니다.':'두 글자 사이에 이 풀이에서 다루는 합이나 충 등의 관계가 없어 업무량과 책임의 범위를 중심으로 살폈습니다.'));
+ }
+ case 'money':
+  return result([t[2],'구매 전 한 달 뒤의 쓰임새 떠올리기'],[t[4],'할인 기한에 쫓겨 큰 지출 결정하기'],
+   '월간에서 읽은 ‘'+t[0]+'’의 의미를 소비 습관에 비춰 봤습니다. 돈을 얼마나 쓸지보다 어떤 이유로 지갑을 여는지에 주목했습니다.');
+ case 'money-depth':
+  return result(['비슷한 물건을 다시 산 이유 살펴보기','설치비와 유지비까지 더해 비교하기'],['첫 달 가격만 보고 장기 결제하기','반품 조건을 읽기 전에 주문하기'],
+   '같은 선택이 되풀이되는지 알아보려면 실제 결제 내역이 도움이 됩니다. '+g+'의 상징은 그 기록을 돌아볼 때 질문을 고르는 데 사용했습니다.');
+ case 'work-context':
+  return result([c[0],'오늘 끝낼 일의 순서 정하기'],[c[2],'일정이 밀릴 때까지 조정 미루기'],
+   '선택한 상황은 ‘'+context+'’입니다. 지금 맡은 일에서 조정할 수 있는 조건과 다른 사람의 협조가 필요한 조건을 나눴습니다.');
+ case 'money-context':
+  return result([c[1],'이번 달 납부 일정 한눈에 정리하기'],[c[3],'통장 잔액을 모두 쓸 수 있는 돈으로 여기기'],
+   '‘'+context+'’의 생활에서 수입이 들어오는 날과 비용을 내는 날이 다를 수 있어 두 날짜를 함께 살폈습니다.');
+ case 'work-detail':
+  return result(['완료한 일과 뒤따르는 업무를 따로 적기','변경된 요청을 짧은 글로 남기기'],['확인할 사람을 정하지 않고 넘기기','한 번의 예외를 다음 약속으로 굳히기'],
+   '일이 끝났다고 보는 시점은 사람마다 다릅니다. 요청을 받은 뒤 확인과 수정에 들어가는 시간까지 고려했습니다.');
+ case 'money-detail':
+  return result(['예상한 비용과 실제 낸 금액 대조하기','차이가 가장 큰 항목의 이유 확인하기'],['일회성 수입을 매달 쓸 돈으로 잡기','공동 지출을 개인 비용과 섞어 적기'],
+   '계획에 없던 지출은 발생한 이유에 따라 다음 달에도 이어질 수 있습니다. 반복될 비용을 따로 알아보기 위한 제안입니다.');
+ default:{
+  const key=s.id.slice(6),f=focus[key],check=focusChecks[key];
+  return result([f[0],f[1],check[0]],[f[2]],'‘'+s.title+'’에 관심이 있다고 답한 내용을 반영했습니다. '+check[1]);
+ }
+ }
 }
 export function workExtrasText(r){return r.sections.map(s=>{const x=workSectionExtras(s,r);return [s.title,'추천 행동: '+x.recommended.join(' / '),'피하면 좋은 행동: '+x.avoid.join(' / '),...x.evidence].join('\n');}).join('\n\n');}

@@ -184,7 +184,19 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
  }else{
   await form.locator('[type=submit]').click();
   await expect(page.locator('[data-quick-result]')).toBeVisible({timeout:25000});
-  await expect(page.locator('[data-quick-result-body]')).not.toBeEmpty();
+  const result=page.locator('[data-quick-result-body]');
+  await expect(result).not.toBeEmpty();
+  if(input==='lucky-number'){
+   await expect(result.locator('.number-ball')).toHaveCount(6);
+   const balls=await result.locator('.number-ball').allTextContents();
+   expect(new Set(balls).size).toBe(6);
+   expect(new Set(await result.locator('.number-ball').evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().top)))).size).toBe(1);
+   expect(await result.innerText()).not.toContain(balls.join(' · '));
+  }else{
+   const notes=await result.locator('.date-explainer').allTextContents();
+   expect(notes.length).toBeGreaterThan(0);
+   expect(notes.join(' ')).not.toMatch(/undefined|NaN/);
+  }
   await width(page);
  }
 });
@@ -452,6 +464,12 @@ test('personal explanation excludes unknown hours and legacy reports support nav
   if(await state.count())await chooseFirst(state);
   await form.locator('[name=consent]').check();
   await form.locator('[type=submit]').click();
+  if(input==='relationship'){
+   await expect(page.locator('.jw5-rel-group li').first()).toBeVisible({timeout:25000});
+   const tips=await page.locator('.jw5-rel-group li').allTextContents();
+   expect(tips.length).toBeGreaterThan(10);
+   expect(new Set(tips).size).toBe(tips.length);
+  }
   const panel=page.locator('.jw-personal');
   await panel.locator('summary').click();
   await expect(panel.locator('.jw-chart-cell').last()).toContainText('미확인');

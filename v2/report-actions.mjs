@@ -1,5 +1,5 @@
-import {readReport,textFile,reportAsText} from './report-download.mjs?v=270101b';
-import {reportPDF,printAssets} from './report-pdf.mjs?v=270101d';
+import {readReport,textFile,reportAsText} from './report-download.mjs?v=270101e';
+import {reportPDF,printAssets} from './report-pdf.mjs?v=270101e';
 
 // Retain at most one completed PDF for this reading, in memory only.
 // Compare the exported content so toggling details or a month still hits the cache.
@@ -74,13 +74,47 @@ function offerDownload(root,blob,name,status,canPrint){
   },120000);
 }
 
+// One idle, empty worker per page. No report is sent before an explicit save.
+let idleWorker=null,workerExpiry;
+const workerSupported=()=>typeof Worker==='function' && typeof OffscreenCanvas==='function';
+function createWorker(){
+  return new Worker(new URL('./report-pdf.mjs?v=270101e',import.meta.url),{type:'module'});
+}
+function releaseWorker(){
+  clearTimeout(workerExpiry);
+  idleWorker?.terminate();
+  idleWorker=null;
+}
+function warmWorker(){
+  if(idleWorker||!workerSupported()||document.hidden)return;
+  try{
+    const worker=createWorker();
+    idleWorker=worker;
+    worker.onerror=e=>{
+      e.preventDefault();
+      if(idleWorker===worker)releaseWorker();
+    };
+    workerExpiry=setTimeout(releaseWorker,45000);
+  }catch{/* A browser may restrict workers. The export has a local fallback. */}
+}
 async function makePDF(report,progress,signal){
-  report={...report,assets:await printAssets(report.title==='2027년 신년운세')};
   if(signal.aborted)throw Error('cancelled');
-  if(typeof Worker==='function' && typeof OffscreenCanvas==='function'){
-    let worker,timer,cancel,started=false,stalled=false;
-    try{
-      worker=new Worker(new URL('./report-pdf.mjs?v=270101d',import.meta.url),{type:'module'});
+  let worker,timer,cancel,started=false,stalled=false;
+  try{
+    // Start the resource request and worker compilation in parallel on a cold save.
+    const assets=printAssets(report.title==='2027년 신년운세');
+    if(workerSupported()){
+      try{
+        if(idleWorker){
+          clearTimeout(workerExpiry);
+          worker=idleWorker;idleWorker=null;
+        }else worker=createWorker();
+        worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;};
+      }catch{/* fall through */}
+    }
+    report={...report,assets:await assets};
+    if(signal.aborted)throw Error('cancelled');
+    if(worker){
       return await new Promise((resolve,reject)=>{
         cancel=()=>reject(new Error('cancelled'));
         signal.addEventListener('abort',cancel,{once:true});
@@ -103,14 +137,14 @@ async function makePDF(report,progress,signal){
         };
         worker.postMessage(report);
       });
-    }catch(error){
-      if(signal.aborted||stalled)throw error;
-      // Worker creation, module loading or OffscreenCanvas may be restricted.
-    }finally{
-      clearTimeout(timer);
-      if(cancel)signal.removeEventListener('abort',cancel);
-      worker?.terminate();
     }
+  }catch(error){
+    if(signal.aborted||stalled)throw error;
+    // A restricted worker can still use the time-sliced renderer on this page.
+  }finally{
+    clearTimeout(timer);
+    if(cancel)signal.removeEventListener('abort',cancel);
+    worker?.terminate();
   }
   return reportPDF(report,progress,signal);
 }
@@ -266,9 +300,29 @@ if(typeof document!=='undefined'){
   const root=document.querySelector('main.jw2-reading,main[data-relationship-result],main[data-ohaeng-result],[data-quick-result]');
   if(root){
     addControls(root);
-    if(!root.matches('[data-quick-result]')&&!navigator.connection?.saveData){
-      const warm=()=>void printAssets(root.hasAttribute('data-annual-result'));
-      if('requestIdleCallback' in window)requestIdleCallback(warm);else setTimeout(warm,400);
+    if(!navigator.connection?.saveData){
+      const warm=()=>{
+        if(!ready(root)||document.hidden)return;
+        void printAssets(root.hasAttribute('data-annual-result'));
+        if(!jobs.has(root)&&!recent.has(root))warmWorker();
+      };
+      let scheduled=false;
+      function schedule(){
+        if(scheduled||!ready(root))return;
+        scheduled=true;
+        const run=()=>{scheduled=false;warm();};
+        if('requestIdleCallback' in window)window.requestIdleCallback(run,{timeout:1000});
+        else setTimeout(run,80);
+      }
+      const observer=new MutationObserver(schedule);
+      observer.observe(root,{attributes:true,attributeFilter:['data-final-state','hidden']});
+      const meta=root.querySelector('[data-meta]');
+      if(meta)observer.observe(meta,{childList:true});
+      schedule();
+      root.addEventListener('pointerover',e=>{
+        if(e.target.closest?.(pdfSelector))schedule();
+      },{passive:true});
+      window.addEventListener('pagehide',releaseWorker);
     }
   }
 }

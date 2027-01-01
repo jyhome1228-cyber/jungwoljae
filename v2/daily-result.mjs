@@ -1,14 +1,14 @@
 import {personalPanel} from './personal-reading.mjs?v=270101b';
 import {readingIndex} from './reading-index.mjs?v=270101c';
-import {copyReport,printReport} from './report-actions.mjs?v=270101d';
-import {dailyActions,actionsToText} from './daily-actions.mjs';
-import {explainDailySection,readingScope} from './daily-explanation.mjs?v=270101b';
+import {copyReport,printReport} from './report-actions.mjs?v=270101e';
+import {dailyActions,actionsToText} from './daily-actions.mjs?v=270101e';
+import {explainDailySection,readingScope} from './daily-explanation.mjs?v=270101e';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
-import {dailyIndices,indicesToText} from './daily-indices.mjs';
+import {dailyIndices,indicesToText} from './daily-indices.mjs?v=270101e';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {calculateDailyInput,loadCalculator} from './daily-calculator.mjs?v=270101';
-import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101b';
-import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs?v=270101b';
+import {generateDailyReport,reportToText} from './daily-report.mjs?v=270101e';
+import {generateTomorrowReport,tomorrowToText} from './tomorrow-report.mjs?v=270101e';
 import {auditReport} from './report-quality.mjs';
 import {seoulDate} from './calculation-rules.mjs?v=270101';
 import {buildReadingRecord} from './member-records.mjs';
@@ -70,8 +70,9 @@ function render(core,preparation,indices,lucky,data){
  card('주의할 행동').append(node('strong',lucky.caution));
  luck.append(luckGrid,node('p',lucky.notice,'jw4-index-note'));fragment.append(luck);
  const limits=readingScope(data);
+ const overviewTitle={connection:'손을 내밀어 볼 때',mixed:'함께하기 전에 맞춰 볼 것',friction:'한 박자 쉬어 가는 선택',familiar:'익숙한 하루를 새로 보는 법',neutral:'평소의 리듬을 지키는 법'};
  const chapters=node('div','','jw4-chapters');
- for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.headline));for(const p of section.paragraphs)article.append(node('p',p));const guide=node('div','','jw4-action-guide');const tips=dailyActions(section);
+ for(const section of core.sections){const article=node('article','','jw2-report-section jw4-reading-card');article.id='reading-'+section.id;article.append(node('p',section.label,'jw2-result-label'),node('h2',section.id==='overall'?overviewTitle[section.modifier]||section.headline:section.headline));for(const p of section.paragraphs)article.append(node('p',p));const guide=node('div','','jw4-action-guide');const tips=dailyActions(section);
  for(const [label,items,cls] of [['추천 행동',tips.recommended,'recommended'],['피하면 좋은 행동',tips.avoid,'avoid']]){
  const group=node('section','','jw4-action-group '+cls);group.append(node('h3',label));const ul=node('ul');for(const item of items)ul.append(node('li',item));group.append(ul);guide.append(group);
  }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}const personal=personalPanel(input.mode,data);

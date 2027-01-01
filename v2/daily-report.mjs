@@ -1,10 +1,10 @@
 import {addDailyContext,personalDepth} from './daily-context.mjs?v=270101b';
-import {depthFor} from './daily-depth.mjs';
+import {depthFor} from './daily-depth.mjs?v=270101e';
 import {groupDailyParagraphs,sectionText} from './editorial-format.mjs';
 import {interpretDaily} from './interpretation-rules.mjs';
 import {CONTENT_VERSION,selectVariants} from './content-catalog.mjs';
 import {dailyCatalog} from './daily-content.mjs?v=270101';
-import {sceneFor} from './daily-scenes.mjs';
+import {sceneFor} from './daily-scenes.mjs?v=270101e';
 import {narrativeFor} from './daily-narratives.mjs';
 export const REPORT_VERSION='3.10.0';
 // Explicit cautions follow the area-specific traditional relation, not an invented risk probability.

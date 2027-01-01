@@ -11,6 +11,10 @@ if(!tool||!form) throw new Error('quick tool form missing');
 const status=form.querySelector('[data-quick-status]');
 const profile=mountBasicProfile(n=>form.elements.namedItem(n),form);
 let calculateFourPillars;
+// Start only the local calendar while the visitor fills in the form.
+if(!navigator.connection?.saveData){
+  form.addEventListener('input',()=>{void loadCalculator().catch(()=>{});},{once:true});
+}
 const result=document.querySelector('[data-quick-result]');
 const resultBody=document.querySelector('[data-quick-result-body]');
 const resultTitle=document.querySelector('[data-quick-result-title]');
@@ -64,11 +68,11 @@ function branchRelation(a,b){
 }
 function stemRelation(a,b){
   const A=stemInfo[a],B=stemInfo[b];if(!A||!B)return {score:0,label:'오행 흐름 평이'};
-  if(A.element===B.element)return {score:A.polarity===B.polarity?6:4,label:`${elementKo[B.element]}의 힘이 겹치는 날`};
-  if(generates[A.element]===B.element)return {score:5,label:'내 기운이 바깥으로 이어지는 날'};
-  if(generates[B.element]===A.element)return {score:8,label:'날짜의 기운이 나를 받쳐주는 날'};
-  if(controls[A.element]===B.element)return {score:2,label:'내가 기준을 세우고 움직일 날'};
-  if(controls[B.element]===A.element)return {score:-7,label:'압박을 정리하며 움직일 날'};
+  if(A.element===B.element)return {score:A.polarity===B.polarity?6:4,label:`두 천간이 같은 오행인 ${elementKo[B.element].split(" · ")[0]}에 속합니다`};
+  if(generates[A.element]===B.element)return {score:5,label:'생각을 행동으로 옮기는 흐름'};
+  if(generates[B.element]===A.element)return {score:8,label:'주변의 도움을 받는 흐름'};
+  if(controls[A.element]===B.element)return {score:2,label:'스스로 기준을 세우는 흐름'};
+  if(controls[B.element]===A.element)return {score:-7,label:'부담을 덜어 내는 흐름'};
   return {score:0,label:'오행 흐름 평이'};
 }
 function natalOptions(b){return {time:b.birthTime||'12:00',isLunar:b.calendarType==='lunar',isLeapMonth:Boolean(b.isLeapMonth),genderValue:b.gender||''};}
@@ -81,14 +85,21 @@ function scoreDate(target,weights){
   return {date:target.date,score,branch:br,stem:sr,day:target,element:el,weight:weights[el]||0};
 }
 const signed=value=>value>0?'+'+value:String(value);
-function reasonFor(item){
+// Give each candidate a practical check alongside its actual calendar score.
+const dateChecks={
+ home:['새집 열쇠를 받을 시간과 짐이 도착할 시간을 맞춰 보세요.','이사 차량이 들어올 길과 주차 위치를 확인해 보세요.','전기와 수도를 언제부터 쓸 수 있는지 알아보세요.','짐을 들이기 전에 청소할 시간이 있는지 살펴보세요.','가족이나 관리실에 도움을 청할 수 있는 시간대를 확인하세요.'],
+ movein:['열쇠 인수와 시설 점검을 같은 날 할 수 있는지 확인하세요.','관리실 방문이 가능한 시간을 알아보세요.','입주 전에 수리가 필요한 곳을 사진으로 남겨 보세요.','큰 가구가 현관을 통과할 수 있는지 미리 재 보세요.','첫날 쓸 물건은 바로 꺼낼 수 있게 따로 챙겨 두세요.'],
+ office:['업무를 멈춰도 되는 시간부터 정해 보세요.','인터넷 개통과 장비 설치 순서를 맞춰 보세요.','이전 안내를 받을 거래처 목록을 확인하세요.','새 사무실에 짐을 들일 수 있는 시간대를 알아보세요.','이전 후 바로 쓸 장비와 문서를 따로 표시해 두세요.']
+};
+function reasonFor(item,check){
  const {day,branch,stem,element,weight}=item;
  const base=verifiedNatal.pillar;
- const branchText=branch.label.split(' · ')[0];
- return '<p>'+esc(day.pillar+'일 · '+branch.label+'. '+stem.label+'.')+'</p>'+
+ const [branchText,meaning]=branch.label.split(' · ');
+ const detail=stem.label.endsWith('습니다')?stem.label:stem.label+'으로 풀이합니다';
+ return '<p>'+esc(day.pillar+'일 · '+branchText+' · '+meaning+'.')+(check?' '+esc(check):'')+'</p>'+
   '<details class="date-explainer"><summary>점수 산출 근거</summary>'+
-  '<p>'+esc('내 일주('+base+')와 후보 날짜의 일진('+day.pillar+') 비교')+'</p>'+
-  '<p>'+esc('기본 52점 · 지지('+branchText+') '+signed(branch.score)+'점 · 천간 '+signed(stem.score)+'점 · 목적별 오행('+elementKo[element]+') '+signed(weight)+'점')+'</p></details>';
+  '<p>'+esc('두 일주 비교 · '+base+' → '+day.pillar+' · '+detail+'.')+'</p>'+
+  '<p>'+esc('기본 52점 · 지지('+day.branch+' · '+branchText+') '+signed(branch.score)+'점 · 천간('+day.stem+') '+signed(stem.score)+'점 · '+elementKo[element].split(' · ')[0]+' 가중치 '+signed(weight)+'점')+'</p></details>';
 }
 function setDateDefaults(){
   const start=form.querySelector('#quick-start'),end=form.querySelector('#quick-end');
@@ -109,9 +120,9 @@ function birthBase(){return {...currentProfile,birthYear:Number(currentProfile.b
 function showResult(title,lead,html){
   resultTitle.textContent=title;resultLead.textContent=lead;resultBody.innerHTML=html;
   const notes={
-    'lucky-number':['숫자의 의미','같은 날짜와 입력 정보에 따라 고정되는 참고용 숫자입니다. 복권 당첨이나 금전적 이익을 예측하지 않으며 실제 확률을 높이지 않습니다.'],
-    'important-day':['일정을 결정하기 전','후보 날짜는 전통 명리의 상징을 점수화한 참고 순위입니다. 계약이나 면접 등 실제 일정은 상대방의 가능 시간과 준비 상태, 계약 조건을 먼저 확인하는 편이 좋겠습니다.'],
-    moving:['이사를 준비할 때','후보 날짜의 점수는 이사 결과의 성공 확률이 아닙니다. 계약 일정과 이사업체 예약, 비용, 입주 가능 시간, 필요한 준비를 우선 확인할 만합니다.']
+    'lucky-number':['숫자의 의미','이 숫자로 복권 당첨이나 금전적 이익을 예측할 수 없으며, 어떤 번호를 골라도 당첨 확률은 달라지지 않습니다.'],
+    'important-day':['일정을 결정하기 전','준비를 마칠 날부터 정한 뒤 이동 시간까지 여유 있는 날짜를 고르세요. 함께하는 사람이 있다면 가능한 시간을 먼저 물어보세요.'],
+    moving:['이사를 준비할 때','이사 비용은 요일이나 시간대에 따라 달라질 수 있습니다. 같은 조건으로 견적을 받아 후보 날짜별로 비교해 보세요.']
   };
   if(notes[tool]){const section=document.createElement('section'),h=document.createElement('h3'),p=document.createElement('p');section.className='quick-note';h.textContent=notes[tool][0];p.textContent=notes[tool][1];section.append(h,p);resultBody.append(section);}
   result.hidden=false;
@@ -119,7 +130,7 @@ function showResult(title,lead,html){
     if(result.hidden)return;
     resultTitle.tabIndex=-1;
     resultTitle.focus({preventScroll:true});
-    result.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+    result.scrollIntoView({behavior:'instant',block:'start'});
   });
 }
 function hashSeed(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
@@ -134,8 +145,10 @@ function runLucky(){
   const seed=hashSeed(`${b.birthDate}|${b.birthTime}|${b.calendarType}|${b.isLeapMonth}|${natal.pillar}|${today.pillar}|${date}`),rnd=randomFromSeed(seed),nums=[];
   while(nums.length<6){const n=1+Math.floor(rnd()*45);if(!nums.includes(n))nums.push(n);}nums.sort((a,c)=>a-c);
   const key=nums[Math.floor(rnd()*nums.length)];
-  showResult(`${b.name}님의 오늘 행운 숫자`,`오늘의 일진(${today.pillar})과 ${b.name}님의 일주(${natal.pillar})를 바탕으로 오늘의 행운 번호 6개를 정했습니다. 같은 날 같은 정보로 확인하면 번호는 바뀌지 않습니다.`,
-  `<div class="quick-note" style="margin:0 0 16px"><strong>오늘의 지정 번호</strong> · 아래 여섯 숫자가 ${esc(b.name)}님의 오늘 행운 번호입니다. 다시 뽑는 무작위 번호가 아니라 오늘 하루 고정되는 결과입니다.</div><div class="number-set">${nums.map(n=>`<span class="number-ball${n===key?' is-key':''}">${n}</span>`).join('')}</div><div class="quick-card-grid"><article class="quick-card"><small>오늘의 중심 숫자</small><strong>${key}</strong><p>여섯 숫자 중 중심 숫자는 ${key}입니다. 번호·순서·좌석처럼 숫자를 고르는 장면에서 오늘의 기운으로 써보세요.</p></article><article class="quick-card"><small>오늘의 행운 번호</small><strong>${nums.join(' · ')}</strong><p>내 일주와 오늘 일주의 천간·지지 조합을 반영해 정해진 오늘의 고정 번호입니다.</p></article></div>`);
+  showResult(`${b.name}님의 오늘 행운 숫자`,`태어난 날의 일주(${natal.pillar})와 오늘의 일진(${today.pillar})을 바탕으로 숫자 여섯 개를 골랐습니다.`,
+  `<div class="number-set">${nums.map(n=>`<span class="number-ball${n===key?' is-key':''}">${n}</span>`).join('')}</div>
+  <div class="quick-card-grid"><article class="quick-card"><small>오늘의 중심 숫자</small><strong>${key}</strong><p>좌석이나 순번을 고를 때 이 숫자가 눈에 띄면 가볍게 참고해 보세요.</p></article>
+  <article class="quick-card"><small>다음 번호가 나오는 시간</small><strong>내일 0시</strong><p>서울 기준으로 날짜가 바뀌면 새 일진으로 다시 계산합니다.</p></article></div>`);
 }
 function readDateOptions(){
   if(tool!=='important-day'&&tool!=='moving')return null;
@@ -157,14 +170,14 @@ function rankDates({start,end},weights){
 }
 function runImportant(options){
   const {purpose}=options,b=birthBase(),ranked=rankDates(options,purposeElements[purpose]),items=ranked.slice(0,5);
-  showResult(`${purposeLabels[purpose]}에 좋은 날`,`${b.name}님의 일주(${verifiedNatal.pillar})를 기준으로 ${ranked.length}일을 비교했습니다. 점수가 같으면 이른 날짜부터 표시합니다.`,
+  showResult(`${purposeLabels[purpose]}에 좋은 날`,`${b.name}님의 일주(${verifiedNatal.pillar})를 기준으로 ${ranked.length}일을 비교했습니다.`,
   `<div class="date-ranking">${items.map((it,i)=>`<article class="date-row"><span class="rank">${i+1}</span><div><time datetime="${it.date}">${fmtDate(it.date)}</time>${reasonFor(it)}</div><span class="score">택일 ${clamp(Math.round(it.score),1,99)}</span></article>`).join('')}</div><div class="quick-note"><strong>택일 기준</strong> · 출생 일주와 후보일의 천간·지지 관계, 합·충·형·해·파, 그리고 ${purposeLabels[purpose]}에 맞는 오행 흐름을 함께 계산했습니다.</div>`);
 }
 function runMoving(options){
   const {type}=options,b=birthBase(),weights=moveElements[type],items=rankDates(options,weights);
   const best=items.slice(0,5),bestDates=new Set(best.map(x=>x.date)),avoid=[...items].filter(x=>!bestDates.has(x.date)).sort((a,c)=>a.score-c.score).slice(0,3);
-  showResult(`${b.name}님의 ${moveLabels[type]} 길일`,`일주(${verifiedNatal.pillar})와 ${moveLabels[type]}에 맞는 오행을 기준으로 ${items.length}일을 비교했습니다. 점수가 같으면 이른 날짜부터 표시합니다.`,
-  `<div class="date-ranking">${best.map((it,i)=>`<article class="date-row"><span class="rank">${i+1}</span><div><time datetime="${it.date}">${fmtDate(it.date)}</time>${reasonFor(it)}</div><span class="score">택일 ${clamp(Math.round(it.score),1,99)}</span></article>`).join('')}</div><div class="quick-card-grid" style="margin-top:14px"><article class="quick-card"><small>비교 우선순위가 낮은 날</small><strong>${avoid.length?avoid.map(x=>fmtDate(x.date)).join(' · '):'별도 후보 없음'}</strong><p>선택한 기간에서 전통 상징에 따른 비교 순위가 낮은 날짜입니다. 실제 이사 결과를 예측하는 것은 아닙니다.</p></article><article class="quick-card"><small>${moveLabels[type]}의 핵심 오행</small><strong>${Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>elementKo[k]).join(' · ')}</strong><p>${moveLabels[type]}에 필요한 정착·시작·활동의 성격을 오행 가중치에 반영했습니다.</p></article></div>`);
+  showResult(`${b.name}님의 ${moveLabels[type]} 길일`,`태어난 날의 일주(${verifiedNatal.pillar})를 기준으로 ${items.length}일을 비교했습니다. 날짜별로 이사 전에 확인할 일도 하나씩 담았습니다.`,
+  `<div class="date-ranking">${best.map((it,i)=>`<article class="date-row"><span class="rank">${i+1}</span><div><time datetime="${it.date}">${fmtDate(it.date)}</time>${reasonFor(it,dateChecks[type]?.[i])}</div><span class="score">택일 ${clamp(Math.round(it.score),1,99)}</span></article>`).join('')}</div><div class="quick-card-grid" style="margin-top:14px"><article class="quick-card"><small>점수가 낮은 날짜</small><strong>${avoid.length?avoid.map(x=>fmtDate(x.date)).join(' · '):'별도 후보 없음'}</strong><p>점수가 낮아도 피해야 할 날이라는 뜻은 아닙니다. 일정과 비용이 잘 맞는다면 함께 검토하세요.</p></article><article class="quick-card"><small>${moveLabels[type]}의 핵심 오행</small><strong>${Object.entries(weights).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([k])=>elementKo[k]).join(' · ')}</strong><p>${moveLabels[type]}에 필요한 정착·시작·활동의 성격을 오행 가중치에 반영했습니다.</p></article></div>`);
 }
 
 let revision=0;

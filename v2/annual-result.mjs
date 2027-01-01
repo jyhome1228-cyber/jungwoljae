@@ -1,9 +1,9 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101d';
+import {copyReport,printReport} from './report-actions.mjs?v=270101e';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101d';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101e';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
-import {generateAnnualReport,annualToText} from './annual-report.mjs?v=270101b';
+import {generateAnnualReport,annualToText} from './annual-report.mjs?v=270101e';
 import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -35,41 +35,65 @@ familiar:['반복되는 생활 습관 중 하나를 점검하기','익숙하다�
 neutral:['실제 일정과 여건을 기준으로 다음 행동을 정하기','뚜렷한 징조를 찾으려 일상 사건에 의미를 과도하게 부여하기']
 };
 function periodActions(p){
- const a=themeActions[p.god],b=toneActions[p.tone];
- return {recommended:[a[0],b[0]],avoid:[a[1],b[1]]};
+ const b=toneActions[p.tone];
+ return {recommended:['일 년 뒤에도 이어 가고 싶은 목표 한 가지 고르기',b[0]],avoid:['처음부터 여러 목표에 같은 힘을 쏟기',b[1]]};
 }
 const stemInfo={갑:['甲','목','양'],을:['乙','목','음'],병:['丙','화','양'],정:['丁','화','음'],무:['戊','토','양'],기:['己','토','음'],경:['庚','금','양'],신:['辛','금','음'],임:['壬','수','양'],계:['癸','수','음']};
 const elementOrder=['목','화','토','금','수'];
 const godMeaning={비견:'자기 기준과 자율성',겁재:'경쟁과 협력',식신:'실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 약속',편인:'탐색과 관찰',정인:'학습과 준비'};
-const pairParticle=letter=>(letter.charCodeAt(0)-0xAC00)%28?'과':'와';
+const hasBatchim=text=>(text.charCodeAt(text.length-1)-0xAC00)%28;
+const pairParticle=letter=>hasBatchim(letter)?'과':'와';
 const branchMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
-function periodEvidence(p,r,area,section=0){
+function periodEvidence(p,r,section=0){
  const day=r.evidence.find(e=>e.id==='natal.day').value;
- const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]],delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
- const pair=(x,y)=>x+'의 기운이 '+y+'의 기운을 ';
- const relation=['두 천간의 오행은 모두 '+a[1]+'입니다.',pair(a[1],b[1])+'돕습니다(상생).',pair(a[1],b[1])+'제어합니다(상극).',pair(b[1],a[1])+'제어합니다(상극).',pair(b[1],a[1])+'돕습니다(상생).'][delta];
- const period=p.month?p.month+'월 절기 기준 월주':r.year+'년 입춘 이후 연주';
- const lines=[
-  '태어난 날의 일주는 '+day+', '+period+'는 '+p.pillar+'입니다. 두 천간 '+day[0]+'('+a.join(' · ')+'), '+p.pillar[0]+'('+b.join(' · ')+')의 관계를 살펴봤습니다.',
-  relation+' 두 천간의 음양이 '+(a[2]===b[2]?'같아':'달라')+' 십성으로는 '+p.god+'에 해당합니다.',
-  '지지 '+day[1]+'·'+p.pillar[1]+'의 관계는 '+(p.relations.length?p.relations.map(x=>x+'('+branchMeaning[x]+')').join(' · ')+'입니다.':'별다른 합이나 충이 없습니다.'),
-  '이번 해석에서는 '+p.god+'의 의미인 ‘'+godMeaning[p.god]+'’에 초점을 맞춰 '+area+' 이야기를 풀었습니다.'
- ];
- if(p.month){
-  for(const {label,pillar,area,relations} of p.links){
-   const meaning=relations.map(x=>x+'('+branchMeaning[x]+')').join(' · ');
-   lines.push(area+'의 예시는 출생 '+label+' '+pillar+'의 지지 ‘'+pillar[1]+'’'+pairParticle(pillar[1])+' 이달의 지지 ‘'+p.pillar[1]+'’ 사이의 '+meaning+'에서 착안했습니다.');
-  }
- }else if(section){
+ const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]];
+ const describe=list=>list.map(x=>x+'('+branchMeaning[x]+')').join(' · ');
+ const lines=[];
+ if(section){
   const perspective=r.perspectives.find(x=>x.key===['','month','year','hour'][section]);
+  const field=['','일을 맡고 나누는 방식','돈을 쓰는 기준','서로에게 말을 건네는 방식'][section];
+  lines.push(['','직업운은 올해의 '+p.god+'에서 읽은 ‘'+godMeaning[p.god]+'’에 따라 '+field+'을 살폈습니다.',
+   '재물운에서는 ‘'+godMeaning[p.god]+'’'+(hasBatchim(godMeaning[p.god])?'이라는 ':'라는 ')+p.god+'의 주제를 '+field+'에 연결했습니다.',
+   '관계에 대한 풀이는 '+p.god+'의 상징인 ‘'+godMeaning[p.god]+'’에서 출발해 '+field+'에 초점을 두었습니다.'][section]);
   if(perspective){
    const {label,pillar,god}=perspective;
-   lines.push('일간 ‘'+day[0]+'’'+pairParticle(day[0])+' 출생 '+label+' '+pillar+'의 천간 ‘'+pillar[0]+'’ 사이의 십성은 '+god+'입니다. 마지막 사례에는 '+god+'의 의미인 ‘'+godMeaning[god]+'’에 어울리는 장면을 담았습니다.');
+   lines.push('일간 ‘'+day[0]+'’'+pairParticle(day[0])+' '+label+' '+pillar+'의 천간 ‘'+pillar[0]+'’ 사이의 십성은 '+god+'입니다. '+(god===p.god?'올해와 같은 주제가 이 사례에도 이어집니다.':'마지막 사례에는 ‘'+godMeaning[god]+'’의 관점도 더했습니다.'));
   }
+  return lines;
  }
- if(p.month)lines.push('월별 생활 점검 항목은 달력상의 일반적인 계획이며 명리 계산에서 도출한 사건 예측이 아닙니다. 절입 시각은 참고 자료입니다.');
+ const delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
+ const pair=(x,y)=>x+'의 기운이 '+y+'의 기운을 ';
+ const relation=['두 천간의 오행은 모두 '+a[1]+'입니다.',pair(a[1],b[1])+'돕습니다(상생).',pair(a[1],b[1])+'제어합니다(상극).',pair(b[1],a[1])+'제어합니다(상극).',pair(b[1],a[1])+'돕습니다(상생).'][delta];
+ const branch=p.relations.length?describe(p.relations):'뚜렷한 합이나 충이 없습니다.';
+ if(p.month){
+  const term=annualTerms[p.month-1][0];
+  const link='일간 ‘'+day[0]+'’'+pairParticle(day[0])+' 월간 ‘'+p.pillar[0]+'’';
+  const theme=p.revisit?link+'에서 다시 읽은 '+p.god+'의 주제를 ‘'+p.title+'’'+(hasBatchim(p.title)?'으로':'로')+' 풀었습니다.'
+   :link+'의 관계는 '+p.god+'이며, ‘'+godMeaning[p.god]+'’에 주목했습니다.';
+  lines.push(term+'부터 시작하는 '+p.month+'월의 월주는 '+p.pillar+'입니다. '+theme);
+  lines.push('일지 ‘'+day[1]+'’'+pairParticle(day[1])+' '+p.month+'월의 월지 ‘'+p.pillar[1]+'’ · '+branch);
+  for(const {label,pillar,area,relations} of p.links){
+   lines.push(area+' · 출생 '+label+' '+pillar+'의 지지 ‘'+pillar[1]+'’'+pairParticle(pillar[1])+' 이달의 ‘'+p.pillar[1]+'’ 사이에서 '+describe(relations)+'의 의미를 읽었습니다.');
+  }
+ }else{
+  lines.push('태어난 날의 일주는 '+day+', '+r.year+'년 입춘 이후의 연주는 '+p.pillar+'입니다. '+(day[0]===p.pillar[0]?'두 천간은 모두 '+day[0]+'('+a.join(' · ')+')입니다.':'일간은 '+day[0]+'('+a.join(' · ')+'), 연간은 '+p.pillar[0]+'('+b.join(' · ')+')입니다.'));
+  lines.push(day[0]===p.pillar[0]?'일간과 연간의 오행과 음양이 모두 같아 십성은 '+p.god+'입니다.':relation+' 두 천간의 음양이 '+(a[2]===b[2]?'같아':'달라')+' 십성으로는 '+p.god+'에 해당합니다.');
+  lines.push('일지 ‘'+day[1]+'’'+pairParticle(day[1])+' 올해의 지지 ‘'+p.pillar[1]+'’ · '+branch);
+ }
  return lines;
 }
+const reviewActions={
+ 비견:['내 방식으로 끝낸 일에서 배운 점 남기기','혼자 해냈다는 이유로 필요한 지원까지 거절하기'],
+ 겁재:['함께한 사람의 수고를 구체적으로 언급하기','결과를 나눌 때 준비한 시간은 빼고 계산하기'],
+ 식신:['처음과 마지막 결과물을 나란히 놓고 비교하기','반응이 느리다고 완성한 일을 바로 포기하기'],
+ 상관:['바꾼 절차가 실제로 편해졌는지 사용한 사람에게 묻기','의견을 남긴 사람에게 해명부터 요구하기'],
+ 편재:['다시 연락할 사람과 전할 용건을 한 줄씩 남기기','반응이 좋았다는 이유만으로 수입을 미리 잡기'],
+ 정재:['아직 받지 못한 금액과 확인할 날짜 적어 두기','결제한 뒤 영수증을 확인하지 않고 버리기'],
+ 편관:['다음에는 나눠 맡고 싶은 일 하나 고르기','지난번에 무리해 끝낸 일정을 다음 기준으로 삼기'],
+ 정관:['약속 중 잘 지켜진 부분과 달라진 조건 대조하기','상대의 침묵을 연장에 대한 동의로 받아들이기'],
+ 편인:['처음 가정이 틀렸던 사례를 다시 읽어 보기','기대와 맞지 않는 기록만 골라서 빼기'],
+ 정인:['배운 방법을 다른 사람에게 설명해 보기','써 보지 못한 교재를 다시 사 두기']
+};
 const monthlyActions=[
  ['달력에 꼭 지키고 싶은 개인 일정 하나 남겨 두기','연초에 들어온 부탁을 모두 올해의 의무로 정하기'],
  ['처음 만난 자리에서 서로 생각하는 마무리 모습 묻기','시작 날짜 하나만 맞으면 준비가 끝났다고 여기기'],
@@ -86,13 +110,13 @@ const monthlyActions=[
 ];
 function monthlyExtras(m,r){
  const [keep,skip]=monthlyActions[m.month-1];
- const [practice,caution]=themeActions[m.god];
- return {recommended:[practice,keep],avoid:[caution,skip],evidence:periodEvidence(m,r,'월별 업무·금전생활·관계')};
+ const [practice,caution]=(m.revisit?reviewActions:themeActions)[m.god];
+ return {recommended:[practice,keep],avoid:[caution,skip],evidence:periodEvidence(m,r)};
 }
 function monthlyExtrasText(r){return r.monthly.map(m=>{const e=monthlyExtras(m,r);return m.month+'월 실천 가이드\n추천 행동: '+e.recommended.join(' / ')+'\n피하면 좋은 행동: '+e.avoid.join(' / ')+'\n해석 근거: '+e.evidence.join(' ');}).join('\n\n');}
 function annualExtras(r,i){
  const p=r.annual,themed=periodActions(p);
- return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['연간 주제에 맞춰 목표와 실제 생활 조건을 점검하는 일반 계획입니다. 상·하반기의 간지를 따로 계산한 결과는 아닙니다.']:periodEvidence(p,r,['연간 총운','직업과 사업','재물과 경제생활','애정과 인간관계'][i],i)};
+ return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['올해의 '+p.god+'에서 읽은 ‘'+godMeaning[p.god]+'’에 맞춰 두 번의 점검 시점을 제안했습니다. 반기별 간지는 따로 계산하지 않았습니다.']:periodEvidence(p,r,i)};
 }
 function appendExtras(section,r,i){appendGuidance(section,annualExtras(r,i));}
 function appendGuidance(section,e){
@@ -143,7 +167,7 @@ function appendTopics(fragment,r){
   ['직업과 사업',p.workParagraphs],
   ['재물과 지출',p.moneyParagraphs],
   ['연애와 인간관계',p.relationshipParagraphs],
-  ['상·하반기 계획',[p.planning,'한 해의 주제를 생활에 적용하는 방법입니다. 반기별 운세를 따로 계산하지 않았습니다.']]
+  ['상·하반기 계획',[p.planning]]
  ];
  for(const [i,[title,paragraphs]] of groups.entries()){
   const chapter=node('details','','annual-chapter');
@@ -168,7 +192,7 @@ function monthPanel(m,r){
  appendGuidance(part,monthlyExtras(m,r));
  const item=r.calendarPlan.find(c=>c.month===m.month);
  const plan=node('details','','annual-plan');
- plan.append(node('summary',item.month+'월 생활 점검 · '+item.title),node('p',item.body),node('p','누구나 참고할 수 있는 달력 기준의 생활 계획입니다.','jw2-help'));
+ plan.append(node('summary',item.month+'월 생활 점검 · '+item.title),node('p',item.body));
  part.append(plan);
  return part;
 }
@@ -177,7 +201,7 @@ function appendMonths(fragment,r){
  const months=node('section','','jw2-report-section jw4-month-plan');
  const tabs=node('div','','annual-tabs');
  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','월별 운세 선택');tabs.dataset.noExport='';
- months.append(node('h2','월별 운세'),node('p','각 달은 절기가 시작되는 날부터 읽습니다. 1월은 소한부터 시작하며 절입 시각은 참고용입니다.','jw2-help'),tabs);
+ months.append(node('h2','월별 운세'),node('p','월별 운세는 각 절기가 시작될 때부터 읽습니다. 절입 시각은 참고용이며 ‘생활 점검’은 달력에 적어 두고 실천해 볼 만한 일반적인 제안입니다.','jw2-help'),tabs);
  const panels=r.monthly.map(m=>monthPanel(m,r));
  let active=-1;
  function select(index,moveFocus=false){

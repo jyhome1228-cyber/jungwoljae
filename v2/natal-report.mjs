@@ -889,8 +889,8 @@ export function generateNatalReport({natal,timeKnown=false}){
   '확인된 사주 글자에서 가장 자주 나타난 요소는 '+highest+'입니다. 이는 글자의 개수를 비교한 결과이며 실제 기운의 세기나 성격의 우열을 뜻하지 않습니다.',
   ...elements.map(e=>e+'('+meanings[e]+') — '+elementLong[e][0]),
   ...leading.map(e=>'자주 나타난 '+e+'의 상징을 일상에 비추어 보면, '+elementLong[e][1]),
-  ...(elements.some(e=>counts[e]===0)?['현재 확인된 글자에서 '+elements.filter(e=>counts[e]===0).join('·')+'가 나타나지 않습니다. 이는 확인된 글자만 세었을 때의 결과이며, 해당 성향이나 능력이 없다는 의미는 아닙니다.']:[]),
-  '어떤 요소가 적거나 없어도 능력이 부족하거나 나쁜 운을 뜻하지 않습니다. 다섯 가지 상징을 통해 자신의 생활에서 어떤 태도를 더 돌아보고 싶은지 생각해 보세요.'
+  ...(elements.some(e=>counts[e]===0)?['이번 집계에서 0개로 표시된 오행은 '+elements.filter(e=>counts[e]===0).join('·')+'입니다. 사주에 드러난 글자만 센 결과이므로 각자 살아오며 익힌 경험은 여기에 담기지 않습니다.']:[]),
+  '오행의 개수만 보고 어떤 능력이 부족하다거나 운이 나쁘다고 단정할 수는 없습니다. 요즘의 나에게 가장 필요한 태도는 다섯 가지 중 무엇인가요?'
  ],['visible.elements']);
  return {version:NATAL_VERSION,calculationStatus:full?'full':'partial',usedPillars:used,limitations:limits,evidence,sections,notice:'정월재의 전통 명리 해석은 자기 성찰을 위한 참고 콘텐츠이며 과학적 성격 진단이나 미래 예측이 아닙니다.'};
 }

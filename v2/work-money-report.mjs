@@ -1,7 +1,7 @@
 import {workContextExpansion,workFocusExpansion} from './work-money-expansion.mjs';
 import {sectionText} from './editorial-format.mjs';
 import {validPillar,tenGod,branchRelations} from './calculation-rules.mjs';
-import {generateNatalReport} from './natal-report.mjs';
+import {generateNatalReport} from './natal-report.mjs?v=270101e';
 import {workDepth,contextDepth} from './work-money-depth.mjs';
 import {workLifeScenes} from './work-money-life-scenes.mjs';
 export const WORK_MONEY_VERSION='3.17.0';
@@ -180,10 +180,10 @@ export function generateWorkMoneyReport({natal,timeKnown=false,context='general'
  evidence.push({id:'work.month-day.relations',value:rels});
  const friction=rels.some(x=>['충','형','자형','해','파'].includes(x)),link=rels.some(x=>['육합','반합'].includes(x));
  const relationText=friction&&link?'협업의 접점과 서로 다른 요구가 함께 나타나는 상징으로 읽습니다. 함께할 목표와 각자의 책임을 구분하는 관점입니다.':friction?'서로 다른 우선순위를 조정하는 상징으로 읽습니다. 역할과 마감을 명확히 합의하는 관점입니다.':link?'서로의 역할이 이어지는 접점을 돌아보는 상징입니다. 협력의 가능성을 살피되 책임까지 자동으로 같아지는 것은 아닙니다.':'특정 관계만으로 업무의 성패를 판단하지 않고 실제 역할과 생활 조건을 살피는 관점입니다.';
- add('career','일하는 방식 — '+p[0],[p[1],'업무 환경에서는 '+p[2]+'을 참고점으로 삼을 수 있습니다. 특정 직업에 적합하다는 판정이 아니라 실제 경험에서 비교해 볼 조건입니다.'],['month.tenGod']);
+ add('career','일하는 방식 — '+p[0],[p[1],'눈여겨볼 조건은 ‘'+p[2]+'’입니다. 지난 업무를 돌아보면 이 조건이 갖춰졌을 때 일의 속도와 만족도가 어떻게 달라졌나요?'],['month.tenGod']);
  add('career-depth','업무에서 나타나는 강점과 부담',[depth[0]],['month.tenGod']);
- add('pressure','부담이 커지는 업무 조건',[p[3]+'을 돌아볼 만합니다. '+relationText],['month.tenGod','work.month-day.relations']);
- add('money','돈을 다루는 방식',['월간의 '+p[0]+' 상징을 금전생활에 비추어 보면 '+p[4]+'을 돌아볼 수 있습니다. 재산의 크기나 수익 가능성을 뜻하지 않습니다.','특히 '+p[5]+'에 해당하는 일이 반복되는지 실제 기록을 통해 살펴볼 만합니다.'],['month.tenGod']);
+ add('pressure','부담이 커지는 업무 조건',['최근에 '+p[3]+'이 있었나요? '+relationText],['month.tenGod','work.month-day.relations']);
+ add('money','돈을 다루는 방식',['‘'+p[0]+'’의 의미를 돈과 연결하면 ‘'+p[4]+'’에 주목하게 됩니다. 이는 재산의 크기나 수익 가능성을 뜻하지 않습니다.','최근 거래 내역에서 '+p[5]+'이 얼마나 자주 있었는지 확인해 보세요.'],['month.tenGod']);
  add('money-depth','실제 금전생활에서 돌아볼 장면',[depth[1]],['month.tenGod']);
  }
  add('work-context',situation[0]+'의 업무 상황',[situation[1]],['user.context']);

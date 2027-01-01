@@ -1,6 +1,6 @@
 import {indexChapters} from './v2/reading-index.mjs?v=270101c';
 import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
-import {reportAsText,readReport} from './v2/report-download.mjs?v=270101b';
+import {reportAsText,readReport} from './v2/report-download.mjs?v=270101e';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101';
 
@@ -56,38 +56,44 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function buildSummary(data){
  const high=data.order.filter(k=>data.score[k]===data.score[data.order[0]]),low=data.order.filter(k=>data.score[k]===data.score[data.order.at(-1)]);
  const names=keys=>keys.map(k=>elementInfo[k].name+'('+elementInfo[k].hanja+')').join(' · ');
- return '확인된 글자에서 가장 큰 비중을 차지하는 기운은 '+names(high)+'입니다. '+(high.length<5?'비중이 작은 기운은 '+names(low)+'입니다. ':'')+'생활에서 어떤 방식을 자주 쓰는지 돌아보는 참고 자료로 읽어 주세요.';
+ return '사주에서 가장 비중이 큰 기운은 '+names(high)+'입니다. '+(high.length<5?'비중이 작은 기운은 '+names(low)+'입니다. ':'')+'생활에서 어떤 방식을 자주 쓰는지 돌아보는 참고 자료로 읽어 주세요.';
 }
 function buildStrong(data){return `<p>${elementInfo[data.strongest[0]].strong}</p><p>${elementInfo[data.strongest[1]].strong}</p>`;}
+const practice={
+ wood:['작게 시작하기','생각만 하던 일을 이번 주에 해 볼 수 있는 크기로 줄여 보세요.','먼저 만나고 싶은 사람에게 가능한 날짜를 제안해 보세요.','시작이 막막하면 첫 단계만 적고 바로 시도해 보세요.','한 달 동안 실천할 소비 습관 하나를 정해 보세요.'],
+ fire:['표현하기','머릿속에 있는 생각을 소리 내어 한 문장으로 말해 보세요.','상대의 말이 힘이 됐다면 어떤 대목이 좋았는지 알려 주세요.','완성한 부분을 먼저 공유하고 의견을 들어 보세요.','함께 쓰는 비용이 있다면 각자 중요하게 여기는 항목을 이야기해 보세요.'],
+ earth:['꾸준히 이어 가기','바쁜 날에도 지킬 수 있는 짧은 일과를 하나 남겨 보세요.','다음 약속을 정하기 전에 지난번에 한 부탁을 기억하고 있는지 돌아보세요.','진행 중인 일의 담당자와 다음 확인 날짜를 한곳에 적어 두세요.','매달 같은 날에 고정 지출을 확인해 보세요.'],
+ metal:['기준 세우기','두 선택지 사이에서 망설인다면 양보하기 어려운 조건부터 정해 보세요.','부탁을 받았을 때 가능한 범위부터 정확히 알려 주세요.','완료 기준을 미리 합의해 두면 일을 끝낼 때 판단하기 쉽습니다.','꼭 필요한 지출과 다음 달로 미뤄도 될 지출을 나눠 보세요.'],
+ water:['관찰하기','결정을 내리기 전에 아직 모르는 점을 한 가지 적어 보세요.','상대의 말이 마음에 걸리면 내가 이해한 뜻이 맞는지 짧게 물어보세요.','최근에 같은 문제가 두 번 생겼다면 당시 상황을 나란히 적어 보세요.','이번 달 결제 내역에서 기억에 남지 않는 소비를 찾아보세요.']
+};
 function buildWeak(data){
-  const w=elementInfo[data.weakest];
-  return `<p>${w.weak}</p><p>부족한 기운을 단순히 채워야 한다는 뜻은 아닙니다. ${w.name}의 역할이 필요한 상황에서 어떤 방식으로 균형을 만들지 살펴보는 것이 더 중요합니다.</p>`;
+ const w=elementInfo[data.weakest];
+ return `<p>${w.weak}</p><p>이럴 때 시도해 볼 방법은 ‘${practice[data.weakest][0]}’입니다. ${practice[data.weakest][1]}</p>`;
 }
 function buildFlow(data){
-  const a=elementInfo[data.strongest[0]],w=elementInfo[data.weakest];
-  return `${a.name}(${a.hanja})의 작용이 비교적 자연스럽게 시작되는 반면 ${w.name}(${w.hanja})의 역할로 넘어가는 구간에서는 힘의 차이가 나타납니다. 따라서 이미 잘 쓰이는 힘을 더 키우기보다, 그 힘이 다음 단계로 이어질 수 있도록 정리·관찰·유지의 구조를 만들어주는 편이 전체 흐름을 안정시키는 데 도움이 됩니다.`;
+ const a=elementInfo[data.strongest[0]],w=elementInfo[data.weakest];
+ const stage={wood:'첫 시도',fire:'생각의 표현',earth:'진행 상황 관리',metal:'선택과 판단',water:'결과 확인'};
+ return `다섯 단계를 한 번에 잘할 필요는 없습니다. ${a.name}(${a.hanja})에 해당하는 ‘${stage[data.strongest[0]]}’에 익숙하다면, 다음 계획에 ${w.name}(${w.hanja})에 해당하는 ‘${stage[data.weakest]}’ 시간도 따로 잡아 보세요.`;
 }
 function lifeCards(data){
-  const s=elementInfo[data.strongest[0]],w=elementInfo[data.weakest];
-  return [
-    ['01','생각과 행동',`${s.name}의 기운이 강하게 작동해 ${s.keywords.split(' · ').join('과 ')} 쪽에서 움직임이 빠를 수 있습니다. 중요한 선택에서는 ${w.name}의 역할인 ${w.keywords.split(' · ')[0]}을 한 번 더 의식하면 균형이 좋아집니다.`],
-    ['02','사람과 관계',`관계에서도 잘 쓰이는 ${s.name}의 방식이 먼저 드러납니다. 상대와 속도가 다를 때는 내가 익숙한 반응을 반복하기보다 ${w.name}의 관점으로 한 번 더 상황을 살펴보는 것이 도움이 됩니다.`],
-    ['03','일과 선택',`새로운 일을 시작하거나 판단할 때 강한 기운의 장점이 분명하게 작동합니다. 다만 성과를 오래 유지하려면 상대적으로 약한 ${w.name}의 역할을 업무 구조 안에 의도적으로 넣어두는 편이 좋습니다.`],
-    ['04','돈과 생활',`재물의 많고 적음을 오행 하나로 단정할 수는 없습니다. 다만 생활 습관에서는 ${s.name}의 방식이 자연스럽고 ${w.name}의 역할이 약해질 수 있으므로, 지출·저축·계획을 감각보다 기록과 기준으로 남기는 것이 유리합니다.`]
-  ];
+ const s=elementInfo[data.strongest[0]],tips=practice[data.weakest];
+ return [
+    ['01','생각과 행동',`${s.name}(${s.hanja})의 주제는 ‘${s.keywords}’입니다. 최근에 가장 즐겁게 몰입했던 일과 어떤 점이 닮았나요?`],
+    ['02','사람과 관계',tips[2]],['03','일과 선택',tips[3]],['04','돈과 생활',tips[4]]
+ ];
 }
 function totalSummary(data){
-  const first=elementInfo[data.strongest[0]],second=elementInfo[data.strongest[1]],weak=elementInfo[data.weakest];
-  const balance=data.balance>=75?'다섯 기운의 편차가 비교적 크지 않은 편입니다.':data.balance>=55?'강한 기운과 약한 기운의 차이가 어느 정도 드러나는 편입니다.':'몇몇 기운에 힘이 몰려 있어 균형을 의식적으로 만드는 것이 중요한 구조입니다.';
-  return {
-    highlight:`${input.name}님은 ${first.name}(${first.hanja})와 ${second.name}(${second.hanja})의 힘을 자연스럽게 쓰고, ${weak.name}(${weak.hanja})의 역할을 생활 속에서 보완할수록 전체 흐름이 안정되는 구조로 읽힙니다.`,
-    p1:`전체적으로 보면 ${first.keywords}과 ${second.keywords}의 성향이 비교적 빠르게 드러날 가능성이 큽니다. 잘하는 방식이 분명한 만큼 같은 방식만 반복하면 판단과 행동이 한쪽으로 기울 수 있으므로, 이미 강한 힘을 더 키우는 것보다 약한 ${weak.name}의 기능을 실제 생활 습관으로 넣어주는 것이 중요합니다.`,
-    p2:`${balance} 오행 분석은 무엇이 좋고 나쁜지를 정하는 평가표가 아니라, 내가 자연스럽게 쓰는 힘과 놓치기 쉬운 역할을 확인하는 기준입니다. 따라서 중요한 선택에서는 익숙한 반응만 밀어붙이기보다 ${weak.keywords}의 관점을 한 번 더 거치는 방식이 ${input.name}님의 오행 구조에 더 잘 맞습니다.`
-  };
+ const [a,b]=data.strongest;
+ const first=elementInfo[a],second=elementInfo[b],weak=elementInfo[data.weakest];
+ const balance=data.balance>=75?'다섯 기운의 비율이 비교적 고릅니다.':data.balance>=55?'기운마다 차지하는 비율에 차이가 있습니다.':'몇 가지 기운의 비중이 특히 큽니다.';
+ return {
+   highlight:`${input.name}님에게 익숙한 두 가지 방식은 ‘${practice[a][0]}’와 ‘${practice[b][0]}’입니다.`,
+   p1:`${first.name}(${first.hanja}) ${data.pct[a]}%, ${second.name}(${second.hanja}) ${data.pct[b]}%. ${balance} ${weak.name}의 비율이 낮다고 해서 그 일을 잘하지 못한다는 의미는 아닙니다.`,
+   p2:`이번 주에는 ‘${practice[data.weakest][0]}’를 한 번 더 시도해 보세요. 일주일 뒤에 무엇이 달라졌는지, 계속하고 싶은지 돌아보는 것으로 충분합니다.`
+ };
 }
 function evidence(data){
- const pillars=Object.entries(data.pillars).map(([k,v])=>'<span class="pillar-chip">'+pillarLabels[k]+' '+esc(v)+'</span>').join('');
- return '<div class="pillar-row">'+pillars+'</div><p>확인된 천간은 1점, 지지는 1.1점, 월지는 추가 0.9점을 부여하는 정월재 자체 참고 지표입니다. 전통 명리의 신강·신약 또는 실제 오행 강도를 산출한 값은 아닙니다.</p>'+Object.keys(elementInfo).map(k=>'<div class="evidence-item"><strong>'+elementInfo[k].hanja+' '+elementInfo[k].name+'</strong>'+basisLines(data,k).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>').join('')+'<p>지장간, 용신, 격국 및 실제 계절 강약은 반영하지 않았습니다. 확인되지 않은 기둥은 제외합니다.</p>';
+ return '<p>천간에는 1점, 지지에는 1.1점을 주고 태어난 달의 지지에 0.9점을 더했습니다. 전통 명리의 신강·신약 또는 실제 오행 강도를 산출한 값은 아닙니다.</p>'+Object.keys(elementInfo).map(k=>'<div class="evidence-item"><strong>'+elementInfo[k].hanja+' '+elementInfo[k].name+'</strong>'+basisLines(data,k).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div>').join('')+'<p>지장간, 용신, 격국 및 실제 계절 강약은 반영하지 않았습니다. 확인되지 않은 기둥은 제외합니다.</p>';
 }
 function reportText(data){
   const total=totalSummary(data);
@@ -122,9 +128,9 @@ function render(data){
   $('[data-flow-text]').textContent=buildFlow(data);
   $('[data-life-grid]').innerHTML=lifeCards(data).map(([n,t,p])=>`<article class="life-card"><span>${n}</span><h3>${t}</h3><p>${p}</p></article>`).join('');
   const keyItems=[
-    ['01','잘 쓰이고 있는 힘',`${elementInfo[data.strongest[0]].name} · ${elementInfo[data.strongest[1]].name}`,'이미 자연스럽게 쓰이는 힘은 장점이지만 과해질 때의 부담도 함께 살펴봅니다.'],
-    ['02','균형이 필요한 힘',elementInfo[data.weakest].name,`${elementInfo[data.weakest].keywords}의 역할을 생활 속 구조로 보완해보세요.`],
-    ['03','전체 균형',`${data.balance}/100`,'점수가 높고 낮음의 길흉이 아니라 다섯 기운의 편차를 보기 위한 참고 지표입니다.']
+    ['01','두드러진 기운',`${elementInfo[data.strongest[0]].name} · ${elementInfo[data.strongest[1]].name}`,'확인된 글자에 가중치를 적용했을 때 비중이 큰 두 기운입니다.'],
+    ['02','균형이 필요한 힘',elementInfo[data.weakest].name,`${elementInfo[data.weakest].keywords}에서 내게 필요한 한 가지를 골라 보세요.`],
+    ['03','전체 균형',`${data.balance}/100`,'다섯 기운의 분포가 고를수록 값이 커집니다. 길흉을 나타내는 점수는 아닙니다.']
   ];
   $('[data-key-grid]').innerHTML=keyItems.map(([n,l,v,p])=>`<article class="key-card"><span>${n} · ${l}</span><strong>${v}</strong><p>${p}</p></article>`).join('');
   $('[data-total-summary]').innerHTML=`<strong class="total-summary-highlight">${esc(total.highlight)}</strong><p>${esc(total.p1)}</p><p>${esc(total.p2)}</p>`;

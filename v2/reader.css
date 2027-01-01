@@ -246,3 +246,25 @@ main .jw-personal p.jw-source-body{font-size:15px;color:#5b4a40;line-height:1.84
  .jw-chapter-index button{padding-inline:2px}
  .jw-reader-current{font-size:13.5px}
 }
+
+/* The first line of evidence sits closer to its caption than to the next topic. */
+@media screen{
+ .jw2-reading [data-report] :is(.jw4-reading-card,.jw4-service-card,.annual-month,.jw2-work-detail) :is(h2,h3,h4){text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+ .jw2-reading [data-report] :is(.jw4-reading-card,.jw4-service-card) :is(.jw4-action-group,.jw4-reading-analysis){min-width:0}
+ .jw2-reading [data-report] .jw4-action-guide{align-items:start}
+ .jw2-reading [data-report] .jw4-action-group h3{font-size:15px;line-height:1.55;font-weight:650;margin:0 0 8px}
+ .jw2-reading [data-report] .jw4-action-group li+li{margin-top:6px}
+ .jw2-reading [data-report] .jw4-reading-analysis[open] summary{margin-bottom:8px}
+ .jw2-reading [data-report] .jw4-reading-analysis[open] p+p{margin-top:9px}
+ .jw2-reading [data-report] .jw4-fact-grid strong{font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere}
+ body .jw4-action-feedback{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;line-height:1.65;word-break:keep-all}
+ body .jw4-action-feedback :is(a,button){min-height:32px;color:var(--jw2-brand);font:600 14px/1.55 var(--jw2-sans);letter-spacing:-.03em}
+ body .jw4-action-feedback a{display:inline-flex;align-items:center}
+ body .jw4-action-feedback span{font-variant-numeric:tabular-nums}
+}
+@media screen and (max-width:600px){
+ .jw2-reading [data-report] .jw4-action-group h3{margin-bottom:6px}
+ .jw2-reading [data-report] .jw4-action-group li+li{margin-top:5px}
+ .jw2-reading [data-report] .jw4-reading-analysis[open] p{line-height:1.78}
+ body .jw4-action-feedback :is(a,button){min-height:40px}
+}

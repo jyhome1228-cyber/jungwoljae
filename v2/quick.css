@@ -61,3 +61,17 @@
  .quick-result .quick-card{padding:16px}
  .quick-card strong{font-size:17px}
 }
+
+@media screen{
+ .quick-result .quick-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-block:16px 24px;align-items:stretch}
+ .quick-result .quick-card-grid .quick-card{margin:0}
+ .quick-result .quick-card-grid :is(small,strong,p){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+ .quick-result .date-row time,.quick-result .score{font-variant-numeric:tabular-nums}
+ .quick-result .date-row>div>p{margin-top:6px;line-height:1.75}
+ .quick-result .date-explainer[open] p{font-size:14px;line-height:1.7;font-variant-numeric:tabular-nums}
+}
+@media screen and (max-width:660px){
+ .quick-result .quick-card-grid{grid-template-columns:1fr;gap:10px}
+ .quick-result .number-set{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(4px,1.6vw,8px);max-width:350px;margin-inline:auto}
+ .quick-result .number-ball{width:min(100%,48px);height:auto;justify-self:center;font-size:clamp(14px,4.2vw,17px)}
+}
