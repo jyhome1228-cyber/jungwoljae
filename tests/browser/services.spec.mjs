@@ -21,6 +21,11 @@ async function alignedFrame(page,...selectors){
   expect(box.x,selector).toBeCloseTo((viewport-expected)/2,0);
  }
 }
+async function openHome(page){
+ await page.goto('/');
+ const invite=page.locator('#annual-invite');
+ if(await invite.isVisible())await invite.locator('[data-invite-close]').click();
+}
 async function profile(root,attr='name'){
  const f=n=>root.locator('['+attr+'="'+n+'"]');
  await f('name').fill('QA synthetic');
@@ -215,7 +220,7 @@ for(const input of legacyInputs)test(input+' shared legacy form and payload',asy
 });
 
 test('homepage keeps aligned responsive columns and opens the service menu',async({page})=>{
- await page.goto('/');await width(page);
+ await openHome(page);await width(page);
  const viewport=page.viewportSize().width;
  await alignedFrame(page,'.jw2-home-hero','#services','.jw2-home-secondary','.jw-home-notes');
  expect(await page.locator('.jw2-feature-grid').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length)).toBe(viewport>700?4:2);
@@ -519,7 +524,7 @@ test('date comparisons expose a reproducible component total',async({page})=>{
 
 test('home switches Seoul dates and links twenty questions to safe presets',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-12-31T15:10:00Z'));
- await page.goto('/');
+ await openHome(page);
  const date=page.locator('[data-date]'),lunar=page.locator('[data-lunar]'),link=page.locator('[data-day-link]');
  await expect(date).toHaveAttribute('datetime','2027-01-01');
  await expect(lunar).toContainText('음력');
@@ -631,7 +636,7 @@ test('monthly bookmark restores the selected month and fallback share only copie
 });
 
 test('brand type and alignment remain stable across cards, questions and long dates',async({page})=>{
- await page.goto('/');
+ await openHome(page);
  const brand=page.locator('.jw2-brand img');
  await expect(brand).toHaveAttribute('src','./logo.svg');
  await page.evaluate(async()=>{await document.fonts.ready;await document.querySelector('.jw2-brand img').decode()});
@@ -661,4 +666,44 @@ test('brand type and alignment remain stable across cards, questions and long da
   expect(geometry.list).toBeLessThan(1.5);
  }else expect(geometry.gap).toBeGreaterThan(5);
  await width(page);
+});
+
+test('annual invitation opens the reading once and does not interrupt the way back',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-01T01:00:00Z'));
+ await page.goto('/');
+ const popup=page.locator('#annual-invite');
+ await expect(popup).toBeVisible();
+ await expect(popup.locator('a')).toBeInViewport();
+ await expect(popup.locator('[data-invite-today]')).toBeInViewport();
+ const bounds=await popup.boundingBox();
+ expect(bounds.x).toBeGreaterThan(0);
+ expect(bounds.y).toBeGreaterThan(0);
+ await popup.locator('a').click();
+ await expect(page).toHaveURL(/\/annual\.html$/);
+ await expect(page.locator('main form')).toBeVisible();
+ await page.goBack();
+ await expect(popup).toBeHidden();
+ await page.locator('[data-open-finder]').click();
+ await expect(page.locator('#fortune-finder')).toBeVisible();
+});
+
+test('invitation respects deep links and expires at Seoul midnight',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-01T14:59:30Z'));
+ await page.goto('/#services');
+ const popup=page.locator('#annual-invite');
+ await expect(popup).toBeHidden();
+ await page.goto('/index.html');
+ await expect(popup).toBeVisible();
+ await popup.locator('[data-invite-today]').click();
+ await expect(popup).toBeHidden();
+ await page.evaluate(()=>sessionStorage.clear());
+ await page.reload();
+ await expect(popup).toBeHidden();
+ await page.clock.setFixedTime(new Date('2027-01-01T15:00:01Z'));
+ await page.goto('/');
+ await expect(popup).toBeVisible();
+ await page.keyboard.press('Escape');
+ await expect(popup).toBeHidden();
+ await page.reload();
+ await expect(popup).toBeHidden();
 });

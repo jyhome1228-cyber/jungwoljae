@@ -57,6 +57,41 @@ import('./daily-calculator.mjs?v=270101').then(async api=>{
  renderDate(selected);
 }).catch(()=>{});
 
+// Show once on a direct home visit. Returning from a reading or following a
+// section link should take the visitor straight to the requested content.
+function inviteToAnnualReading(){
+ const dialog=document.querySelector('#annual-invite');
+ if(!dialog?.showModal || location.hash || document.querySelector('dialog[open],.jw-menu[open]'))return;
+ if(document.referrer.startsWith(location.origin+'/') || document.activeElement!==document.body || window.scrollY>0)return;
+ const today=seoulDate(),key='jungwoljae:annual-invite:2027';
+ if(today>'2027-12-31')return;
+ // Storage may be unavailable in private browsers. Store only the Seoul date.
+ const read=area=>{try{return window[area].getItem(key)}catch{return null}};
+ const remember=area=>{try{window[area].setItem(key,seoulDate())}catch{/* Dismiss without persistence. */}};
+ if(read('localStorage')===today || read('sessionStorage')===today)return;
+ const close=()=>dialog.close();
+ dialog.querySelector('[data-invite-close]').addEventListener('click',close);
+ dialog.querySelector('[data-invite-today]').addEventListener('click',()=>{
+  remember('localStorage');
+  close();
+ });
+ dialog.querySelector('a').addEventListener('click',close);
+ dialog.addEventListener('click',event=>{
+  if(event.target!==dialog)return;
+  const rect=dialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)close();
+ });
+ dialog.addEventListener('close',()=>{
+  document.documentElement.classList.remove('jw-scrollbar');
+  if(document.activeElement===document.body)document.querySelector('.jw-cover a')?.focus({preventScroll:true});
+ },{once:true});
+ window.addEventListener('pagehide',close,{once:true});
+ document.documentElement.classList.toggle('jw-scrollbar',innerWidth>document.documentElement.clientWidth);
+ dialog.showModal();
+ remember('sessionStorage');
+}
+inviteToAnnualReading();
+
 const finder=document.querySelector('#fortune-finder');
 const open=document.querySelector('[data-open-finder]');
 if(finder?.showModal){

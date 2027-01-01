@@ -69,8 +69,8 @@ html body.jw-home .jw-home-notes h2{font:650 var(--jw2-heading)/1.45 var(--jw2-s
 .jw-home-notes summary::-webkit-details-marker{display:none}
 .jw-home-notes details summary:after{content:"";flex:none;width:9px;height:9px;border:solid #7b6754;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 5px 4px 0}
 .jw-home-notes details[open] summary:after{transform:rotate(225deg);margin-bottom:-4px}
-html:has(.jw-finder[open]){overflow:hidden}
-html.jw-scrollbar:has(.jw-finder[open]){scrollbar-gutter:stable}
+html:has(.jw-finder[open],.jw-invite[open]){overflow:hidden}
+html.jw-scrollbar:has(.jw-finder[open],.jw-invite[open]){scrollbar-gutter:stable}
 .jw-finder{border-radius:var(--jw2-panel-radius);width:min(536px,calc(100% - 32px));padding:24px 30px 18px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overscroll-behavior:contain;color:var(--jw2-ink);background:#fdfbf7;border:none;box-shadow:0 12px 64px #180e0926}
 .jw-finder::backdrop{background:#1e191478}
 .jw-finder-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -164,6 +164,53 @@ html.jw-scrollbar:has(.jw-finder[open]){scrollbar-gutter:stable}
  .jw-shortcut{gap:6px}
 }
 @media(prefers-reduced-motion:no-preference){
- .jw-finder[open]{animation:jw-fade .16s ease-out}
+ .jw-finder[open],.jw-invite[open]{animation:jw-fade .16s ease-out}
  @keyframes jw-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 }
+
+/* Keep the invitation in the same frame as the guide, with room for short viewports. */
+.jw-invite{
+ width:min(440px,calc(100% - 2 * var(--jw2-gutter)));max-width:none;
+ max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;
+ background:var(--jw2-paper);color:var(--jw2-ink);border:0;border-radius:var(--jw2-panel-radius);
+ box-shadow:0 18px 64px #150e0840;overscroll-behavior:contain;overflow:auto
+}
+.jw-invite:not([open]){display:none}
+.jw-invite::backdrop{background:rgba(30,23,17,.63)}
+.jw-invite-landscape{
+ display:flex;align-items:flex-start;justify-content:space-between;
+ height:clamp(125px,42vw,188px);padding:10px 10px 0 22px;
+ background:linear-gradient(180deg,#1f140c6b,transparent 55%),url("./images/tomorrow.webp") center 41%/cover #473d31;
+ color:white
+}
+.jw-invite-landscape span{display:flex;align-items:center;gap:7px;font-weight:660;font-size:17px;min-height:44px}
+.jw-invite-landscape img{width:27px;filter:brightness(0) invert(1)}
+.jw-invite button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;background:none;padding:0}
+.jw-invite [data-invite-close]{color:#fff;border-radius:var(--jw2-radius);background:#25181161}
+.jw-invite [data-invite-close]:focus-visible{outline:2px solid white;outline-offset:-3px}
+.jw-invite-body{padding:24px var(--jw2-inset) 10px;text-align:center}
+#invite-season{font-weight:630;font-size:var(--jw2-meta);color:var(--jw2-accent);line-height:1.5}
+.jw-invite #invite-title{outline:none;font-weight:680;font-size:clamp(22px,6.4vw,28px);margin:6px 0 0;line-height:1.4}
+#invite-desc{font-size:15px;line-height:1.65;color:var(--jw2-muted);margin:10px 0 22px;text-wrap:pretty}
+.jw-invite .jw2-button{width:100%;font-size:16px}
+.jw-invite [data-invite-today]{font-weight:500;font-size:14px;color:var(--jw2-muted);margin-top:6px}
+@media(hover:hover){
+ .jw-invite [data-invite-close]:hover{background:#251811a3}
+ .jw-invite [data-invite-today]:hover{color:var(--jw2-accent)}
+}
+@media(max-width:440px){
+ .jw-invite-landscape{padding:6px 6px 0 17px}
+ .jw-invite-body{padding-block:20px 6px}
+ #invite-desc{font-size:14px;margin:9px 0 18px}
+ .jw-invite .jw2-button{min-height:48px;font-size:15px}
+}
+@media(max-width:360px){.jw-invite-body{padding-inline:14px}#invite-desc{font-size:13.5px}}
+@media(max-height:520px){
+ .jw-invite-landscape{height:clamp(58px,21dvh,100px);padding-top:6px}
+ .jw-invite-body{padding-block:12px 3px}
+ .jw-invite #invite-title{font-size:21px;margin-top:2px}
+ #invite-desc{font-size:14px;line-height:1.5;margin:6px 0 12px}
+ .jw-invite .jw2-button{min-height:44px}
+ .jw-invite [data-invite-today]{margin-top:0}
+}
+@media print{.jw-invite,.jw-invite::backdrop{display:none!important}}
