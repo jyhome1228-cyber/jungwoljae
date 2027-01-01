@@ -309,7 +309,11 @@ const monthStyles={
   body:[10.8,17.2,4,ink,false],item:[10.6,16,1,ink,false],
   basis:[10.4,15,10,brand,true],note:[9.8,14.8,2.6,muted,false]
 };
-function layout(blocks,sets,annual,illustrated){
+async function layout(blocks,sets,annual,illustrated,signal){
+  // On browsers without worker support, long text wrapping must not
+  // block input. Dedicated workers can run straight through.
+  const onPage=typeof document!=='undefined';
+  let start=performance.now();
   const [regular,bold]=sets;
   const runs=[];
   const fixed=(style,h,gap,draw,extra={})=>runs.push({style,h,gap,draw,...extra});
@@ -343,6 +347,9 @@ function layout(blocks,sets,annual,illustrated){
     });
   }
   for(;i<blocks.length;i++){
+    if(onPage&&performance.now()-start>=5){
+      await pause();check(signal);start=performance.now();
+    }
     const {style,text}=blocks[i],prev=blocks[i-1],next=blocks[i+1];
     // The year at a glance occupies one page. Keep the source order, including
     // the reason for picking each month, for selection and assistive readers.
@@ -714,6 +721,7 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
   check(signal);
   const annual=title==='2027년 신년운세';
   const [bytes,image]=assets||await printAssets(annual);
+  check(signal);
   const pack=readPack(bytes),objects=[];
   const pdf=pdfWriter(),sets=[new Map(),new Map()];
   function collect(text,bold=false){
@@ -738,7 +746,8 @@ export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
   const art=annual&&image?.[0]===255&&image[1]===216;
   if(art)objects.push('/Moon '+pdf.stream(image,'/Type /XObject /Subtype /Image /Width 1760 /Height 784 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode'));
   check(signal);
-  const pages=[],entries=[],links=[],featured=[],runs=layout(blocks,sets,annual,art);
+  if(typeof document!=='undefined'){await pause();check(signal);}
+  const pages=[],entries=[],links=[],featured=[],runs=await layout(blocks,sets,annual,art,signal);
   const bookmark=runs.some(r=>r.style==='chapter')?'chapter':'subtitle';
   let start=performance.now();
   for(const parts of paginate(runs)){

@@ -1,10 +1,7 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101h';
+import {copyReport,printReport} from './report-actions.mjs?v=270101j';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101i';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101j';
 import {newAttempt,recordStage} from './telemetry.mjs';
-import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
-import {generateAnnualReport} from './annual-report.mjs?v=270101h';
-import {auditService} from './service-quality.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,attempt=null;
@@ -279,6 +276,47 @@ function renderingBudget(){
   start=performance.now();
  };
 }
+// A startup failure (blocked worker, unavailable script or timeout) falls
+// back to the original modules. Never repeat a rejected calculation.
+function backgroundReading(raw){
+ if(typeof Worker!=='function')return null;
+ return new Promise(resolve=>{
+  let worker,timer;
+  function finish(result){
+   clearTimeout(timer);
+   worker?.terminate();
+   resolve(result);
+  }
+  try{
+   worker=globalThis.takeAnnualWorker?.() || new Worker(new URL('./annual-worker.mjs?v=270101j',import.meta.url),{type:'module'});
+   worker.onerror=e=>{e.preventDefault();finish(null);};
+   worker.onmessageerror=()=>finish(null);
+   worker.onmessage=({data})=>finish(data);
+   timer=setTimeout(()=>finish(null),4500);
+   worker.postMessage(raw);
+  }catch{finish(null);}
+ });
+}
+async function fallbackReading(raw,checkpoint){
+ let timer;
+ try{
+  const [data,{generateAnnualReport},{auditService}]=await Promise.race([
+   Promise.all([
+    import('./daily-calculator.mjs?v=270101h').then(async api=>api.calculateNatalInput(raw,await api.loadCalculator())),
+    import('./annual-report.mjs?v=270101h'),
+    import('./service-quality.mjs')
+   ]),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('calculation timeout')),9000);})
+  ]);
+  await checkpoint();
+  try{
+   const report=generateAnnualReport({...data,year:2027,months:monthlyPeriods});
+   await checkpoint();
+   if(auditService('annual',report).valid)return {data,report};
+  }catch{/* Reject incomplete content just as the worker does. */}
+  return {error:'content'};
+ }finally{clearTimeout(timer);}
+}
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('annual','request',attempt);output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
  try{
@@ -286,14 +324,13 @@ async function run(){
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
  if(raw.year!==2027)throw Error('invalid year');
  phase='calculator';
- const calculator=await loadCalculator();
+ const result=await backgroundReading(raw);
+ if(root.dataset.bootExpired==='true')return;
  const checkpoint=renderingBudget();
- const data=calculateNatalInput(raw,calculator);
- await checkpoint();
- if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
- const r=generateAnnualReport({natal:data.natal,timeKnown:data.timeKnown,year:2027,months:monthlyPeriods});
- await checkpoint();
- if(!auditService('annual',r).valid)throw Error('invalid report');
+ const {data,report:r,error}=result??await fallbackReading(raw,checkpoint);
+ if(root.dataset.bootExpired==='true')return;
+ if(error){phase=error;throw Error('calculation failed');}
+ void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  phase='render';
  const panels=[];
  for(const month of r.monthly){

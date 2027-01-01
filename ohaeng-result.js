@@ -1,6 +1,6 @@
 import {indexChapters} from './v2/reading-index.mjs?v=270101i';
 import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
-import {reportAsText,readReport} from './v2/report-download.mjs?v=270101e';
+import {reportAsText,readReport} from './v2/report-download.mjs?v=270101j';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101h';
 

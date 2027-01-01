@@ -1,6 +1,6 @@
 import {personalPanel} from './personal-reading.mjs?v=270101b';
 import {readingIndex} from './reading-index.mjs?v=270101i';
-import {copyReport,printReport} from './report-actions.mjs?v=270101h';
+import {copyReport,printReport} from './report-actions.mjs?v=270101j';
 import {dailyActions,actionsToText} from './daily-actions.mjs?v=270101e';
 import {explainDailySection,readingScope} from './daily-explanation.mjs?v=270101e';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';

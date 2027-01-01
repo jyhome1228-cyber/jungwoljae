@@ -738,3 +738,36 @@ test('invitation respects deep links and expires at Seoul midnight',async({page}
  await page.reload();
  await expect(popup).toBeHidden();
 });
+
+test('first visit and annual entry keep working without external scripts or styles',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-01-01T03:00:00Z'));
+ await page.route(/\.(?:m?js|css)(?:\?|$)/,route=>route.abort());
+ await page.goto('/');
+ const popup=page.locator('#annual-invite');
+ await expect(popup).toBeInViewport();
+ await expect(popup.locator('#invite-desc')).toHaveCSS('font-size','14px');
+ await popup.locator('a').click();
+ const form=page.locator('main form');
+ await profile(form);
+ await expect(form.locator('[name=day]')).toHaveValue('29');
+ await expect(form.locator('[type=submit]')).toBeEnabled();
+ await alignedFrame(page,'main');
+});
+
+test('annual report and PDF still include every month when workers are unavailable',async({page})=>{
+ await page.addInitScript(()=>Object.defineProperty(window,'Worker',{value:undefined}));
+ await page.goto('/annual.html');
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:20000});
+ await expect(page.locator('.annual-month')).toHaveCount(12);
+ const [download]=await Promise.all([page.waitForEvent('download'),page.locator('.jw4-top-pdf').click()]);
+ const {readFile}=await import('node:fs/promises');
+ const pdf=(await readFile(await download.path())).toString('latin1');
+ expect(pdf.startsWith('%PDF-')).toBe(true);
+ expect(pdf).toContain('/Seal Do');
+ expect(pdf).toContain('/Moon Do');
+ expect(pdf.match(/\/Type \/Page\b/g)?.length).toBeGreaterThanOrEqual(12);
+});

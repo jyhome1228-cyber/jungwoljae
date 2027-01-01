@@ -273,7 +273,7 @@ for page in html_files:
         "saju-result.html": "natal-result.mjs",
         "compatibility-report.html": "compatibility-result.mjs",
         "work-money-result.html": "work-money-result.mjs",
-        "annual-result.html": "annual-result.mjs",
+        "annual-result.html": "annual-view.mjs",
         "guide-result.html": "guide-result.mjs",
     }
     v2_result = is_result_page and page.name in v2_result_entries and v2_result_entries[page.name] in script_names

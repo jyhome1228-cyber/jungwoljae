@@ -52,10 +52,14 @@ refresh();
 window.addEventListener('pageshow',refresh);
 window.addEventListener('pagehide',()=>clearTimeout(midnight));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
-import('./daily-calculator.mjs?v=270101h').then(async api=>{
+// Let the invitation paint before starting the day card's optional calendar.
+function loadDayCard(){
+return import('./daily-calculator.mjs?v=270101h').then(async api=>{
  calendar={calculate:await api.loadCalculator(),calculateDayRange:api.calculateDayRange};
  renderDate(selected);
 }).catch(()=>{});
+}
+requestAnimationFrame(()=>setTimeout(loadDayCard,0));
 
 // Show once on a direct home visit. Returning from a reading or following a
 // section link should take the visitor straight to the requested content.

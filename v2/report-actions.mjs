@@ -1,5 +1,5 @@
-import {readReport,textFile,reportAsText} from './report-download.mjs?v=270101e';
-import {reportPDF,printAssets} from './report-pdf.mjs?v=270101e';
+import {readReport,readReportInSlices,textFile,reportAsText} from './report-download.mjs?v=270101j';
+import {reportPDF,printAssets} from './report-pdf.mjs?v=270101j';
 
 // Retain at most one completed PDF for this reading, in memory only.
 // Compare the exported content so toggling details or a month still hits the cache.
@@ -17,6 +17,47 @@ function rememberPDF(root,report,file){
   forgetPDF(root);
   recent.set(root,{report,file,timer:setTimeout(()=>forgetPDF(root),120000)});
 }
+// Extract the long annual reading in small idle slices. Never send its
+// text to the PDF worker until the visitor explicitly requests a download.
+const prepared=new WeakMap();
+function discardReading(root){
+  const entry=prepared.get(root);
+  if(!entry)return;
+  prepared.delete(root);
+  entry.observer.disconnect();
+  entry.controller.abort();
+  clearTimeout(entry.timer);
+}
+// Notices are inserted next to the heading. They are controls, never
+// content, and must not invalidate the snapshot they are downloading.
+function changed(records){
+  return records.some(({target,addedNodes,removedNodes,type,attributeName,oldValue})=>{
+    const owner=target.nodeType===Node.ELEMENT_NODE?target:target.parentElement;
+    if(owner?.closest('nav,button,[data-action-feedback]'))return false;
+    // All months are exported, whether or not a tab is selected.
+    if(attributeName==='class' && target.matches('.annual-month') &&
+      oldValue?.replace(/\bis-current\b/g,'').trim()===target.className.replace(/\bis-current\b/g,'').trim())return false;
+    if(type!=='childList')return true;
+    return [...addedNodes,...removedNodes].some(n=>!n.matches?.('[data-action-feedback]'));
+  });
+}
+function annualReading(root){
+  const content=root.querySelector('[data-report]');
+  const old=prepared.get(root);
+  if(old && old.content===content && !changed(old.observer.takeRecords()))return old.result;
+  discardReading(root);
+  const controller=new AbortController();
+  const observer=new MutationObserver(records=>{
+    if(changed(records))discardReading(root);
+  });
+  observer.observe(content,{subtree:true,childList:true,characterData:true,attributes:true,attributeOldValue:true,
+    attributeFilter:['class','role','data-no-export','data-actions','data-meta']});
+  const result=readReportInSlices(root,controller.signal);
+  const timer=setTimeout(()=>discardReading(root),120000);
+  prepared.set(root,{content,observer,controller,result,timer});
+  return result;
+}
+
 const links = new WeakMap();
 const pdfSelector = '.jw4-top-pdf,[data-print],[data-pdf]';
 const actionSelector = '[data-actions],.action-buttons,.relationship-action-buttons';
@@ -114,7 +155,7 @@ let idleWorker=null,workerExpiry;
 // back to the time-sliced main-thread renderer on older WebKit.
 const workerSupported=()=>typeof Worker==='function';
 function createWorker(){
-  return new Worker(new URL('./report-pdf.mjs?v=270101e',import.meta.url),{type:'module'});
+  return new Worker(new URL('./report-pdf.mjs?v=270101j',import.meta.url),{type:'module'});
 }
 function releaseWorker(){
   clearTimeout(workerExpiry);
@@ -148,7 +189,14 @@ async function makePDF(report,progress,signal){
         worker.onerror=e=>{e.preventDefault();worker?.terminate();worker=null;};
       }catch{/* fall through */}
     }
-    report={...report,assets:await assets};
+    // Cancel this job promptly even when the shared print assets are
+    // still in flight. A retry can continue using those same requests.
+    const cancelled=new Promise((_,reject)=>{
+      cancel=()=>reject(new Error('cancelled'));
+      signal.addEventListener('abort',cancel,{once:true});
+    });
+    report={...report,assets:await Promise.race([assets,cancelled])};
+    signal.removeEventListener('abort',cancel);
     if(signal.aborted)throw Error('cancelled');
     if(worker){
       return await new Promise((resolve,reject)=>{
@@ -186,6 +234,7 @@ async function makePDF(report,progress,signal){
 }
 
 function invalidate(root){
+  discardReading(root);
   jobs.get(root)?.abort();
   forgetPDF(root);
   release(root);
@@ -203,12 +252,16 @@ async function save(root,pdf,top=false){
   const controller=new AbortController();
   const {signal}=controller;
   jobs.set(root,controller);
-  const status=feedback(root,pdf?'PDF를 만들고 있어요.':'텍스트를 준비하고 있어요.',top);
   const controls=[...root.querySelectorAll(pdfSelector+',[data-download-text],[data-copy],[data-share]')].filter(c=>!c.disabled);
   const source=document.activeElement;
   for(const c of controls)c.disabled=true;
+  const status=feedback(root,pdf?'PDF를 만들고 있어요.':'텍스트를 준비하고 있어요.',top);
   try{
-    const report=readReport(root);
+    const annual=pdf&&root.hasAttribute('data-annual-result');
+    const reading=annual?annualReading(root):null;
+    const report=annual?await reading:readReport(root);
+    if(signal.aborted||!ready(root)||!status.isConnected)return;
+    if(!report||(annual&&prepared.get(root)?.result!==reading))throw Error('reading changed');
     if(!report.blocks.length)throw Error('empty report');
     const cached=recent.get(root);
     let file;
@@ -267,9 +320,9 @@ async function save(root,pdf,top=false){
 
 // Preserve the existing click handlers for all V2 reports.
 export function printReport(root){
-  const atTop=document.activeElement?.matches('.jw4-top-pdf') ||
-    (document.activeElement===document.body && root.querySelector('.jw4-result-heading')?.getBoundingClientRect().bottom>0);
-  return save(root,true,atTop);
+  // The heading button calls save directly. Footer buttons on touch
+  // screens need no layout query to infer which button was pressed.
+  return save(root,true);
 }
 
 async function shareForm(root){
@@ -346,6 +399,7 @@ if(typeof document!=='undefined'){
       const warm=()=>{
         if(!ready(root)||document.hidden)return;
         if(!annual)void printAssets(false);
+        else if(!jobs.has(root)&&!recent.has(root))void annualReading(root).catch(()=>discardReading(root));
         if(!jobs.has(root)&&!recent.has(root))warmWorker();
       };
       let scheduled=false;

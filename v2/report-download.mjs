@@ -18,7 +18,7 @@ function inlineText(node, separator='') {
   return Array.from(node.childNodes,child=>inlineText(child)).filter(Boolean).join(separator);
 }
 
-export function readReport(root) {
+function reader(root) {
   const report = root.querySelector('[data-report]') || root;
   const title = (root.matches('[data-fortune-result]') && report.querySelector('h1')?.textContent)
     || document.title.split(/ [—|] /)[0].replace(/ 결과$/,'');
@@ -28,6 +28,9 @@ export function readReport(root) {
     if (!text || blocks.at(-1)?.text===text) return;
     blocks.push({style,text});
   }
+  // Preserve document order without forcing a layout or visiting every
+  // inactive month in the same task on slower browsers.
+  const pending=[report];
   function visit(node){
     if(node.nodeType===Node.TEXT_NODE) return add('body',node.nodeValue);
     if(node.nodeType!==Node.ELEMENT_NODE || node.matches(ignore)) return;
@@ -51,13 +54,36 @@ export function readReport(root) {
         : node.matches('.jw2-help,.jw2-notice,.jw4-index-note,.jw4-index-description,.jw4-service-name,.jw4-hero-name')
           || node.closest('.jw4-reading-analysis,.jw2-result-details,.jw5-rel-evidence') ? 'note'
         : 'body';
-      add(style,inlineText(node,style==='basis'||node.matches('.quick-methodology-note')?' ':''));
+      // Avoid allocating arrays for plain paragraphs.
+      const simple=node.firstChild===node.lastChild && node.firstChild?.nodeType===Node.TEXT_NODE;
+      add(style,simple?node.firstChild.nodeValue:inlineText(node,style==='basis'||node.matches('.quick-methodology-note')?' ':''));
       return;
     }
-    node.childNodes.forEach(visit);
+    for(let child=node.lastChild;child;child=child.previousSibling)pending.push(child);
   }
-  visit(report);
-  return {title,blocks};
+  return function readSlice(budget=Infinity){
+    const end=performance.now()+budget;
+    while(pending.length){
+      visit(pending.pop());
+      if(budget!==Infinity && pending.length && performance.now()>=end)return null;
+    }
+    return {title,blocks};
+  };
+}
+
+export function readReport(root){
+  return reader(root)();
+}
+
+export async function readReportInSlices(root,signal){
+  const next=reader(root);
+  while(!signal.aborted){
+    const report=next(4);
+    if(report)return report;
+    if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+    else await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  return null;
 }
 
 export function reportAsText({title,blocks}){

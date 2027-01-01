@@ -1,5 +1,5 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101h';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101i';
+import {copyReport,printReport} from './report-actions.mjs?v=270101j';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101j';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
 import {generateNatalReport,natalToText} from './natal-report.mjs?v=270101e';
