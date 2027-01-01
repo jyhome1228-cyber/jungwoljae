@@ -1,6 +1,6 @@
 import {personalPanel} from './personal-reading.mjs?v=270101b';
-import {readingIndex} from './reading-index.mjs?v=270101b';
-import {copyReport,printReport} from './report-actions.mjs?v=270101b';
+import {readingIndex} from './reading-index.mjs?v=270101c';
+import {copyReport,printReport} from './report-actions.mjs?v=270101c';
 import {dailyActions,actionsToText} from './daily-actions.mjs';
 import {explainDailySection,readingScope} from './daily-explanation.mjs?v=270101b';
 import {dailyLucky,luckyToText} from './daily-lucky.mjs';
@@ -77,10 +77,10 @@ function render(core,preparation,indices,lucky,data){
  }article.append(guide);const analysis=node('details','','jw4-reading-analysis');analysis.append(node('summary','이렇게 해석했어요'));for(const p of explainDailySection(section,core,data))analysis.append(node('p',p));article.append(analysis);chapters.append(article);}const personal=personalPanel(input.mode,data);
  const sections=[[personal,personal.querySelector('h2').textContent],[dashboard,'운세 한눈에 보기'],[luck,luck.querySelector('h2').textContent],
   ...core.sections.map((s,i)=>[chapters.children[i],s.label])];
- fragment.insertBefore(readingIndex(sections),dashboard);
  fragment.insertBefore(personal,dashboard);fragment.append(chapters);
  const disclosure=node('details','','jw2-result-details');disclosure.append(node('summary','운세 풀이 안내'));for(const text of limits)disclosure.append(node('p',text));
- if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);}
+ if(preparation){const section=node('section','','jw2-report-section jw2-preparation');section.append(node('p','오늘 미리 준비할 것','jw2-result-label'),node('h2',preparation.headline));for(const p of preparation.paragraphs)section.append(node('p',p));fragment.append(section);sections.push([section,'오늘 미리 준비할 것']);}
+ fragment.insertBefore(readingIndex(sections),personal);
  fragment.append(disclosure,node('p',core.notice,'jw2-notice'),node('p','정월재 · jungwoljae.com','jw4-print-end'));output.replaceChildren(fragment);output.hidden=false;actions.hidden=false;
 }
 async function run(){

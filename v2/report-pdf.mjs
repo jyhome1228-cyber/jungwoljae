@@ -1,35 +1,62 @@
-// Offline A4 export. Each distinct glyph is drawn once, then reused across pages
-// as a PDF Type 3 stencil with a Unicode mapping for selection, search and copy.
-// This avoids a remote font, an image of a tall DOM, or one canvas per page.
-const hex = n => n.toString(16).padStart(2,'0');
-const utf16 = s => s.split('').map(x=>x.charCodeAt(0).toString(16).padStart(4,'0')).join('');
-const pause = () => globalThis.scheduler?.yield?.() || new Promise(resolve=>setTimeout(resolve,0));
-const ink='0.16 0.14 0.12', brand='0.24 0.18 0.16', accent='0.59 0.25 0.17', muted='0.35 0.32 0.29';
-const paper='0.978 0.968 0.938', hairline='0.84 0.80 0.75';
+// PDF assets contain only the project's licensed font subsets and original logo.
+// The annual landscape is loaded only on the annual report. All layout,
+// personal data and the finished file stay in this tab.
+const ink='0.115 0.105 0.098', brand='0.19 0.14 0.13', accent='0.53 0.26 0.18', muted='0.35 0.33 0.31';
+const hairline='0.84 0.82 0.79';
 const styles={
-  // Font size, leading, gap above, ink, bold
-  title:    [23,31,0,brand,true],
-  chapter:  [15,22,16,brand,true],
-  subtitle: [11.7,17.5,10,brand,true],
-  label:    [10,15,9,accent,true],
-  basis:    [10,16,10,accent,true],
-  body:     [10.7,18.6,6,ink,false],
-  item:     [10.4,17.3,2,ink,false],
-  fact:     [10.4,16,5,brand,false],
-  note:     [9.8,15.9,4,muted,false]
+  // Size, line height, space above, ink, semibold
+  title:    [27,35,0,ink,true],
+  chapter:  [17,24,23,ink,true],
+  subtitle: [12,17,14,brand,true],
+  label:    [10.5,15,12,accent,true],
+  basis:    [10.4,15,12,muted,true],
+  body:     [11.2,18.9,6,ink,false],
+  item:     [10.9,17.6,2,ink,false],
+  fact:     [11,16,6,brand,false],
+  note:     [10.1,16.3,3.2,muted,false]
 };
-const left=49, right=546, top=70, bottom=775, height=842, measure=right-left;
+const left=52, right=543, top=77, bottom=773, height=842, measure=right-left;
+const hex=n=>n.toString(16).padStart(2,'0');
+const utf16=s=>s.split('').map(x=>x.charCodeAt(0).toString(16).padStart(4,'0')).join('');
+const pause=()=>globalThis.scheduler?.yield?.()||new Promise(resolve=>setTimeout(resolve,0));
+const cache=new Map();
+function fetchAsset(path){
+  if(!cache.has(path)){
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
+    cache.set(path,fetch(new URL(path,import.meta.url),{priority:'low',signal:controller.signal})
+      .then(async r=>{
+        if(!r.ok)throw Error('print resource unavailable');
+        return new Uint8Array(await r.arrayBuffer());
+      })
+      .catch(()=>{cache.delete(path);return null;})
+      .finally(()=>clearTimeout(timeout)));
+  }
+  return cache.get(path);
+}
+export async function printAssets(annual){
+  return Promise.all([fetchAsset('./fonts/print.jwf?v=270101c'),
+    annual?fetchAsset('./images/print.jpg?v=270101c'):null]);
+}
 
-// All PDF syntax is ASCII. Report content is emitted only as hex glyph indices.
 function pdfWriter(){
   const objects=[null];
   function add(value){objects.push(value);return (objects.length-1)+' 0 R';}
-  function stream(data){return add('<< /Length '+data.length+' >>\nstream\n'+data+'\nendstream');}
-  function finish(pages,fonts,entries){
+  function stream(data,params=''){
+    return add(['<< /Length '+data.length+' '+params+' >>\nstream\n',data,'\nendstream']);
+  }
+  function finish(pages,fonts,entries,objectsUsed,links){
     const pagesId=(objects.length+pages.length)+' 0 R';
-    const kids=pages.map(page=>add('<< /Type /Page /Parent '+pagesId+' /Contents '+page+' >>'));
+    const startPage=objects.length;
+    const kids=pages.map((page,i)=>{
+      const anchors=links.filter(link=>link.from===i).map(link=>
+        '<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect ['+link.rect.join(' ')+
+        '] /Dest ['+(startPage+link.to)+' 0 R /XYZ 0 '+Math.min(height,Math.round(height-link.y+14))+' null] >>');
+      return add('<< /Type /Page /Parent '+pagesId+' /Contents '+page+
+        (anchors.length?' /Annots ['+anchors.join(' ')+']':'')+' >>');
+    });
     add('<< /Type /Pages /MediaBox [0 0 595 842] /Resources << /Font << '+fonts.join(' ')+
-      ' >> >> /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>');
+      ' >> /XObject << '+objectsUsed.join(' ')+' >> >> /Kids ['+kids.join(' ')+'] /Count '+kids.length+' >>');
     // Outline destinations use the same page objects and exact heading coordinates.
     // Readers without outline support can still open, search and print as usual.
     let outline='';
@@ -40,26 +67,32 @@ function pdfWriter(){
         const prev=i?' /Prev '+(base+i-1)+' 0 R':'';
         const next=i+1<entries.length?' /Next '+(base+i+1)+' 0 R':'';
         add('<< /Title <FEFF'+utf16(text)+'> /Parent '+root+prev+next+
-          ' /Dest ['+kids[page]+' /XYZ null '+Math.round(height-y+14)+' null] >>');
+          ' /Dest ['+kids[page]+' /XYZ 0 '+Math.round(height-y+14)+' null] >>');
       });
       outline=' /Outlines '+add('<< /Type /Outlines /Count '+entries.length+
         ' /First '+base+' 0 R /Last '+(base+entries.length-1)+' 0 R >>');
     }
     const catalog=add('<< /Type /Catalog /Lang (ko-KR) /Pages '+pagesId+outline+' >>');
-    let text='%PDF-1.4\n',xref='0000000000 65535 f \n';
+    // Keep binary streams as byte buffers. Cross-reference offsets are byte
+    // counts, never JavaScript UTF-16 lengths of binary data.
+    const chunks=[];
+    let offset=0,xref='0000000000 65535 f \n';
+    function put(data){offset+=data.length;chunks.push(data);}
+    put('%PDF-1.4\n');
     for(let i=1;i<objects.length;i++){
-      xref+=String(text.length).padStart(10,'0')+' 00000 n \n';
-      text+=i+' 0 obj\n'+objects[i]+'\nendobj\n';
+      xref+=String(offset).padStart(10,'0')+' 00000 n \n';
+      put(i+' 0 obj\n');
+      if(Array.isArray(objects[i]))objects[i].forEach(put);else put(objects[i]);
+      put('\nendobj\n');
     }
-    const offset=text.length;
-    text+='xref\n0 '+objects.length+'\n'+xref+'trailer\n<< /Size '+objects.length+
-      ' /Root '+catalog+' >>\nstartxref\n'+offset+'\n%%EOF\n';
-    return new Blob([text],{type:'application/pdf'});
+    put('xref\n0 '+objects.length+'\n'+xref+'trailer\n<< /Size '+objects.length+
+      ' /Root '+catalog+' >>\nstartxref\n'+offset+'\n%%EOF\n');
+    return new Blob(chunks,{type:'application/pdf'});
   }
   return {add,stream,finish};
 }
 
-function unicodeMap(chars){
+function unicodeMap(chars,wide=false){
   let ranges='';
   for(let start=0;start<chars.length;start+=100){
     const group=chars.slice(start,start+100);
@@ -67,54 +100,127 @@ function unicodeMap(chars){
   }
   return '/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n'+
     '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n'+
-    '/CMapName /JW-UCS def\n/CMapType 2 def\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\n'+
+    '/CMapName /JW-UCS def\n/CMapType 2 def\n1 begincodespacerange\n'+(wide?'<0000> <FFFF>':'<00> <FF>')+'\nendcodespacerange\n'+
     ranges+'endcmap\nCMapName currentdict /CMap defineresource pop\nend end';
 }
 
+// JWP1 stores length-prefixed blocks. The width table and compressed TrueType
+// stream come from the same font, independent of the viewer's installed fonts.
+function readPack(bytes){
+  if(!bytes || ascii.decode(bytes.subarray(0,4))!=='JWP1')return;
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+  let p=4;
+  function block(){
+    const size=view.getUint32(p);p+=4;
+    if(p+size>bytes.length)throw Error('print data truncated');
+    p+=size;return bytes.subarray(p-size,p);
+  }
+  const faces=Array.from({length:3},()=>{
+    const meta=JSON.parse(ascii.decode(block()));
+    const table=block(),data=block(),metrics=new DataView(table.buffer,table.byteOffset,table.byteLength);
+    const map=new Map();
+    for(let i=0;i<table.length;i+=6){
+      map.set(String.fromCharCode(metrics.getUint16(i)),[metrics.getUint16(i+2),metrics.getUint16(i+4)]);
+    }
+    return {meta,map,data,used:new Map()};
+  });
+  return {faces,seal:block()};
+}
+
+function addVectors(pdf,pack,sets){
+  const fonts=[],fallback=[new Map(),new Map()];
+  for(const [weight,set] of sets.entries()){
+    for(const [c,g] of set){
+      const index=pack.faces[weight].map.has(c)?weight:2;
+      const face=pack.faces[index],entry=face.map.get(c);
+      // Names and free text can contain characters outside the editorial subset.
+      if(!entry){fallback[weight].set(c,g);continue;}
+      const [gid,width]=entry;
+      g.code=gid.toString(16).padStart(4,'0');
+      g.font='/V'+index;
+      g.width=width*em/1000;
+      face.used.set(gid,{...g,advance:width});
+    }
+  }
+  for(const [index,{meta,data,used}] of pack.faces.entries()){
+    if(!used.size)continue;
+    const file=pdf.stream(data,'/Filter /FlateDecode /Length1 '+meta.size);
+    const base='/'+meta.name;
+    const desc=pdf.add('<< /Type /FontDescriptor /FontName '+base+' /Flags 4 /FontBBox ['+
+      meta.bbox.join(' ')+'] /ItalicAngle 0 /Ascent '+meta.asc+' /Descent '+meta.desc+
+      ' /CapHeight 730 /StemV '+(index===1?112:80)+' /FontFile2 '+file+' >>');
+    const entries=[...used].sort((a,b)=>a[0]-b[0]);
+    const widths=entries.map(([gid,g])=>gid+' ['+g.advance+']').join(' ');
+    const cid=pdf.add('<< /Type /Font /Subtype /CIDFontType2 /BaseFont '+base+
+      ' /CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>'+
+      ' /CIDToGIDMap /Identity /FontDescriptor '+desc+' /W ['+widths+'] >>');
+    fonts.push('/V'+index+' '+pdf.add('<< /Type /Font /Subtype /Type0 /BaseFont '+base+
+      ' /Encoding /Identity-H /DescendantFonts ['+cid+'] /ToUnicode '+
+      pdf.stream(unicodeMap(entries.map(e=>e[1]),true))+' >>'));
+  }
+  return {fonts,fallback};
+}
+
 const em=96, cell=120, baseline=94, inset=8, cols=8, batch=32;
-const hexes=Array.from({length:256},(_,i)=>hex(i));
-function stencil(data,index,advance){
-  // Crop transparent scanlines. An ASCIIHex mask has no ambiguous inline-image end marker.
+// Pack the alpha channel eight pixels at a time. Reuse a fixed-size mask
+// across all characters, preserving the original threshold, crop and PDF bytes.
+const digits=Uint8Array.from('0123456789abcdef',c=>c.charCodeAt(0));
+const ascii=new TextDecoder();
+function stencil(data,index,advance,mask){
   const x=index%cols*cell,y=Math.floor(index/cols)*cell;
-  let mask='',first=-1,last=-1;
+  const rowBytes=cell/4;
+  let first=-1,last=-1,cursor=0;
   for(let row=0;row<cell;row++){
-    let bits=0,line='',used=false,offset=((row+y)*cols*cell+x)*4+3;
-    for(let col=0;col<cell;col++,offset+=4){
-      bits=2*bits+(data[offset]>=120?1:0);
-      if(col%8===7){line+=hexes[bits];if(bits)used=true;bits=0;}
+    let used=0,offset=((row+y)*cols*cell+x)*4+3;
+    for(let col=0;col<cell;col+=8,offset+=32){
+      const bits=((data[offset]>=120)<<7) | ((data[offset+4]>=120)<<6) |
+        ((data[offset+8]>=120)<<5) | ((data[offset+12]>=120)<<4) |
+        ((data[offset+16]>=120)<<3) | ((data[offset+20]>=120)<<2) |
+        ((data[offset+24]>=120)<<1) | (data[offset+28]>=120);
+      used|=bits;
+      mask[cursor++]=digits[bits>>4];
+      mask[cursor++]=digits[bits&15];
     }
     if(used){if(first<0)first=row;last=row;}
-    if(first>=0)mask+=line;
   }
   const prefix=advance+' 0 '+(-inset)+' '+(baseline-cell)+' '+(cell-inset)+' '+baseline+' d1\n';
   if(first<0)return prefix;
   const h=last-first+1;
   return prefix+'q '+cell+' 0 0 '+h+' '+(-inset)+' '+(baseline-last-1)+' cm\n'+
-    'BI /W '+cell+' /H '+h+' /IM true /BPC 1 /D [1 0] /F /AHx ID\n'+mask.slice(0,h*cell/4)+'>\nEI\nQ';
+    'BI /W '+cell+' /H '+h+' /IM true /BPC 1 /D [1 0] /F /AHx ID\n'+
+    ascii.decode(mask.subarray(first*rowBytes,(last+1)*rowBytes))+'>\nEI\nQ';
 }
 
-async function embedFont(pdf,sets,onProgress){
+function check(signal){
+  if(signal?.aborted)throw Error('cancelled');
+}
+
+async function embedFont(pdf,sets,onProgress,signal){
+  const mask=new Uint8Array(cell*cell/4);
+  // Smaller readbacks keep the fallback responsive on a phone.
+  const step=typeof document==='undefined'?batch:cols;
   const canvas=typeof document==='undefined'?new OffscreenCanvas(1,1):document.createElement('canvas');
-  canvas.width=cols*cell;canvas.height=batch/cols*cell;
+  canvas.width=cols*cell;canvas.height=step/cols*cell;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});
   if(!ctx)throw Error('canvas unavailable');
   const fonts=[];
   let done=0,start=performance.now();
   const total=sets[0].size+sets[1].size;
   for(const [weight,set] of sets.entries()){
-    ctx.font=(weight?700:400)+' '+em+'px system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif';
+    ctx.font=(weight?700:400)+' '+em+'px "Pretendard Variable", "Pretendard", system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", sans-serif';
     const glyphs=Array.from(set.values());
-    for(let i=0;i<glyphs.length;i+=batch){
-      const group=glyphs.slice(i,i+batch);
+    for(let i=0;i<glyphs.length;i+=step){
+      check(signal);
+      const group=glyphs.slice(i,i+step);
       ctx.clearRect(0,0,canvas.width,canvas.height);
       group.forEach((g,j)=>{
         g.width=Math.min(cell-inset,Math.round(ctx.measureText(g.char).width));
         ctx.fillText(g.char,j%cols*cell+inset,Math.floor(j/cols)*cell+baseline,cell-inset);
       });
-      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      group.forEach((g,j)=>g.stream=pdf.stream(stencil(pixels,j,g.width)));
+      const pixels=ctx.getImageData(0,0,canvas.width,Math.ceil(group.length/cols)*cell).data;
+      group.forEach((g,j)=>g.stream=pdf.stream(stencil(pixels,j,g.width,mask)));
       done+=group.length;
-      if(performance.now()-start>10){
+      if(performance.now()-start>8){
         onProgress(done/total);
         await pause();start=performance.now();
       }
@@ -168,6 +274,7 @@ function wrap(text,glyphs,limit){
 }
 
 function line(text,x,y,size,color,set,alignRight=false){
+  if(!text)return '';
   let encoded='',font='',width=0;
   for(const char of text){
     const g=set.get(char);
@@ -176,7 +283,7 @@ function line(text,x,y,size,color,set,alignRight=false){
     width+=g.width;
   }
   const start=alignRight?x-width*size/em:x;
-  return 'BT '+color+' rg '+start.toFixed(2)+' '+(height-y).toFixed(2)+' Td '+encoded+'> Tj ET\n';
+  return 'BT '+color+' rg '+start.toFixed(2)+' '+(height-y).toFixed(2)+' Td '+(-0.03*size).toFixed(4)+' Tc '+encoded+'> Tj ET\n';
 }
 function rule(y,a=left,b=right,color=hairline,width=0.6){
   return color+' RG '+width+' w '+a+' '+(height-y)+' m '+b+' '+(height-y)+' l S\n';
@@ -185,129 +292,162 @@ function rect(x,y,w,h,color){
   return color+' rg '+x+' '+(height-y-h)+' '+w+' '+h+' re f\n';
 }
 
-// A low-ink landscape drawn in PDF coordinates. No image fetch or full-page
-// bitmap is required, including in the main-thread fallback.
-function landscape(y){
-  return 'q 1 0 0 1 '+(right-177)+' '+(height-y)+' cm\n'+
-    '0.76 0.36 0.24 rg 143 43 m 143 50.18 137.18 56 130 56 c '+
-    '122.82 56 117 50.18 117 43 c 117 35.82 122.82 30 130 30 c '+
-    '137.18 30 143 35.82 143 43 c f\n'+
-    '0.87 0.86 0.81 rg 0 0 m 28 8 37 21 50 20 c 60 19 76 39 85 39 c '+
-    '93 37 94 31 110 29 c 132 26 149 8 177 3 c 177 0 l f\n'+
-    '0.76 0.77 0.72 rg 36 0 m 60 4 87 19 104 20 c 119 22 136 38 145 36 c '+
-    '152 36 164 29 177 25 c 177 0 l f\n'+
-    '0.58 0.62 0.59 rg 84 0 m 105 4 107 10 131 12 c 152 15 168 25 177 23 c 177 0 l f\n'+
-    '0.35 0.41 0.39 rg 123 0 m 139 3 164 7 177 14 c 177 0 l f Q\n';
-}
-
 const points=(text,set,size)=>{
   let units=0;
   for(const c of text)units+=set.get(c).width;
   return units*size/em;
 };
 
-// Combine short facts into a single row when every value fits. The text
-// stream stays in document order, including each daily score's explanation.
-function layout(blocks,sets){
+const monthHeading=/^(1[0-2]|[1-9])월 · /;
+const monthStyles={
+  chapter:[19,27,0,ink,true],subtitle:[11.5,16,10,brand,true],
+  body:[10.8,17.2,4,ink,false],item:[10.6,16,1,ink,false],
+  basis:[10.4,15,10,brand,true],note:[9.8,14.8,2.6,muted,false]
+};
+function layout(blocks,sets,annual,illustrated){
+  const [regular,bold]=sets;
   const runs=[];
-  for(let i=0;i<blocks.length;i++){
-    let {style,text}=blocks[i];
-    let kicker='';
-    if(i===0 && style==='label' && blocks[1]?.style==='title'){
-      kicker=text;
-      ({style,text}=blocks[++i]);
+  const fixed=(style,h,gap,draw,extra={})=>runs.push({style,h,gap,draw,...extra});
+  const mono=(s,x,y,size,inkColor=ink)=>line(s,x,y,size,inkColor,regular);
+  const strong=(s,x,y,size,inkColor=ink)=>line(s,x,y,size,inkColor,bold);
+  const spread=(s,size,width=measure)=>wrap(s,regular,width*em/size);
+  const lead=blocks[0]?.style==='label'&&blocks[1]?.style==='title'?blocks[0].text:'';
+  const firstTitle=lead?1:0;
+  let i=0,monthly=false;
+  if(blocks[firstTitle]?.style==='title'){
+    const title=blocks[firstTitle].text;
+    i=firstTitle+1;
+    const size=annual?30:26;
+    const tagWidth=points(lead,regular,10.5);
+    const inline=lead && points(title,bold,size)+tagWidth+24<=measure;
+    const labels=inline?[]:spread(lead,10.5);
+    const titles=wrap(title,bold,measure*em/size);
+    const textH=labels.length*17+titles.length*(size+7);
+    const h=textH+(illustrated?201:17);
+    fixed('title',h,0,y=>{
+      let out='';
+      for(const l of labels){out+=mono(l,left,y+11,10.5,muted);y+=17;}
+      if(inline)out+=line(lead,right,y+size-2,10.5,muted,regular,true);
+      for(const l of titles){out+=strong(l,left,y+size,size);y+=size+7;}
+      if(illustrated){
+        const artH=measure*784/1760;
+        out+='q '+left+' '+(height-y-201)+' '+measure+' 182 re W n '+
+          measure+' 0 0 '+artH+' '+left+' '+(height-y-201-(artH-182)*0.61)+' cm /Moon Do Q\n';
+      }else out+=rule(y+14);
+      return out;
+    });
+  }
+  for(;i<blocks.length;i++){
+    const {style,text}=blocks[i],prev=blocks[i-1],next=blocks[i+1];
+    // The year at a glance occupies one page. Keep the source order, including
+    // the reason for picking each month, for selection and assistive readers.
+    if(annual && i===2 && style==='label'){
+      fixed(style,15,28,y=>strong(text,left,y+11,11,accent),{heading:true});
+      continue;
     }
-    // Treat a category above a chapter title as a kicker, not a second divider.
-    const section=style==='chapter' && blocks[i+1]?.style==='chapter';
-    const [size,leading,gap,color,bold]=styles[section?'label':style];
-    const set=sets[Number(bold)];
-    if(style==='title'){
-      const titleWidth=measure-36;
-      const lines=wrap(text,set,titleWidth*em/size);
-      const labels=kicker?wrap(kicker,set,(titleWidth-160)*em/styles.label[0]):[];
-      const art=lines.every(s=>points(s,set,size)<=titleWidth-160);
-      const h=31+lines.length*leading+labels.length*16+(art?6:0);
-      runs.push({style,h,gap:0,draw:y=>{
-        let s=rect(left,y,measure,h,paper)+(art?landscape(y+h):'');
-        let baseline=y+15+(art?3:0);
-        for(const label of labels){
-          s+=line(label,left+17,baseline+10,10,accent,set);
-          baseline+=16;
-        }
-        for(const t of lines){
-          s+=line(t,left+17,baseline+size,size,color,set);
-          baseline+=leading;
-        }
-        return s;
-      }});
+    if(annual && i===3 && style==='chapter'){
+      const lines=wrap(text,bold,measure*em/22);
+      fixed(style,lines.length*28,6,y=>lines.map((t,j)=>strong(t,left,y+22+j*28,22)).join(''),{text,heading:true});
+      continue;
+    }
+    if(annual && i===5 && blocks.slice(i,i+3).every(b=>b.style==='fact')){
+      const facts=blocks.slice(i,i+3).map(b=>b.text.match(/^(.+) (\S+)$/));
+      if(facts.every(Boolean)){
+        fixed(style,58,23,y=>rule(y)+facts.map(([,label,value],j)=>{
+          const x=left+j*measure/3;
+          return mono(label,x,y+22,10,muted)+strong(value,x,y+46,16);
+        }).join(''));
+        i+=2;continue;
+      }
+    }
+    if(annual && i===8 && style==='fact' && next?.style==='fact'){
+      const focus=[text,next.text].map(s=>s.match(/^(\d+월) (.+? 달) (.+)$/));
+      if(focus.every(Boolean)){
+        const w=measure/2;
+        const lines=focus.map(f=>spread(f[3],10.8,w-67));
+        const h=46+Math.max(...lines.map(l=>l.length))*16;
+        fixed(style,h,15,y=>rule(y)+focus.map(([,month,label],j)=>{
+          const x=left+j*w;
+          return strong(month,x,y+33,19,accent)+strong(label,x+49,y+28,12.5)+
+            lines[j].map((l,k)=>mono(l,x+49,y+47+16*k,10.8,muted)).join('');
+        }).join(''));
+        i++;continue;
+      }
+    }
+    if(annual && i===10 && style==='basis'){
+      fixed(style,29,10,y=>rule(y)+strong(text,left,y+26,11.5),{heading:true});
       continue;
     }
     if(style==='fact'){
-      const scores=blocks[i+1]?.style==='note' && blocks[i+2]?.style==='fact';
-      const step=scores?2:1,padding=scores?9:11;
+      const paired=next?.style==='note' && blocks[i+2]?.style==='fact';
+      const step=paired?2:1;
       const row=[];
       let widest=0;
-      for(let j=i;j<blocks.length&&row.length<(scores?6:5);j+=step){
-        const a=blocks[j],b=scores?blocks[j+1]:null;
-        if(a.style!=='fact' || (scores && b?.style!=='note'))break;
-        widest=Math.max(widest,points(a.text,set,size),b?points(b.text,set,styles.note[0]):0);
-        if((widest+padding*2)*(row.length+1)>measure)break;
+      for(let j=i;j<blocks.length&&row.length<(paired?6:5);j+=step){
+        const a=blocks[j],b=paired?blocks[j+1]:null;
+        if(a.style!=='fact'||(paired && b?.style!=='note'))break;
+        widest=Math.max(widest,points(a.text,bold,11.2),b?points(b.text,regular,10):0);
+        if((widest+19)*(row.length+1)>measure)break;
         row.push([a.text,b?.text]);
       }
       if(row.length){
-        // Balance the six-indicator summary across two rows on wider fonts.
-        if(scores && row.length>3 && blocks[i+step*row.length]?.style==='fact')row.length=3;
-        const h=scores?47:29, width=measure/row.length;
-        runs.push({style,h,gap:5,draw:y=>{
-          let s=rect(left,y,measure,h,'0.966 0.961 0.942');
-          row.forEach(([a,b],j)=>{
-            const x=left+j*width;
-            if(j)s+=rect(x,y+7,0.55,h-14,hairline);
-            s+=line(a,x+padding,y+18,size,color,set);
-            if(b)s+=line(b,x+padding,y+34,styles.note[0],muted,set);
-          });
-          return s;
-        }});
-        i+=row.length*step-1;
-        continue;
+        if(paired && row.length>3 && blocks[i+step*row.length]?.style==='fact')row.length=3;
+        const h=paired?45:27,w=measure/row.length;
+        fixed(style,h,9,y=>rule(y)+row.map(([a,b],j)=>{
+          const x=left+j*w;
+          return strong(a,x,y+19,11.2,brand)+(b?mono(b,x,y+35,10,muted):'');
+        }).join(''));
+        i+=row.length*step-1;continue;
       }
     }
-    // The daily lucky color and two suggestions arrive as three label/value
-    // pairs. Typeset them in compact rows without changing copied text.
-    if(style==='subtitle' && blocks[i+1]?.style==='subtitle' &&
-       points(text,set,size)<=105 && points(blocks[i+1].text,set,size)<=measure-135){
-      const value=blocks[++i].text;
-      runs.push({style,h:23,gap:3,draw:y=>
-        rule(y)+line(text,left,y+16,10,accent,set)+line(value,left+130,y+16,10.7,brand,set)});
-      continue;
+    if(style==='subtitle' && next?.style==='subtitle' &&
+       points(text,bold,11)<=108 && points(next.text,bold,11.2)<=measure-135){
+      fixed(style,21,4,y=>strong(text,left,y+15,10.5,muted)+strong(next.text,left+121,y+15,11.2));
+      i++;continue;
     }
-    const indent=style==='item'?13:0;
+    const newMonth=annual && style==='chapter' && monthHeading.test(text);
+    if(newMonth)monthly=true;
+    if(monthly && style==='basis' && text==='해석 범위와 참고 사항'){
+      monthly=false;
+      // The final spread is also an index. Destinations are filled in after pagination.
+      fixed('index',355,0,()=>'',{pageBreak:true,text:'차례'});
+    }
+    const section=style==='chapter' && next?.style==='chapter';
+    const hasLabel=style==='chapter' && ['chapter','label'].includes(prev?.style);
+    const chapter=style==='chapter'&&!section&&!hasLabel;
+    const [size,leading,gap,color,heavy]=monthly&&monthStyles[style]||styles[section?'label':style];
+    const set=sets[Number(heavy)],indent=style==='item'?12:0;
     const lines=wrap(text,set,(measure-indent)*em/size);
     if(!lines.length)continue;
-    const hasLabel=style==='chapter' && ['chapter','label'].includes(blocks[i-1]?.style);
-    const chapter=style==='chapter' && !section && !hasLabel,basis=style==='basis'||section;
-    const before=chapter?8:0;
-    const decorated=chapter || basis;
+    const before=chapter&&!newMonth?14:0;
     const h=before+lines.length*leading;
-    runs.push({style,text,h,gap:hasLabel?4:gap,leading,before,lines,heading:bold,
+    runs.push({style,text,h,gap:hasLabel?4:section?22:gap,leading,before,lines,heading:heavy,
+      pageBreak:newMonth||(annual && i===12),newMonth,
       draw:(y,first,last)=>{
-        let s='';
-        if(first===0 && decorated){
-          if(chapter)s+=rule(y)+rule(y,left,left+23,accent,1.3);
-          else{
-            const end=left+points(lines[0],set,size)+11;
-            if(end<right-20)s+=rule(y+size*0.65,end,right);
-          }
+        let out='';
+        if(first===0){
+          if(chapter && y>top)out+=rule(y);
+          y+=before;
+          if(indent)out+=mono('•',left,y+size,10,accent);
         }
-        if(first===0)y+=before;
-        if(indent&&first===0)s+=line('•',left+1,y+size,size,accent,set);
         for(let j=first;j<last;j++){
-          s+=line(lines[j],left+indent,y+size,size,color,set);
+          out+=line(lines[j],left+indent,y+size,size,color,set);
           y+=leading;
         }
-        return s;
+        return out;
       }
     });
+  }
+  // Give each month its own page. Adjust only inter-paragraph whitespace.
+  // If a longer reading still needs two pages, preserve it in full.
+  for(let j=0;j<runs.length;j++){
+    if(!runs[j].newMonth)continue;
+    let h=0,gaps=0,end=j;
+    while(end<runs.length && (end===j||!runs[end].pageBreak)){
+      h+=runs[end].h;gaps+=runs[end++].gap;
+    }
+    const factor=Math.max(0.55,Math.min(1.26,(bottom-top-h-6)/Math.max(1,gaps)));
+    for(let k=j;k<end;k++)runs[k].gap*=factor;
   }
   return runs;
 }
@@ -342,7 +482,7 @@ function paginate(runs,spacing=1,shorten=-1){
   const limit=()=>plan.length===shorten?bottom-152:bottom;
   function next(){plan.push([]);y=top;}
   for(const [i,r] of runs.entries()){
-    if(y>top && y+r.gap*spacing+minimum(runs,i)>limit())next();
+    if(y>top && (r.pageBreak || y+r.gap*spacing+minimum(runs,i)>limit()))next();
     if(y>top)y+=r.gap*spacing;
     if(!r.lines){plan.at(-1).push({r,y,first:0});y+=r.h;continue;}
     let first=0;
@@ -367,17 +507,35 @@ function paginate(runs,spacing=1,shorten=-1){
   return plan;
 }
 
-export async function reportPDF({title,blocks},onProgress=()=>{}){
+export async function reportPDF({title,blocks,assets},onProgress=()=>{},signal){
+  check(signal);
+  const annual=title==='2027년 신년운세';
+  const [bytes,image]=assets||await printAssets(annual);
+  const pack=readPack(bytes),objects=[];
   const pdf=pdfWriter(),sets=[new Map(),new Map()];
   function collect(text,bold=false){
     const set=sets[Number(bold)];
     for(const char of text)if(!set.has(char))set.set(char,{char});
   }
-  collect('정월재 ',true); collect(title+' jungwoljae.com 0123456789 / • JEONGWOLJAE');
-  for(const b of blocks)collect(b.text,styles[b.style][4]);
-  const fonts=await embedFont(pdf,sets,onProgress);
-  const pages=[],entries=[],runs=layout(blocks,sets);
-  // Short date readings use subheadings rather than chapters.
+  collect('정월재 차례 ',true);collect(title+' jungwoljae.com 0123456789 / • 차례');
+  for(const b of blocks){
+    collect(b.text,styles[b.style][4]);
+    if(b.style==='fact'||b.style==='label'||(annual&&b.style==='chapter'))collect(b.text,!styles[b.style][4]);
+  }
+  const {fonts,fallback}=pack?addVectors(pdf,pack,sets):{fonts:[],fallback:sets};
+  if(fallback.some(set=>set.size)){
+    fonts.push(...await embedFont(pdf,fallback,onProgress,signal));
+  }
+  // Tc is exact -3% tracking. Apply the same advance during line breaking,
+  // alignment and measurement. Leave the font's own advance table unmodified.
+  for(const set of sets)for(const glyph of set.values())glyph.width-=em*0.03;
+  if(pack){
+    objects.push('/Seal '+pdf.stream(pack.seal,'/Type /XObject /Subtype /Form /BBox [0 0 252.79 246.06] /Resources << >> /Filter /FlateDecode'));
+  }
+  const art=annual&&image?.[0]===255&&image[1]===216;
+  if(art)objects.push('/Moon '+pdf.stream(image,'/Type /XObject /Subtype /Image /Width 1760 /Height 784 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode'));
+  check(signal);
+  const pages=[],entries=[],links=[],runs=layout(blocks,sets,annual,art);
   const bookmark=runs.some(r=>r.style==='chapter')?'chapter':'subtitle';
   let start=performance.now();
   for(const parts of paginate(runs)){
@@ -386,25 +544,49 @@ export async function reportPDF({title,blocks},onProgress=()=>{}){
       if(!first && r.style===bookmark && r.text && entries.at(-1)?.text!==r.text){
         entries.push({text:r.text,page:pages.length,y});
       }
+      if(r.style==='index')entries.push({text:r.text,y,page:pages.length});
       body+=r.draw(y,first,last);
-      if(performance.now()-start>12){await pause();start=performance.now();}
+      if(performance.now()-start>8){await pause();check(signal);start=performance.now();}
     }
     pages.push(body);
   }
-  const titleSize=Math.min(9,326/Math.max(1,points(title,sets[0],1)));
-  return pdf.finish(pages.map((body,i)=>pdf.stream(
-    line('정월재',left,43,12,brand,sets[1])+rect(left+40,35,5,5,accent)+
-    line('JEONGWOLJAE',left+52,42,8,muted,sets[0])+
-    line(title,right,43,titleSize,brand,sets[0],true)+rule(56)+body+
-    rule(790)+rule(790,left,left+measure*(i+1)/pages.length,brand,0.9)+
-    line('jungwoljae.com',left,808,8.5,muted,sets[0])+
-    line((i+1)+' / '+pages.length,right,808,9,brand,sets[0],true)
-  )),fonts,entries);
+  const titleSize=Math.min(9.6,330/Math.max(1,points(title,sets[0],1)));
+  const folio=n=>String(n).padStart(2,'0');
+  const directory=entries.find(e=>e.text==='차례');
+  if(directory){
+    const from=directory.page;
+    let index=line('차례',left,top+20,20,ink,sets[1]);
+    const topics=entries.filter(e=>e!==directory);
+    const rows=Math.ceil(topics.length/2),width=(measure-32)/2;
+    for(const [j,destination] of topics.entries()){
+      const x=left+Math.floor(j/rows)*(width+32),y=top+44+(j%rows)*27;
+      const size=Math.min(10.8,(width-25)/points(destination.text,sets[0],1));
+      index+=rule(y,x,x+width)+line(destination.text,x,y+17.5,size,ink,sets[0])+
+        line(folio(destination.page+1),x+width,y+17.5,10,accent,sets[0],true);
+      links.push({from,rect:[x,height-y-27,x+width,height-y],to:destination.page,y:destination.y});
+    }
+    pages[from]=index+pages[from];
+  }
+  return pdf.finish(pages.map((body,i)=>{
+    const scale=(i?20:27)/252.79;
+    const seal=pack?'q 0.329 0.227 0.227 rg '+scale+' 0 0 '+(-scale)+' '+left+' '+(height-43+scale*123.03)+' cm /Seal Do Q\n':'';
+    const logo=seal+line('정월재',left+(pack?(i?26:35):0),i?47:48,i?11.5:14.5,'0.329 0.227 0.227',sets[1]);
+    const running=i?line(title,right,47,titleSize,muted,sets[0],true)+rule(62):'';
+    let jump='';
+    if(directory && i!==directory.page){
+      jump=line('차례',right-54,806,9.4,brand,sets[1],true);
+      links.push({from:i,rect:[right-88,23,right-44,53],to:directory.page,y:0});
+    }
+    return pdf.stream(logo+running+body+rule(787)+jump+
+      line('jungwoljae.com',left,806,9,muted,sets[0])+
+      line(folio(i+1)+' / '+folio(pages.length),right,806,9.4,brand,sets[0],true));
+  }),fonts,entries,objects,links);
 }
 
 if(typeof WorkerGlobalScope!=='undefined' && globalThis instanceof WorkerGlobalScope){
   globalThis.onmessage=async({data})=>{
     try{
+      postMessage({progress:0});
       const file=await reportPDF(data,progress=>postMessage({progress}));
       postMessage({file});
     }catch{postMessage({error:true});}

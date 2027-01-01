@@ -1,4 +1,4 @@
-import {indexChapters} from './v2/reading-index.mjs?v=270101b';
+import {indexChapters} from './v2/reading-index.mjs?v=270101c';
 import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
 import {reportAsText,readReport} from './v2/report-download.mjs?v=270101b';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';

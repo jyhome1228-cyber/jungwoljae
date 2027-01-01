@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101c';
 import {dailyPayload} from './profile-input.mjs';
 import {seoulDate} from './calculation-rules.mjs?v=270101';
 const form=document.querySelector('[data-jw2-daily-form]');
@@ -9,7 +9,6 @@ if(form){
 
 
  const focusInputs=[...form.querySelectorAll('[name=focus]')];
- for(const item of focusInputs)item.addEventListener('change',()=>{if(focusInputs.filter(i=>i.checked).length>2){item.checked=false;message('관심 분야는 최대 두 개까지 선택할 수 있습니다.',true);}});
  const dateNode=document.querySelector('[data-jw2-date]');
  function showDate(){if(!dateNode)return;dateNode.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'full'}).format(new Date(seoulDate(mode==='tomorrow'?1:0)+'T12:00:00+09:00'));}
  showDate();window.addEventListener('pageshow',()=>{submit.disabled=false;showDate();});

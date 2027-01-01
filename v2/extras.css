@@ -22,3 +22,10 @@ body .talisman-modal-card{overscroll-behavior:contain}
  body .talisman-image-hero-copy>p:not(.eyebrow),body .talisman-image-hero .button{font-size:14px!important}
  body .talisman-main :is(.talisman-filter button,.talisman-card-actions button){font-size:13px!important}
 }
+
+/* The introduction, privacy and talisman pages also load their original styles. */
+html body :is(main,.talisman-modal) :is(h1,h2,h3,h4,p,a,blockquote,li,strong,span,button),
+html body .talisman-main .talisman-image-hero .talisman-image-hero-copy :is(h1,p,.eyebrow){
+  font-family:var(--jw2-sans)!important;
+  letter-spacing:-.03em!important;
+}

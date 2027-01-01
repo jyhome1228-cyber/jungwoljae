@@ -8,7 +8,8 @@
 .quick-note{margin-top:20px}
 .date-row{display:grid;grid-template-columns:28px 1fr auto;gap:12px;padding:18px 0;border-bottom:1px solid #e6e1da}
 .date-row:first-child{padding-top:0}
-.rank{font:600 21px/1.4 var(--jw2-serif);color:var(--jw2-accent)}
+.quick-result .quick-methodology-head>span{font-size:13px;font-weight:600;letter-spacing:-.03em}
+.rank{font:600 21px/1.4 var(--jw2-sans);color:var(--jw2-accent)}
 .date-row time{font-size:17px;font-weight:650}.date-row p{margin-top:4px}
 .score{color:#874c30;font-size:15px;font-weight:600}
 .number-set{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding-block:16px}

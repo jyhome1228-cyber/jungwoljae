@@ -1,7 +1,8 @@
+import {mountDateRange} from './v2/input-flow.mjs?v=270101c';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {branchRelations,seoulDate as seoulToday} from './v2/calculation-rules.mjs?v=270101';
 import {loadCalculator,calculateNatalInput,calculateDayRange} from './v2/daily-calculator.mjs?v=270101';
-import {mountBasicProfile} from './v2/basic-profile-controls.mjs?v=270101';
+import {mountBasicProfile} from './v2/basic-profile-controls.mjs?v=270101c';
 
 const tool=document.body.dataset.quickTool;
 const form=document.querySelector('[data-quick-form]');
@@ -99,6 +100,7 @@ function setDateDefaults(){
   }
 }
 setDateDefaults();
+mountDateRange(form);
 
 
 

@@ -1,5 +1,6 @@
-@font-face{font-family:"Wol Sans";src:url("./fonts/sans.woff2") format("woff2");font-weight:400 700;font-display:swap}
-@font-face{font-family:"Wol Serif";src:url("./fonts/serif.woff2") format("woff2");font-weight:600;font-display:swap}
+/* Local Pretendard variable subset. The supplementary face covers Hanja only. */
+@font-face{font-family:"Pretendard Variable";src:url("./fonts/sans.woff2?v=270101c") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Wol Hanja";src:url("./fonts/hanja.woff2?v=270101c") format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF}
 :root {
   color-scheme:light;
   --jw2-paper:#FCFBF8;
@@ -12,8 +13,8 @@
   --jw2-positive:#526A58;
   --jw2-warning:#963F36;
   --jw2-focus:#70513D;
-  --jw2-sans:"Wol Sans","Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
-  --jw2-serif:"Wol Serif","Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","Batang",serif;
+  --jw2-sans:"Pretendard Variable","Wol Hanja","Pretendard",-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;
+  --jw2-serif:var(--jw2-sans);
   --jw2-shell:1184px;
   --jw2-reading:720px;
   --jw2-form:680px;
@@ -33,12 +34,15 @@ body{margin:0;color:var(--jw2-ink);background:var(--jw2-paper);font:400 16px/1.7
 [hidden]{display:none!important}
 img,svg{max-width:100%;height:auto;vertical-align:middle}
 a{color:inherit;text-decoration:none}
-button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+/* An inherited letter-spacing is computed in px. Resolve it against each text size. */
+body,body *{letter-spacing:-.03em}
+body :is(input,textarea)::placeholder{letter-spacing:-.03em}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed;opacity:.55}
 :focus-visible{outline:2px solid var(--jw2-focus);outline-offset:4px}
 h1,h2,h3,p,figure{margin:0}
-h1,h2{font-family:var(--jw2-serif);font-weight:600;line-height:1.35;letter-spacing:-.035em}
+h1,h2{font-family:var(--jw2-sans);font-weight:700;line-height:1.35;text-wrap:balance}
 h1{font-size:32px}
 h2{font-size:24px}
 h3{font-size:18px;line-height:1.5;font-weight:650}
@@ -85,10 +89,11 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
 .jw2-header,.jw2-footer{font:500 15px/1.5 var(--jw2-sans);color:var(--jw2-ink);letter-spacing:-.03em}
 .jw2-header{position:sticky;inset-block-start:0;z-index:80;background:var(--jw2-paper);border-bottom:1px solid #e9e4db}
 .jw2-header-inner{position:relative;height:71px;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.jw2-brand,.jw4-footer-brand{display:flex;align-items:center;gap:10px;letter-spacing:.045em;white-space:nowrap;color:var(--jw2-brand);font:600 23px/1.3 var(--jw2-serif)}
-.jw2-brand img{width:36px;height:36px}
+.jw2-brand,.jw4-footer-brand{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#543a3a;font:700 22px/1.3 var(--jw2-sans)}
+.jw2-brand img,.jw4-footer-brand img{display:block;object-fit:contain;flex:none;width:36px;height:auto}
 .jw2-nav,.jw-menu summary,.jw2-header nav a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
 .jw2-nav{gap:clamp(20px,3vw,48px);font-size:16px}
+.jw2-header nav a[aria-current]{font-weight:650}
 .jw2-header a:is(:hover,[aria-current]),.jw-menu[open] summary,.jw-menu summary:hover,.jw4-footer-links a:hover{color:var(--jw2-accent)}
 .jw-menu summary{list-style:none;gap:10px;justify-content:flex-end;min-width:44px;cursor:pointer;font-size:15px}
 .jw-menu summary::-webkit-details-marker{display:none}
@@ -106,14 +111,14 @@ p+p{margin-top:var(--jw2-paragraph-gap)}
 .jw4-footer-links{display:flex;align-items:center;gap:24px;font-size:14px}
 .jw4-footer-links a{min-height:44px;display:flex;align-items:center}
 .jw4-footer-bottom{display:flex;justify-content:space-between;gap:10px;grid-column:1/-1;color:var(--jw2-muted);font-size:13px;border-top:1px solid #e2dcd3;padding-top:20px;line-height:1.7}
-.jw4-footer-bottom span{letter-spacing:.04em;font-size:12px}
+.jw4-footer-bottom span{font-size:12px}
 @media(max-width:880px){.jw2-nav a:nth-child(n+4){display:none}}
 @media(max-width:700px){
  :root{--jw2-gutter:20px;--jw2-section:36px;--jw2-form-gap:18px;--jw2-paragraph-gap:14px}
  html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
  h1{font-size:26px}h2{font-size:21px}
  .jw2-header-inner{height:59px;gap:12px}
- .jw2-brand{font-size:19px;gap:7px}.jw2-brand img{width:29px;height:29px}
+ .jw2-brand{font-size:19px;gap:7px}.jw2-brand img{width:30px}
  .jw2-nav{font-size:14px;margin-left:auto;gap:18px}.jw-menu summary span{display:none}
  .jw-menu nav{padding:10px 16px 16px;column-gap:14px}.jw-menu nav a{font-size:14px}
  .jw2-footer .jw2-shell{grid-template-columns:1fr;gap:10px}.jw4-footer-links{gap:18px;font-size:13px;flex-wrap:wrap}

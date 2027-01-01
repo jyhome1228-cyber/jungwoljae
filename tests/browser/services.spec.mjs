@@ -373,7 +373,11 @@ test('eight-digit entry, consent, public link and local PDF & TXT downloads',asy
    expect(download.suggestedFilename()).toBe('정월재_2027년_신년운세.'+ext);
    const {readFile}=await import('node:fs/promises');
    const bytes=await readFile(await download.path());
-   if(ext==='pdf')expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
+   if(ext==='pdf'){
+     expect(bytes.subarray(0,5).toString()).toBe('%PDF-');
+     const pdf=bytes.toString('latin1');
+     for(const marker of ['/Seal Do','/Moon Do','/WolSans-Regular','/WolSans-DemiBold','/Subtype /Link','/Outlines','-0.9000 Tc'])expect(pdf.includes(marker),marker).toBe(true);
+   }
    else for(let month=1;month<=12;month++)expect(bytes.toString()).toContain(month+'월 생활 점검');
    await expect(page.locator('#annual-month-11')).toBeVisible();
   }
@@ -478,5 +482,116 @@ test('date comparisons expose a reproducible component total',async({page})=>{
   return [[...line.matchAll(/([+-]?\d+)점/g)].reduce((sum,hit)=>sum+Number(hit[1]),0),Number(row.querySelector('.score').textContent.match(/\d+/)[0])];
  }));
  for(const [total,score] of values)expect(total).toBe(score);
+ await width(page);
+});
+
+test('home switches Seoul dates and links twenty questions to safe presets',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-31T15:10:00Z'));
+ await page.goto('/');
+ const date=page.locator('[data-date]'),lunar=page.locator('[data-lunar]'),link=page.locator('[data-day-link]');
+ await expect(date).toHaveAttribute('datetime','2027-01-01');
+ await expect(lunar).toContainText('음력');
+ const today=await lunar.textContent();
+ await page.locator('[data-day="1"]').click();
+ await expect(date).toHaveAttribute('datetime','2027-01-02');
+ await expect(lunar).toContainText('음력');
+ await expect(lunar).not.toHaveText(today);
+ await expect(link).toHaveAttribute('href','./tomorrow.html');
+ await page.locator('[data-day="0"]').click();
+ await expect(link).toHaveAttribute('href','./fortune.html');
+ await expect(lunar).toHaveText(today);
+ const open=page.locator('[data-open-finder]'),dialog=page.locator('#fortune-finder');
+ await open.click();
+ const tabs=dialog.locator('.jw-finder-tabs button'),links=dialog.locator('.jw-scenarios a');
+ await expect(tabs).toHaveCount(4);
+ const paths=new Set();
+ for(const tab of await tabs.all()){
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-pressed','true');
+  await expect(links).toHaveCount(5);
+  for(const path of await links.evaluateAll(anchors=>anchors.map(a=>a.getAttribute('href')))){
+   expect(path).toMatch(/^\.\/[a-z-]+\.html(?:#topic-[a-z-]+)?$/);
+   paths.add(path);
+  }
+  await width(page);
+ }
+ expect(paths.size).toBe(20);
+ await page.keyboard.press('Escape');
+ await expect(dialog).toBeHidden();
+ await open.click();
+ await tabs.first().click();
+ await dialog.locator('a[href$="#topic-job"]').click();
+ await expect(page).toHaveURL(/\/guide\.html$/);
+ const form=page.locator('main form');
+ await expect(form.locator('[name=domain]')).toHaveValue('work');
+ await expect(form.locator('[name=situation]')).toHaveValue('change');
+ await expect(form.locator('[name=year]')).toHaveValue('');
+ await expect(form.locator('[name=consent]')).not.toBeChecked();
+ await page.goto('/important-day.html#topic-interview');
+ await expect(form.locator('#quick-purpose')).toHaveValue('interview');
+ await page.goto('/work-money.html#topic-business');
+ await expect(form.locator('[name=focus]:checked')).toHaveCount(1);
+ await expect(form.locator('[name=focus][value=business]')).toBeChecked();
+ await page.goto('/guide.html#topic-unknown');
+ await expect(form.locator('[name=domain]')).toHaveValue('');
+ await expect(form.locator('[name=situation]')).toBeDisabled();
+});
+
+test('entry errors follow the first missing field and clear on correction',async({page})=>{
+ await page.goto('/annual.html');
+ const form=page.locator('main form'),submit=form.locator('[type=submit]');
+ const consent=form.locator('[name=consent]'),minute=form.locator('[data-birth-minute]');
+ await profile(form);
+ await form.locator('[name=birthTimeUnknown]').uncheck();
+ await form.locator('[data-birth-hour]').selectOption('09');
+ await submit.click();
+ await expect(minute).toBeFocused();
+ await expect(minute).toHaveAttribute('aria-invalid','true');
+ await expect(minute).toHaveAttribute('aria-describedby',/jw-entry-error/);
+ await expect(form.locator('#jw-entry-error')).toContainText('분');
+ await minute.selectOption('30');
+ await expect(form.locator('#jw-entry-error')).toHaveCount(0);
+ await expect(minute).not.toHaveAttribute('aria-invalid','true');
+ await submit.click();
+ await expect(consent).toBeFocused();
+ await expect(form.locator('#jw-entry-error')).toContainText('동의');
+ await expect(form.locator('[name=day]')).toHaveValue('29');
+ await expect(minute).toHaveValue('30');
+ await consent.check();
+ await expect(form.locator('#jw-entry-error')).toHaveCount(0);
+ await expect(page).toHaveURL(/\/annual\.html$/);
+});
+
+test('monthly bookmark restores the selected month and fallback share only copies the form URL',async({page})=>{
+ await page.goto('/annual.html');
+ const form=page.locator('main form');
+ await profile(form);
+ await form.locator('[name=consent]').check();
+ await form.locator('[type=submit]').click();
+ await expect(page.locator('main')).toHaveAttribute('data-final-state','ready',{timeout:25000});
+ const menu=page.locator('.jw-chapter-index select'),mark=page.locator('.jw-reader-mark');
+ await menu.selectOption({label:'월별 운세'});
+ await page.locator('#annual-tab-10').click();
+ await mark.click();
+ await expect(mark).toHaveAttribute('aria-pressed','true');
+ const bookmark=menu.locator('optgroup[label="내 갈피"] option');
+ await expect(bookmark).toHaveCount(1);
+ await expect(bookmark).toContainText('10월');
+ await page.locator('#annual-tab-4').click();
+ await expect(mark).toHaveAttribute('aria-pressed','false');
+ await expect(page.locator('#annual-month-10')).toBeHidden();
+ await menu.selectOption(await bookmark.getAttribute('value'));
+ await expect(page.locator('#annual-month-10')).toBeVisible();
+ await expect(mark).toHaveAttribute('aria-pressed','true');
+ await page.evaluate(()=>{
+  Object.defineProperty(navigator,'share',{value:undefined,configurable:true});
+  Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.qaClip=text;}},configurable:true});
+ });
+ await page.locator('[data-share]').click();
+ expect(await page.evaluate(()=>window.qaClip)).toBe('https://jungwoljae.com/annual.html');
+ await page.locator('[data-copy]').click();
+ const text=await page.evaluate(()=>window.qaClip);
+ expect(text).toContain('10월 생활 점검');
+ expect(text).not.toMatch(/내 갈피|갈피 표시|저장·공유|맨 위로/);
  await width(page);
 });

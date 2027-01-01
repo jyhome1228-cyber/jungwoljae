@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101c';
 const form=document.querySelector('[data-pair-form]'),status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');
 const fields=[...form.querySelectorAll('[data-person]')];
 const [a,b]=fields.map(root=>mountBasicProfile(n=>root.querySelector('[data-field="'+n+'"]'),root));

@@ -1,6 +1,6 @@
 import {personalPanel} from './personal-reading.mjs?v=270101b';
-import {readingIndex} from './reading-index.mjs?v=270101b';
-import {addReportHeading} from './report-actions.mjs?v=270101b';
+import {readingIndex} from './reading-index.mjs?v=270101c';
+import {addReportHeading} from './report-actions.mjs?v=270101c';
 // Shared V4 report presentation. Existing authored paragraphs remain untouched.
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function reportFacts(items){
@@ -24,7 +24,11 @@ export function upgradeReport(fragment,{title,summary,facts=[],name='',kind,prof
    section.id='jw4-chapter-'+(i+1);
    section.classList.add('jw4-service-card');
   }
-  const choices=sections.map(section=>[section,section.querySelector('h2')?.textContent]);
+  const choices=sections.flatMap(section=>{
+   const articles=[...section.querySelectorAll(':scope > .jw2-work-detail')];
+   if(articles.length)return articles.map(detail=>[detail,detail.querySelector('h3')?.textContent]);
+   return [[section,section.querySelector('h2')?.textContent]];
+  });
   if(fragment.querySelector('.annual-topics')){
    choices.splice(0,1,...Array.from(fragment.querySelectorAll('.annual-chapter'),d=>[d,d.querySelector('summary').textContent]));
   }

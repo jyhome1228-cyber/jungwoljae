@@ -1,6 +1,6 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101b';
+import {copyReport,printReport} from './report-actions.mjs?v=270101c';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101b';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101c';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101';
 import {generateAnnualReport,annualToText} from './annual-report.mjs?v=270101b';
@@ -229,7 +229,7 @@ function appendMonths(fragment,r){
 function render(r,data){
  const f=document.createDocumentFragment(),p=r.annual;
  const {day,step,focus}=digest(r);
- f.append(node('p','정월재 · 정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
+ f.append(node('p','정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
  appendTopics(f,r);
  const jump=appendMonths(f,r);
  const details=node('details','','jw2-result-details');

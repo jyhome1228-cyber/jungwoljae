@@ -1,4 +1,4 @@
-import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101';
+import {mountBasicProfile} from './basic-profile-controls.mjs?v=270101c';
 import {GUIDE_OPTIONS} from './guide-report.mjs';
 const form=document.querySelector('[data-jw2-guide]'),el=n=>form.elements.namedItem(n),status=form.querySelector('[role="status"]');
 const fill=(node,items,placeholder='선택')=>{node.replaceChildren(new Option(placeholder,''));for(const [v,t] of items)node.add(new Option(t,v));};
@@ -12,7 +12,6 @@ function updateChoices(){
 }
 
 el('domain').addEventListener('change',updateChoices);
-form.querySelector('[data-blockers]').addEventListener('change',e=>{if(form.querySelectorAll('[name=blocker]:checked').length>2){e.target.checked=false;status.textContent='걱정되는 조건은 최대 두 개를 선택할 수 있습니다.';}else status.textContent='';});
 
 
 const submit=form.querySelector('[type=submit]');

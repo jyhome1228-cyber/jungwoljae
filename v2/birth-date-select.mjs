@@ -24,11 +24,42 @@ export function mountBirthDate(el,root,{now=()=>new Date()}={}){
  entry.className='jw2-input';
  entry.inputMode='numeric';
  entry.autocomplete='off';
- entry.maxLength=10;
+ entry.maxLength=12;
  entry.placeholder='예) 19950314';
  entry.setAttribute('aria-label','생년월일 8자리');
  entry.hidden=true;
- row.after(entry);
+ const feedback=document.createElement('p');
+ feedback.className='jw-date-help';feedback.setAttribute('aria-live','polite');
+ row.after(entry,feedback);
+ function firstMissing(){
+  const missing=[year,month,day].find(e=>!e.value);
+  return missing&&row.hidden?entry:missing;
+ }
+ function message(){
+  if(!row.hidden){
+   if(!year.value)return '출생 연도를 선택해 주세요.';
+   if(!month.value)return '출생 월을 선택해 주세요.';
+   return '태어난 일을 선택해 주세요.';
+  }
+  const v=entry.value;
+  if(v.length!==8)return '생년월일을 숫자 8자리로 입력해 주세요.';
+  const [y,m,d]=[v.slice(0,4),v.slice(4,6),v.slice(6)].map(Number);
+  const today=seoulDate(0,now());
+  if(y<1900)return '출생 연도는 1900년부터 입력할 수 있습니다.';
+  if(m<1||m>12)return '출생 월은 01부터 12까지 입력해 주세요.';
+  const last=calendar.value==='lunar'?30:new Date(Date.UTC(y,m,0)).getUTCDate();
+  if(d<1||d>last)return (calendar.value==='lunar'?'음력은 ':y+'년 '+m+'월은 ')+'1일부터 '+last+'일까지 입력할 수 있습니다.';
+  if(y>Number(today.slice(0,4))||calendar.value==='solar'&&v>today.replaceAll('-',''))return '태어난 날짜는 오늘까지만 입력할 수 있습니다.';
+  return '태어난 날짜를 확인해 주세요.';
+ }
+ function preview(){
+  if(!row.hidden||entry.value.length!==8||firstMissing())feedback.textContent='';
+  else feedback.textContent=(calendar.value==='lunar'?(leap.checked?'음력 윤달':'음력'):'양력')+' · '+year.value+'년 '+Number(month.value)+'월 '+Number(day.value)+'일';
+ }
+ function reset(){
+  entry.value='';sync(['','','']);feedback.textContent='';
+ }
+
  // Reuse options whenever their bounds did not change. Filling the year list once
  // also keeps the selection stable when a native picker is open on a phone.
  function fill(node,items,label,suffix,value){
@@ -50,6 +81,7 @@ export function mountBirthDate(el,root,{now=()=>new Date()}={}){
   if(entry.value!==v)entry.value=v;
   if(v.length===8)sync([v.slice(0,4),v.slice(4,6),v.slice(6)]);
   else if(year.value||month.value||day.value)sync(['','','']);
+  preview();
  }
  toggle.addEventListener('click',()=>{
   row.hidden=!row.hidden;
@@ -57,22 +89,27 @@ export function mountBirthDate(el,root,{now=()=>new Date()}={}){
   toggle.textContent=row.hidden?'목록에서 선택':'숫자로 입력';
   if(row.hidden){entry.value=year.value+month.value+day.value;entry.focus();entry.select();}
   else year.focus();
+  preview();
  });
  entry.addEventListener('input',typed);
+ leap.addEventListener('change',preview);
  function apply(p){
   calendar.value=p.calendarType;
   sync(p.birthDate.split('-'));
   leap.checked=calendar.value==='lunar'&&p.isLeapMonth===true;
-  entry.value=p.birthDate.replaceAll('-','');
+  entry.value=p.birthDate.replaceAll('-','');preview();
  }
  for(const field of [year,month,calendar])field.addEventListener('change',()=>{
+  const hadDay=day.value;
   if(field===calendar){
    leap.checked=false;
    if(row.hidden){typed();sync();return;}
    day.value='';
   }
   sync();
+  feedback.textContent=hadDay&&!day.value?field===calendar?'달력 기준을 바꿨어요. 태어난 일을 다시 선택해 주세요.':'태어난 일을 다시 선택해 주세요.':'';
  });
+ day.addEventListener('change',preview);
  sync();
- return {sync,apply,firstMissing:()=>row.hidden?entry:[year,month,day].find(e=>!e.value)};
+ return {sync,apply,reset,firstMissing,message,active:()=>row.hidden?entry:day};
 }

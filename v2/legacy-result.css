@@ -4,7 +4,7 @@ body[data-jw3-report] :is(.result-container,.relationship-result-container){widt
 body[data-jw3-report] :is(.report-section,.relationship-report){padding:32px 0!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#302723!important}
 body[data-jw3-report] :is(.report-section,.relationship-report)+:is(.report-section,.relationship-report){border-top:1px solid #DCD2C7!important}
 body[data-jw3-report] :is(.result-hero,.relationship-hero){padding-top:0!important}
-body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:32px!important;line-height:1.4!important;color:#543A3A!important;letter-spacing:-.035em}
+body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:32px!important;line-height:1.4!important;color:#543A3A!important;letter-spacing:-.03em}
 body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:24px!important;line-height:1.45!important;color:#543A3A!important;margin:0 0 16px!important}
 body[data-jw3-report] :is(.result-main,.relationship-result-main) h3{font-size:18px!important;line-height:1.5!important;color:#543A3A!important}
 body[data-jw3-report] :is(.result-main,.relationship-result-main) p:not(.section-label):not(.relationship-label):not(.relationship-kicker){font-size:16px!important;line-height:1.85!important;color:#302723!important;word-break:keep-all;overflow-wrap:break-word;white-space:normal;text-align:left}
@@ -12,7 +12,7 @@ body[data-jw3-report] :is(.result-main,.relationship-result-main) p+p{margin-top
 body[data-jw3-report] :is(.section-label,.relationship-label,.relationship-kicker,.result-kicker){font-size:14px!important;line-height:1.5!important;color:#93613F!important}
 body[data-jw3-report] :is(.split-section,.relationship-split-section,.life-grid,.key-grid,.relationship-condition-grid,.relationship-guide-grid,.relationship-status-result,.element-cards){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
 body[data-jw3-report] :is(.insight-card,.relationship-insight,.life-card,.key-card,.element-card,.relationship-condition-card,.relationship-guide-card,.relationship-status-box,.relationship-core-card){padding:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;background:transparent!important;min-width:0}
-body[data-jw3-report] .relationship-core-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px}
+body[data-jw3-report] .relationship-core-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr))!important;gap:12px}
 body[data-jw3-report] .section-title-row{display:block!important;margin-bottom:20px!important}
 body[data-jw3-report] .section-title-row>p{max-width:none!important}
 body[data-jw3-report] .flow-chain{flex-wrap:wrap!important;gap:10px!important;border:0!important;padding:12px 0!important}
@@ -36,7 +36,7 @@ body[data-jw2-legacy] .quick-result .number-ball.is-key{background:#543A3A!impor
 /* V4-07 legacy visual parity */
 body[data-jw3-report] :is(.result-main,.relationship-result-main){background:#fff;padding:32px 0 48px}
 body[data-jw3-report] :is(.report-section,.relationship-report){padding:24px!important;margin:0 0 14px!important;border:1px solid #E8E2DA!important;border-radius:12px!important;background:#fff!important}
-body[data-jw3-report] :is(.result-main,.relationship-result-main) :is(h1,h2,h3){font-family:Pretendard, sans-serif!important;color:#302723!important}
+body[data-jw3-report] :is(.result-main,.relationship-result-main) :is(h1,h2,h3){font-family:var(--jw2-sans)!important;color:#302723!important}
 body[data-jw3-report] :is(.result-hero,.relationship-hero){padding:24px!important;background:#F7F4EF!important}
 body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:26px!important}
 body[data-jw3-report] :is(.result-main,.relationship-result-main) h2{font-size:21px!important}
@@ -44,7 +44,7 @@ body[data-jw3-report] :is(.bar-track){background:#EEE8E1!important;border-radius
 body[data-jw3-report] :is(.bar-fill){background:#80615A!important;border-radius:10px!important}
 body[data-jw2-legacy] .quick-result{padding:24px!important;border:1px solid #E8E2DA!important;border-radius:12px!important;background:#fff!important}
 body[data-jw2-legacy] .quick-result :is(.quick-card,.date-row,.quick-note){padding:16px!important;border:1px solid #E8E2DA!important;border-radius:8px!important;background:#F7F4EF!important}
-body[data-jw2-legacy] .quick-result :is(h2,h3){font-family:Pretendard,sans-serif!important}
+body[data-jw2-legacy] .quick-result :is(h2,h3){font-family:var(--jw2-sans)!important}
 @media screen and (max-width:600px){body[data-jw3-report] :is(.report-section,.relationship-report){padding:18px!important}body[data-jw3-report] :is(.result-hero,.relationship-hero) h1{font-size:22px!important}body[data-jw2-legacy] .quick-result{padding:16px!important}}
 @media print{body[data-jw3-report] :is(.report-section,.relationship-report){padding:4mm 0!important;border:0!important;border-bottom:1px solid #DCD2C7!important;border-radius:0!important;background:#fff!important;break-inside:auto}body[data-jw3-report] :is(.result-main,.relationship-result-main){padding:0}body[data-jw3-report] .no-print{display:none!important}}
 
@@ -115,3 +115,12 @@ body[data-jw3-report] [data-relationship-result] .relationship-core-card{backgro
  body[data-jw2-legacy] .quick-result .number-ball{width:36px;height:36px;font-size:15px}
 }
 @media screen and (max-width:360px){body[data-jw2-legacy] .quick-result .number-ball{width:32px;height:32px;font-size:14px}}
+
+/* The supplementary reports also include the site's older text rules. */
+body[data-jw3-report] main :is(p,span,strong,summary,button,a,h1,h2,h3){letter-spacing:-.03em!important}
+@media screen{
+ body[data-jw3-report] main :is(.report-section,.relationship-report) :is(h2,h3){font-weight:670}
+ body[data-jw3-report] main .relationship-core-grid .relationship-core-card>span{font-size:13px!important;font-weight:550;line-height:1.5!important;color:#795443;margin-bottom:4px}
+ body[data-jw3-report] main .relationship-core-card>strong{margin-bottom:6px;font-weight:650}
+ body[data-jw3-report] main :is(.relationship-core-grid,.element-cards,.relationship-condition-grid,.relationship-guide-grid)>article{border:0!important;border-radius:2px!important;background:#f8f6f1!important}
+}
