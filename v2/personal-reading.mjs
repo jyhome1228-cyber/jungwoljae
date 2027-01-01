@@ -128,8 +128,9 @@ export function personalReading(kind,profile,options={}){
   a.basis.push(reference+'의 천간 '+target[0]+'과 일간의 관계는 '+topic+'입니다. 이 관계에서 ‘'+cues[topic][0]+'’을 읽었습니다.');
   if(year){
    lines.push(yearly[topic],yearQuestions[a.hour||a.month||topic]);
-   a.basis=['태어난 날을 나타내는 두 글자는 ‘'+profile.natal.day+'’예요. 첫 글자 ‘'+a.stem+'’'+((a.stem.charCodeAt(0)-0xac00)%28?'과':'와')+' 올해의 첫 글자 ‘정’을 비교해 봤어요. 사주에서 두 글자의 관계는 ‘'+topic+'’입니다.'];
-   if(!a.hour)a.basis.push('태어난 시간을 몰라 시주는 뺐어요.');
+   a.basis=['태어난 날('+profile.natal.day+')과 올해(정미)의 첫 글자를 비교했어요. 사주에서 두 글자의 관계는 ‘'+topic+'’입니다.'];
+   if(a.hour)a.basis.push('위 질문은 태어난 시간을 나타내는 시주('+profile.natal.hour+')를 참고해 골랐어요.');
+   else a.basis.push(a.month?'태어난 시간을 몰라 시주를 빼고, 태어난 달을 참고해 질문을 골랐어요.':'태어난 시간과 달을 확인하기 어려워 시주와 월주는 뺐어요.');
   }
   else {
    const topicQuestion=cues[topic][2];
