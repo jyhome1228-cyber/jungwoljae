@@ -1,6 +1,6 @@
-import {personalPanel} from './personal-reading.mjs?v=270101b';
+import {personalPanel} from './personal-reading.mjs?v=270101k';
 import {readingIndex} from './reading-index.mjs?v=270101i';
-import {addReportHeading} from './report-actions.mjs?v=270101j';
+import {addReportHeading} from './report-actions.mjs?v=270101k';
 // Shared V4 report presentation. Existing authored paragraphs remain untouched.
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
 export function reportFacts(items){

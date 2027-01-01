@@ -233,3 +233,11 @@
   [data-annual-result] .annual-plan {margin-top:2mm}
   [data-annual-result] [data-report] .annual-month p+p {margin-top:1.5mm}
 }
+
+@media screen {
+  [data-annual-result] [data-report] .annual-focus-row strong,
+  [data-annual-result] [data-report] .jw4-fact strong,
+  [data-annual-result] [data-report] .jw4-service-hero h2 {text-wrap:balance}
+  [data-annual-result] [data-report] .annual-chapter>p,
+  [data-annual-result] [data-report] .annual-month>p {text-wrap:pretty}
+}

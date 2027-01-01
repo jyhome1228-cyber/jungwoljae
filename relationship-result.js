@@ -1,10 +1,10 @@
 import {indexChapters} from './v2/reading-index.mjs?v=270101i';
-import {personalPanel} from './v2/personal-reading.mjs?v=270101b';
+import {personalPanel} from './v2/personal-reading.mjs?v=270101k';
 import {reportAsText,readReport} from './v2/report-download.mjs?v=270101j';
 import {newAttempt,recordStage} from './v2/telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './v2/daily-calculator.mjs?v=270101h';
 import {branchRelations,tenGod,seoulDate} from './v2/calculation-rules.mjs?v=270101';
-import {annualPillar} from './v2/annual-report.mjs?v=270101h';
+import {annualPillar} from './v2/annual-report.mjs?v=270101k';
 
 const raw=sessionStorage.getItem('jungwoljae_relationship_input');
 if(!raw){location.href='./relationship.html';throw new Error('missing relationship input');}

@@ -56,4 +56,16 @@ for(const x of [...readings,...byMonth,uncertain]){
  }
  check(x.monthly[10].evidenceIds.includes('month-1.tenGod')&&x.monthly[11].evidenceIds.includes('month-2.tenGod'),'first and last themes are linked');
 }
+// Keep chart terminology available in evidence without asking the reader to
+// learn it just to understand a recommendation, for every day stem and branch.
+const technical=/(?:십성|일간과|월지와|지지의|연간 간지|육합|상극|월주|명리학|비견|겁재|식신|편재|정재|편관|정관|편인|정인)[은는이가과와의을를에 (]/u;
+for(let i=0;i<60;i++){
+ const x=sample({day:pillar(i),year:pillar(i+7),month:pillar(i+15),hour:pillar(i+27)},true);
+ for(const d of [x.annual,...x.monthly]){
+  const visible=[d.title,...d.overview,...d.workParagraphs,...d.moneyParagraphs,...d.relationshipParagraphs,d.planning||''];
+  check(!visible.some(s=>technical.test(s)),'plain language in '+d.id+' / '+i);
+  check(d.title.length<=22,'short heading in '+d.id+' / '+i);
+ }
+ check(new Set(x.monthly.map(m=>m.title)).size===12,'distinct monthly headings');
+}
 console.log({count,distinct:unique.size,min,max});

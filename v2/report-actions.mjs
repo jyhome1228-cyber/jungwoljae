@@ -1,5 +1,5 @@
 import {readReport,readReportInSlices,textFile,reportAsText} from './report-download.mjs?v=270101j';
-import {reportPDF,printAssets} from './report-pdf.mjs?v=270101j';
+import {reportPDF,printAssets} from './report-pdf.mjs?v=270101k';
 
 // Retain at most one completed PDF for this reading, in memory only.
 // Compare the exported content so toggling details or a month still hits the cache.
@@ -155,7 +155,7 @@ let idleWorker=null,workerExpiry;
 // back to the time-sliced main-thread renderer on older WebKit.
 const workerSupported=()=>typeof Worker==='function';
 function createWorker(){
-  return new Worker(new URL('./report-pdf.mjs?v=270101j',import.meta.url),{type:'module'});
+  return new Worker(new URL('./report-pdf.mjs?v=270101k',import.meta.url),{type:'module'});
 }
 function releaseWorker(){
   clearTimeout(workerExpiry);

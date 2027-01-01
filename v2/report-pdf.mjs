@@ -35,7 +35,7 @@ function fetchAsset(path){
   return cache.get(path);
 }
 export async function printAssets(annual){
-  return Promise.all([fetchAsset('./fonts/print.jwf?v=270101c'),
+  return Promise.all([fetchAsset('./fonts/print.jwf?v=270101k'),
     annual?fetchAsset('./images/print.jpg?v=270101c'):null]);
 }
 
@@ -363,7 +363,7 @@ async function layout(blocks,sets,annual,illustrated,signal){
       continue;
     }
     if(annual && i===5 && blocks.slice(i,i+3).every(b=>b.style==='fact')){
-      const facts=blocks.slice(i,i+3).map(b=>b.text.match(/^(.+) (\S+)$/));
+      const facts=blocks.slice(i,i+3).map(b=>b.text.match(/^(일|돈|연애|나의 일주|올해의 간지|올해의 십성) (.+)$/));
       if(facts.every(Boolean)){
         fixed(style,58,23,y=>rule(y)+facts.map(([,label,value],j)=>{
           const x=left+j*measure/3;
@@ -392,7 +392,7 @@ async function layout(blocks,sets,annual,illustrated,signal){
     }
     // The two short checklists form a single comparison, in reading
     // order. Keep the headings and all their bullets on the same sheet.
-    if((!annual||monthly) && style==='subtitle' && text==='추천 행동' && next?.style==='item'){
+    if(style==='subtitle' && text==='추천 행동' && next?.style==='item'){
       const gutter=24,w=(measure-gutter)/2;
       const size=monthly?10.6:10.9,step=monthly?16.4:17.8;
       let end=i+1;
@@ -600,7 +600,8 @@ async function layout(blocks,sets,annual,illustrated,signal){
     const before=chapter&&!newMonth?14:0;
     const h=before+lines.length*leading;
     runs.push({style,text,h,gap:hasLabel?4:section?22:gap,leading,before,lines,heading:heavy,
-      pageBreak:newMonth||(annual && i===12),newMonth,
+      // Give work and money a shared spread, then relationships and plans.
+      pageBreak:newMonth||(annual && (i===12 || (style==='chapter' && ['직업과 사업','연애와 인간관계'].includes(text)))),newMonth,
       draw:(y,first,last)=>{
         let out='';
         if(first===0){

@@ -1,23 +1,23 @@
-import {copyReport,printReport} from './report-actions.mjs?v=270101j';
+import {copyReport,printReport} from './report-actions.mjs?v=270101k';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101j';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101k';
 import {newAttempt,recordStage} from './telemetry.mjs';
 const root=document.querySelector('[data-annual-result]'),status=root.querySelector('[role=status]'),output=root.querySelector('[data-report]'),actions=root.querySelector('[data-actions]'),retry=root.querySelector('[data-retry]');
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
 let busy=false,attempt=null;
 const annualActions=[
- [['올해 가장 중요한 목표를 하나 정하고 분기마다 점검하세요.','현재 생활에서 유지할 것과 바꿀 것을 구분하세요.'],['운세만으로 중요한 결정을 내리는 일','여러 목표를 동시에 무리하게 추진하는 일']],
- [['업무의 완료 기준과 책임 범위를 먼저 정하세요.','새로운 제안은 일정과 수행 여력을 함께 확인하세요.'],['조건을 확인하지 않은 계약','준비 없이 기존 일정을 포기하는 행동']],
- [['매달 고정비와 실제 수입을 기록하세요.','큰 지출 전 예산과 대안을 비교하세요.'],['예상 수입을 확정된 돈처럼 사용하는 일','운세에 의존한 투자나 대출 결정']],
- [['중요한 약속과 기대를 말로 확인하세요.','상대의 의견을 충분히 듣고 대화 시간을 마련하세요.'],['상대의 마음을 단정하는 행동','서운함을 쌓아 두고 한꺼번에 표현하는 일']],
- [['상반기와 하반기에 목표를 점검할 날짜를 정하세요.','실제 여건에 맞게 계획을 수정하세요.'],['특정 달에 반드시 성과가 난다고 믿는 일','이미 들인 비용 때문에 무리하게 계획을 유지하는 일']]
+ null,
+ [['새 일을 맡으면 첫 마감일을 정해 두기','혼자 결정해도 되는 일부터 끝내기'],['일정을 보기도 전에 된다고 말하기','부탁받지 않은 일까지 밤새서 해 두기']],
+ [['큰돈을 쓰기 전 하루만 더 생각하기','매달 나가는 돈 중 한 번도 안 쓴 서비스 찾기'],['아직 안 들어온 돈부터 쓰기','친구가 샀다는 이유로 덩달아 사기']],
+ [['다음에 만나고 싶은 날을 구체적으로 말하기','고마웠던 순간을 그날 바로 전하기'],['답장이 늦다고 마음이 식었다고 단정하기','예전 일까지 한꺼번에 꺼내기']],
+ [['6월에 새해 계획 다시 펴 보기','12월에 내년에도 계속할 일 한 가지 고르기'],['못 지킨 계획을 모두 다음 달로 넘기기','시작했다는 이유만으로 끝까지 버티기']]
 ];
 const themeActions={
 비견:['내가 결정할 일과 협의할 일을 나누어 기록하기','다른 사람의 도움을 거절한 채 혼자 모든 책임을 맡기'],
 겁재:['협업 전에 역할과 비용 분담을 합의하기','주변의 성과를 따라잡으려 무리하게 지출하기'],
-식신:['작은 결과물 하나를 완성하고 실제 반응을 확인하기','완성보다 새로운 계획만 계속 추가하기'],
-상관:['불편한 업무 절차 하나를 골라 개선안을 시험하기','감정이 앞선 상태에서 상대를 비판하기'],
-편재:['새로운 제안의 비용과 소요 시간을 비교하기','확정되지 않은 기회를 전제로 돈이나 시간을 약속하기'],
+식신:['작은 결과물 하나를 완성하고 친구에게 보여 주기','완성보다 새로운 계획만 계속 추가하기'],
+상관:['불편한 일할 때 불편한 점 하나 고쳐 보기','감정이 앞선 상태에서 상대를 비판하기'],
+편재:['새로운 제안의 비용과 소요 시간을 비교하기','아직 정해지지 않은 일에 돈부터 쓰기'],
 정재:['미완료 과제와 미정산 내역을 하나씩 정리하기','기존 지출이 필요하다고 무조건 가정하기'],
 편관:['마감이 겹칠 때 우선순위와 필요한 지원을 협의하기','감당할 수 없는 책임까지 즉시 수락하기'],
 정관:['계약과 역할의 변경 사항을 문서로 남기기','상황이 달라졌는데도 기존 규칙을 무조건 고집하기'],
@@ -25,57 +25,32 @@ const themeActions={
 정인:['배운 내용을 작은 실무 과제에 적용하기','활용 계획 없이 강의나 자료를 반복 구매하기']
 };
 const toneActions={
-mixed:['의견이 다른 지점과 함께할 수 있는 지점을 따로 정리하기','협력 가능성을 이유로 불편한 조건을 무시하기'],
-friction:['중요한 대화 전에 요구사항과 대안을 적어 두기','갈등을 해결하려고 즉석에서 큰 결정을 내리기'],
-connection:['함께 진행할 일의 범위와 기대를 확인하기','친분만으로 상대의 동의나 지원을 가정하기'],
-familiar:['반복되는 생활 습관 중 하나를 점검하기','익숙하다는 이유로 불편한 방식을 유지하기'],
-neutral:['실제 일정과 여건을 기준으로 다음 행동을 정하기','뚜렷한 징조를 찾으려 일상 사건에 의미를 과도하게 부여하기']
+ mixed:['함께할 사람과 각자 편한 시간대 찾기','마음이 통하니 일정도 같을 거라 짐작하기'],
+ friction:['약속이 겹칠 때 옮길 수 있는 날부터 묻기','속상한 날 바로 그만두겠다고 말하기'],
+ connection:['예전에 즐겁게 일했던 사람에게 안부 전하기','가깝다는 이유로 도움을 당연하게 여기기'],
+ familiar:['좋아하던 취미에 한 시간 내 보기','지난번과 똑같은 실수를 그냥 넘기기'],
+ neutral:['하루 중 가장 편한 시간을 내 일에 쓰기','부탁을 듣자마자 일단 좋다고 하기']
 };
-function periodActions(p){
- const b=toneActions[p.tone];
- return {recommended:['일 년 뒤에도 이어 가고 싶은 목표 한 가지 고르기',b[0]],avoid:['처음부터 여러 목표에 같은 힘을 쏟기',b[1]]};
-}
-const stemInfo={갑:['甲','목','양'],을:['乙','목','음'],병:['丙','화','양'],정:['丁','화','음'],무:['戊','토','양'],기:['己','토','음'],경:['庚','금','양'],신:['辛','금','음'],임:['壬','수','양'],계:['癸','수','음']};
-const elementOrder=['목','화','토','금','수'];
-const godMeaning={비견:'자기 기준과 자율성',겁재:'경쟁과 협력',식신:'실행과 생산',상관:'표현과 개선',편재:'외부 기회와 교류',정재:'실속과 지속',편관:'책임과 도전',정관:'질서와 약속',편인:'탐색과 관찰',정인:'학습과 준비'};
-const hasBatchim=text=>(text.charCodeAt(text.length-1)-0xAC00)%28;
-const pairParticle=letter=>hasBatchim(letter)?'과':'와';
-const branchMeaning={육합:'협력의 접점',반합:'공통 방향의 일부',충:'서로 다른 요구의 조율',형:'반복되는 불편의 점검',자형:'익숙한 반응의 점검',해:'의도와 전달의 차이',파:'생활 조건의 차이',동일:'공통된 반응'};
+// The source reading stays in disclosures. Explain what each relation
+// means where it is used, rather than repeating a chart for every section.
+const meaning={비견:'스스로 고르는 힘',겁재:'서로에게 자극을 주는 관계',식신:'직접 만드는 즐거움',상관:'생각을 말로 꺼내는 힘',편재:'새로운 만남',정재:'꾸준히 모으는 힘',편관:'어려운 일을 맡는 용기',정관:'약속을 지키는 힘',편인:'남들이 놓친 걸 보는 눈',정인:'배운 걸 내 것으로 만드는 힘'};
+const relationMeaning={육합:'힘을 모으기 좋아요',반합:'같은 관심사를 찾기 좋아요',충:'계획이 겹치는지 살펴봐요',형:'자꾸 마음에 걸리는 일을 돌아봐요',자형:'늘 하던 실수를 조심해요',해:'한 말이 다르게 들릴 수 있어요',파:'생활 습관이 서로 다를 수 있어요',동일:'익숙한 모습이 다시 보여요'};
+const explain=list=>list.map(t=>relationMeaning[t]+'('+t+')').join(' · ');
 function periodEvidence(p,r,section=0){
  const day=r.evidence.find(e=>e.id==='natal.day').value;
- const a=stemInfo[day[0]],b=stemInfo[p.pillar[0]];
- const describe=list=>list.map(x=>x+'('+branchMeaning[x]+')').join(' · ');
- const lines=[];
  if(section){
-  const perspective=r.perspectives.find(x=>x.key===['','month','year','hour'][section]);
-  const field=['','일을 맡고 나누는 방식','돈을 쓰는 기준','서로에게 말을 건네는 방식'][section];
-  lines.push(['','직업운은 올해의 '+p.god+'에서 읽은 ‘'+godMeaning[p.god]+'’에 따라 '+field+'을 살폈습니다.',
-   '재물운에서는 ‘'+godMeaning[p.god]+'’'+(hasBatchim(godMeaning[p.god])?'이라는 ':'라는 ')+p.god+'의 주제를 '+field+'에 연결했습니다.',
-   '관계에 대한 풀이는 '+p.god+'의 상징인 ‘'+godMeaning[p.god]+'’에서 출발해 '+field+'에 초점을 두었습니다.'][section]);
-  if(perspective){
-   const {label,pillar,god}=perspective;
-   lines.push('일간 ‘'+day[0]+'’'+pairParticle(day[0])+' '+label+' '+pillar+'의 천간 ‘'+pillar[0]+'’ 사이의 십성은 '+god+'입니다. '+(god===p.god?'올해와 같은 주제가 이 사례에도 이어집니다.':'마지막 사례에는 ‘'+godMeaning[god]+'’의 관점도 더했습니다.'));
-  }
-  return lines;
+  const source=r.perspectives.find(x=>x.key===['','month','year','hour'][section]);
+  const field=['','일','돈','대화'][section];
+  const when=['','달','해','시간'][section];
+  return [source?field+' 이야기는 태어난 '+when+'도 참고했어요. 주제는 ‘'+meaning[source.god]+'’입니다('+source.god+').'
+   :field+' 이야기의 바탕이 된 주제는 ‘'+meaning[p.god]+'’입니다('+p.god+').'];
  }
- const delta=(elementOrder.indexOf(b[1])-elementOrder.indexOf(a[1])+5)%5;
- const pair=(x,y)=>x+'의 기운이 '+y+'의 기운을 ';
- const relation=['두 천간의 오행은 모두 '+a[1]+'입니다.',pair(a[1],b[1])+'돕습니다(상생).',pair(a[1],b[1])+'제어합니다(상극).',pair(b[1],a[1])+'제어합니다(상극).',pair(b[1],a[1])+'돕습니다(상생).'][delta];
- const branch=p.relations.length?describe(p.relations):'뚜렷한 합이나 충이 없습니다.';
+ const label=p.month?p.month+'월':'올해';
+ const lines=['태어난 날('+day+')과 '+label+'('+p.pillar+')의 첫 글자에서 읽은 주제는 ‘'+meaning[p.god]+'’입니다('+p.god+').'];
+ if(p.relations.length)lines.push('두 번째 글자도 함께 봤어요. '+explain(p.relations));
  if(p.month){
-  const term=annualTerms[p.month-1][0];
-  const link='일간 ‘'+day[0]+'’'+pairParticle(day[0])+' 월간 ‘'+p.pillar[0]+'’';
-  const theme=p.revisit?link+'에서 다시 읽은 '+p.god+'의 주제를 ‘'+p.title+'’'+(hasBatchim(p.title)?'으로':'로')+' 풀었습니다.'
-   :link+'의 관계는 '+p.god+'이며, ‘'+godMeaning[p.god]+'’에 주목했습니다.';
-  lines.push(term+'부터 시작하는 '+p.month+'월의 월주는 '+p.pillar+'입니다. '+theme);
-  lines.push('일지 ‘'+day[1]+'’'+pairParticle(day[1])+' '+p.month+'월의 월지 ‘'+p.pillar[1]+'’ · '+branch);
-  for(const {label,pillar,area,relations} of p.links){
-   lines.push(area+' · 출생 '+label+' '+pillar+'의 지지 ‘'+pillar[1]+'’'+pairParticle(pillar[1])+' 이달의 ‘'+p.pillar[1]+'’ 사이에서 '+describe(relations)+'의 의미를 읽었습니다.');
-  }
- }else{
-  lines.push('태어난 날의 일주는 '+day+', '+r.year+'년 입춘 이후의 연주는 '+p.pillar+'입니다. '+(day[0]===p.pillar[0]?'두 천간은 모두 '+day[0]+'('+a.join(' · ')+')입니다.':'일간은 '+day[0]+'('+a.join(' · ')+'), 연간은 '+p.pillar[0]+'('+b.join(' · ')+')입니다.'));
-  lines.push(day[0]===p.pillar[0]?'일간과 연간의 오행과 음양이 모두 같아 십성은 '+p.god+'입니다.':relation+' 두 천간의 음양이 '+(a[2]===b[2]?'같아':'달라')+' 십성으로는 '+p.god+'에 해당합니다.');
-  lines.push('일지 ‘'+day[1]+'’'+pairParticle(day[1])+' 올해의 지지 ‘'+p.pillar[1]+'’ · '+branch);
+  for(const {area,relations} of p.links)if(relations.length)lines.push(area+' · '+explain(relations));
+  lines.push('풀이 기준 시간 · '+periodLabel(p.month-1));
  }
  return lines;
 }
@@ -93,7 +68,7 @@ const reviewActions={
 };
 const monthlyActions=[
  ['달력에 꼭 지키고 싶은 개인 일정 하나 남겨 두기','연초에 들어온 부탁을 모두 올해의 의무로 정하기'],
- ['처음 만난 자리에서 서로 생각하는 마무리 모습 묻기','시작 날짜 하나만 맞으면 준비가 끝났다고 여기기'],
+ ['처음 만난 자리에서 같이 해 보고 싶은 일 묻기','시작 날짜 하나만 맞으면 준비가 끝났다고 여기기'],
  ['작은 실험 하나를 정하고 처음과 끝을 사진으로 남기기','첫 반응만으로 앞으로의 가능성을 단정하기'],
  ['함께 쓰는 자료를 마지막으로 고칠 사람 정하기','한 번 나눈 역할은 바꾸기 어렵다고 여기기'],
  ['일주일 동안 가장 많이 반복한 일에 표시하기','쉴 틈을 줄여서 계속 같은 양의 일을 떠안기'],
@@ -111,8 +86,9 @@ function monthlyExtras(m,r){
  return {recommended:[practice,keep],avoid:[caution,skip],evidence:periodEvidence(m,r)};
 }
 function annualExtras(r,i){
- const p=r.annual,themed=periodActions(p);
- return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['올해의 '+p.god+'에서 읽은 ‘'+godMeaning[p.god]+'’에 맞춰 두 번의 점검 시점을 제안했습니다. 반기별 간지는 따로 계산하지 않았습니다.']:periodEvidence(p,r,i)};
+ const p=r.annual,[yes,no]=toneActions[p.tone];
+ const themed={recommended:['올해 가장 해 보고 싶은 일에 날짜 적기',yes],avoid:['연초부터 여러 일을 한꺼번에 시작하기',no]};
+ return {recommended:i===0?themed.recommended:annualActions[i][0],avoid:i===0?themed.avoid:annualActions[i][1],basisTitle:i===4?'조언의 기준':'이렇게 해석했어요',evidence:i===4?['올해의 흐름을 생활에 옮겨 보는 제안이에요. 상반기와 하반기 운을 따로 계산하지는 않았어요.']:periodEvidence(p,r,i)};
 }
 function appendExtras(section,r,i){appendGuidance(section,annualExtras(r,i));}
 function appendGuidance(section,e){
@@ -123,25 +99,37 @@ function appendGuidance(section,e){
  const details=node('details','','jw4-reading-analysis');details.append(node('summary',e.basisTitle||'이렇게 해석했어요'));for(const t of e.evidence)details.append(node('p',t));section.append(guide,details);
 }
 // Year stem and day branch supply separate parts of the opening reading.
-const firstStep={
- 비견:'새해 달력에 나를 위해 비워 둘 시간을 먼저 표시해 보세요. 다른 사람이 일정을 물어올 때 내 기준을 지키기가 한결 쉬워집니다.',
- 겁재:'가까운 사람과 함께 시작할 일이 있나요? 첫 만남에서 누가 시간을 내고 비용은 어떻게 나눌지 적어 두면 서로의 수고가 보입니다.',
- 식신:'미뤄 둔 계획 중 이번 주에 끝낼 수 있는 일부터 골라 보세요. 작은 완성품 하나가 다음에 무엇을 익힐지 알려 줍니다.',
- 상관:'매번 불편했던 일을 하나 골라 이렇게 물어보세요. “다음번엔 순서를 바꿔 보면 어떨까요?” 작은 제안이 대화의 문을 엽니다.',
- 편재:'마음이 가는 제안이 두 개라면 달력 위에 나란히 올려 보세요. 준비와 이동에 드는 시간까지 세어 보면 선택의 기준이 또렷해집니다.',
- 정재:'끝이 보이는 일에 먼저 힘을 실어 보세요. 마지막 확인이나 정산만 남은 일이 있다면 이번 주에 마칠 날짜를 잡아도 좋습니다.',
- 편관:'큰 역할을 맡게 될 때는 내가 직접 결정할 수 있는 범위도 함께 물어보세요. 처음부터 도움을 청할 사람을 정해 두면 부담이 줄어듭니다.',
- 정관:'오래된 약속 하나를 꺼내 지금도 서로 같은 뜻으로 이해하는지 확인해 보세요. 자주 만날 시간과 장소부터 맞춰 봐도 좋습니다.',
- 편인:'요즘 자꾸 눈길이 가는 주제가 있나요? 가장 궁금한 점을 한 줄로 적고 이번 달에 직접 확인할 방법을 하나 골라 보세요.',
- 정인:'올해 배우고 싶은 것이 있다면 처음 써 볼 날부터 정해 보세요. 그날 해 보고 싶은 일을 떠올리면 필요한 준비가 한결 선명해집니다.'
+const atAGlance={
+ 비견:['눈여겨보던 일이 있다면 “그거 제가 해 볼게요” 하고 먼저 말해 보세요. 기다리던 기회를 내 쪽으로 당기는 한마디예요.','직접 제안','모임 예산','혼자 쉴 날'],
+ 겁재:['혼자라면 미룰 일도 짝을 만나면 속도가 나요. 실력이 비슷해서 은근히 신경 쓰이던 사람이 좋은 동료가 될 수 있어요.','동료 찾기','각자 계산','함께 도전'],
+ 식신:['취미로 하던 걸 딱 한 사람에게 보여 주세요. 가볍게 건넨 선물이 다음 일로 이어질 수 있어요.','작품 공개','취미 수입','작은 선물'],
+ 상관:['회의가 끝나고 떠오르던 그 말을 이번엔 자리에서 해 봐요. 한 가지 예를 곁들이면 내 생각을 알아주는 사람이 늘어요.','의견 내기','충동구매','솔직한 말'],
+ 편재:['평소라면 지나쳤을 초대에 한 번 응해 보세요. 그 자리에서 나눈 짧은 대화가 새 일의 시작이 될 수 있어요.','새 제안','비용 확인','새 만남'],
+ 정재:['새 일을 더 벌이기 전에 이미 해 둔 일부터 살펴봐요. 잊고 있던 정산이나 다시 찾아온 손님이 반가운 해예요.','인연 잇기','밀린 정산','자주 연락'],
+ 편관:['큰일을 맡아 실력을 보일 기회가 와요. 수락하기 전에 지금 하던 일 중 하나를 누가 맡아 줄 수 있는지 물어보세요.','역할 분담','여윳돈','쉴 시간'],
+ 정관:['말로만 오가던 일에 날짜를 잡아 보세요. 작은 약속을 지키는 모습을 보고 더 큰 일을 맡기고 싶어 하는 사람이 생길 수 있어요.','신뢰 쌓기','계약 확인','시간 약속'],
+ 편인:['다들 당연하게 여기는 일에 “왜?”라는 질문을 붙여 보세요. 오래 막혀 있던 문제를 의외로 쉽게 풀 수도 있어요.','다른 방법','가격 조사','직접 묻기'],
+ 정인:['예전에 배워만 두고 잊었던 걸 꺼내 볼 때예요. 잘 안 풀리는 부분은 그때 가르쳐 준 사람에게 다시 물어봐도 좋아요.','바로 연습','교육비','도움 주기']
+};
+const picksByTheme={
+ 비견:['해 보고 싶던 일에 친구 초대하기','약속을 잡기 전 내 쉴 시간부터 비우기'],
+ 겁재:['잘하는 일이 다른 사람과 한 팀 되기','같이 쓸 돈을 어디까지 낼지 정하기'],
+ 식신:['직접 만든 걸 친구에게 선물하기','새로 시작하기 전 만들던 것 마무리하기'],
+ 상관:['친구에게 내 아이디어 먼저 보여 주기','중요한 답장은 보내기 전에 다시 읽기'],
+ 편재:['오랜만에 만난 사람에게 요즘 하는 일 알리기','새 제안에 답하기 전 드는 비용 물어보기'],
+ 정재:['단골에게 필요한 게 더 있는지 묻기','빠진 입금이 없는지 통장 확인하기'],
+ 편관:['어려운 일에 같이 도전할 사람 찾기','바쁜 주에는 부탁 하나 정중히 거절하기'],
+ 정관:['말로만 하던 모임에 날짜 잡기','계약을 연장하기 전 바뀐 조건 살피기'],
+ 편인:['막힌 문제를 다른 분야 친구에게 묻기','들은 이야기가 맞는지 당사자에게 묻기'],
+ 정인:['새로 배운 걸 동료와 함께 해 보기','강의를 더 듣기 전 배운 것 하나 써 보기']
 };
 function digest(r){
- const day=r.evidence.find(e=>e.id==='natal.day').value;
- const focus=[['육합','함께할 일을 찾는 달'],['충','일정을 조율할 달']].map(([relation,label])=>{
+ const [step,work,money,love]=atAGlance[r.annual.god];
+ const focus=[['육합','함께하면 좋은 달'],['충','한 번 더 살필 달']].map(([relation,label],i)=>{
   const period=r.monthly.find(m=>m.relations.includes(relation));
-  return period&&{period,label,relation};
+  return period&&{period,label,action:picksByTheme[period.god][i]};
  }).filter(Boolean);
- return {day,step:firstStep[r.annual.god],focus};
+ return {facts:[['일',work],['돈',money],['연애',love]],step,focus};
 }
 function makeButton(label,handler){
  const b=node('button',label);b.type='button';b.addEventListener('click',handler);return b;
@@ -171,9 +159,10 @@ function monthPanel(m,r){
  part.id='annual-month-'+m.month;part.setAttribute('role','tabpanel');
  part.setAttribute('aria-labelledby','annual-tab-'+m.month);
  part.tabIndex=0;
- part.append(node('h3',m.month+'월 · '+m.title),node('p',periodLabel(m.month-1),'jw2-help'));
+ const dayLabel=i=>(i===12?'내년 ':'')+annualTerms[i][1].slice(5).split('-').map(Number).join('월 ')+'일';
+ part.append(node('h3',m.month+'월 · '+m.title),node('p',dayLabel(m.month-1)+' ~ '+dayLabel(m.month)+' · '+annualTerms[m.month-1][0]+'부터 '+annualTerms[m.month][0]+' 전까지','jw2-help'));
  for(const t of m.overview)part.append(node('p',t));
- for(const [label,paragraphs] of [['일과 사업',m.workParagraphs],['재물관리',m.moneyParagraphs],['연애와 관계',m.relationshipParagraphs]]){
+ for(const [label,paragraphs] of [['일과 사업',m.workParagraphs],['돈과 지출',m.moneyParagraphs],['연애와 관계',m.relationshipParagraphs]]){
   part.append(node('h4',label));
   for(const text of paragraphs)part.append(node('p',text));
  }
@@ -189,7 +178,7 @@ function appendMonths(fragment,r,panels){
  const months=node('section','','jw2-report-section jw4-month-plan');
  const tabs=node('div','','annual-tabs');
  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','월별 운세 선택');tabs.dataset.noExport='';
- months.append(node('h2','월별 운세'),node('p','월별 운세는 각 절기가 시작될 때부터 읽습니다. 절입 시각은 참고용이며 ‘생활 점검’은 달력에 적어 두고 실천해 볼 만한 일반적인 제안입니다.','jw2-help'),tabs);
+ months.append(node('h2','월별 운세'),node('p','매달 1일 대신 절기가 바뀌는 날부터 그달의 운세를 읽어요.','jw2-help'),tabs);
  let active=-1;
  function select(index,moveFocus=false){
   if(index!==active){
@@ -239,28 +228,27 @@ function appendMonths(fragment,r,panels){
 }
 function render(r,data,panels){
  const f=document.createDocumentFragment(),p=r.annual;
- const {day,step,focus}=digest(r);
+ const {facts,step,focus}=digest(r);
  f.append(node('p','정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
  appendTopics(f,r);
  const jump=appendMonths(f,r,panels);
  const details=node('details','','jw2-result-details');
  details.append(node('summary','해석 범위와 참고 사항'));
- for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));
+ for(const text of [...r.limitations,'태어난 지역에 따른 시차는 반영하지 않았어요. 절기가 바뀌는 시각은 참고용이에요.'])details.append(node('p',text));
  f.append(details,node('p',r.notice,'jw2-notice'));
- upgradeReport(f,{profile:data,kind:'annual',title:'올해의 주제',summary:p.title,facts:[['나의 일주',day],['올해의 간지',p.pillar],['올해의 십성',p.god]]});
+ upgradeReport(f,{profile:data,kind:'annual',title:'올해의 운세 한눈에 보기',summary:p.title,facts});
  const hero=f.querySelector('.jw4-service-hero');
  hero.querySelector('h2').after(node('p',step,'annual-step'));
  const picks=node('div','','annual-focus');
- for(const {period,label,relation} of focus){
+ for(const {period,label,action} of focus){
   const row=node('p','','annual-focus-row');
   const month=makeButton('',()=>jump(period.month));month.dataset.noExport='';
-  month.setAttribute('aria-label',period.month+'월 운세 보기 · '+label);
-  row.append(node('b',period.month+'월'),' ',node('span',label),' ',node('strong',period.title),month);
-  row.title='일지와 월지의 관계 · '+relation;
+  month.setAttribute('aria-label',period.month+'월 운세 보기 · '+label+' · '+action);
+  row.append(node('b',period.month+'월'),' ',node('span',label),' ',node('strong',action),month);
   picks.append(row);
  }
  const why=node('details','','annual-focus-basis');
- why.append(node('summary','두 달을 고른 이유'),node('p','태어난 날의 지지와 각 달의 지지를 비교했습니다. 육합은 협력의 접점으로, 충은 서로 다른 일정을 조율할 계기로 읽었습니다. 특정한 일이 일어나는 달을 예측한 것은 아닙니다.'));
+ why.append(node('summary','두 달을 고른 이유'),node('p','태어난 날과 각 달을 나타내는 두 글자 중 뒤쪽 글자를 비교했어요. 잘 어울리는 달(육합)엔 같이 해 볼 일을, 서로 부딪히는 달(충)엔 미리 챙겨 두면 좋을 일을 골랐어요.'));
  picks.append(why);
  hero.after(picks);
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
@@ -288,7 +276,7 @@ function backgroundReading(raw){
    resolve(result);
   }
   try{
-   worker=globalThis.takeAnnualWorker?.() || new Worker(new URL('./annual-worker.mjs?v=270101j',import.meta.url),{type:'module'});
+   worker=globalThis.takeAnnualWorker?.() || new Worker(new URL('./annual-worker.mjs?v=270101k',import.meta.url),{type:'module'});
    worker.onerror=e=>{e.preventDefault();finish(null);};
    worker.onmessageerror=()=>finish(null);
    worker.onmessage=({data})=>finish(data);
@@ -303,7 +291,7 @@ async function fallbackReading(raw,checkpoint){
   const [data,{generateAnnualReport},{auditService}]=await Promise.race([
    Promise.all([
     import('./daily-calculator.mjs?v=270101h').then(async api=>api.calculateNatalInput(raw,await api.loadCalculator())),
-    import('./annual-report.mjs?v=270101h'),
+    import('./annual-report.mjs?v=270101k'),
     import('./service-quality.mjs')
    ]),
    new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('calculation timeout')),9000);})

@@ -13,7 +13,7 @@
  try{
   const raw=JSON.parse(sessionStorage.getItem('jungwoljae_annual_input')||'null');
   if(raw?.year!==2027||!Number.isFinite(raw.createdAt)||Math.abs(Date.now()-raw.createdAt)>1800000)return;
-  worker=new Worker('./v2/annual-worker.mjs?v=270101j',{type:'module'});
+  worker=new Worker('./v2/annual-worker.mjs?v=270101k',{type:'module'});
   worker.onerror=e=>{e.preventDefault();discard();};
   timeout=setTimeout(discard,20000);
   window.addEventListener('pagehide',discard,{once:true});

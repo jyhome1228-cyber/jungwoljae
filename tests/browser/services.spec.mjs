@@ -329,6 +329,12 @@ test('V5 annual twelve months, practical guidance and responsive evidence',async
  await expect(page.locator('.jw4-action-guide')).toHaveCount(17);
  await expect(page.locator('.jw4-action-group.recommended li')).toHaveCount(34);
  await expect(page.locator('.jw4-action-group.avoid li')).toHaveCount(34);
+ const hero=page.locator('.jw4-service-hero');
+ await expect(hero.locator('.jw4-fact span')).toHaveText(['일','돈','연애']);
+ await expect(hero).not.toContainText(/나의 일주|올해의 십성|올해의 간지/);
+ await expect(page.locator('.annual-focus-row strong')).toHaveCount(2);
+ await expect(page.locator('.annual-focus-basis')).toHaveJSProperty('open',false);
+ await expect(page.locator('.jw-source .jw-chart-cell')).toHaveCount(4);
  const tabs=page.locator('.annual-tabs [role=tab]'),chapters=page.locator('.annual-chapter');
  await expect(tabs).toHaveCount(12);await expect(chapters).toHaveCount(5);
  async function checkDetails(section){

@@ -2,7 +2,7 @@
 // checked report leave this worker. Keep input and error details local.
 import {calculateFourPillars,lunarToSolar,solarToLunar} from './vendor/manseryeok-2.0.0.mjs';
 import {calculateNatalInput} from './daily-calculator.mjs?v=270101h';
-import {generateAnnualReport} from './annual-report.mjs?v=270101h';
+import {generateAnnualReport} from './annual-report.mjs?v=270101k';
 import {monthlyPeriods} from './annual-periods-2027.mjs';
 import {auditService} from './service-quality.mjs';
 
