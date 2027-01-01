@@ -180,7 +180,10 @@ export function readingIndex(sections,label='풀이 목차'){
   const {signal}=controller;
   const observed=new ResizeObserver(()=>{
    if(!nav.isConnected){dispose();return;}
-   invalidate();
+   // ResizeObserver runs after layout. At the top we already display the
+   // first chapter and zero progress, so keep geometry lazy until scrolling.
+   dirty=true;
+   if(position!==-1||explicit||window.scrollY!==0)schedule();
   });
   function dispose(){
    observed.disconnect();
@@ -211,7 +214,8 @@ export function readingIndex(sections,label='풀이 목차'){
    owner.addEventListener('click',trackMonth,{signal});
    owner.addEventListener('keydown',trackMonth,{signal});
   }
-  invalidate();
+  // The initial observer delivery handles restored scroll positions too.
+  // Measuring in the first animation frame would force a synchronous layout.
  }
  display();
  queueMicrotask(attach);

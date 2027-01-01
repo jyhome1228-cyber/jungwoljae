@@ -1,6 +1,6 @@
 import {copyReport,printReport} from './report-actions.mjs?v=270101h';
 import {annualTerms,monthlyPeriods,periodLabel} from './annual-periods-2027.mjs';
-import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101h';
+import {upgradeReport,bindReportPDF} from './service-report-ui.mjs?v=270101i';
 import {newAttempt,recordStage} from './telemetry.mjs';
 import {loadCalculator,calculateNatalInput} from './daily-calculator.mjs?v=270101h';
 import {generateAnnualReport} from './annual-report.mjs?v=270101h';
@@ -188,12 +188,11 @@ function monthPanel(m,r){
  return part;
 }
 // Render all months once so printing and local export include the complete reading.
-function appendMonths(fragment,r){
+function appendMonths(fragment,r,panels){
  const months=node('section','','jw2-report-section jw4-month-plan');
  const tabs=node('div','','annual-tabs');
  tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','월별 운세 선택');tabs.dataset.noExport='';
  months.append(node('h2','월별 운세'),node('p','월별 운세는 각 절기가 시작될 때부터 읽습니다. 절입 시각은 참고용이며 ‘생활 점검’은 달력에 적어 두고 실천해 볼 만한 일반적인 제안입니다.','jw2-help'),tabs);
- const panels=r.monthly.map(m=>monthPanel(m,r));
  let active=-1;
  function select(index,moveFocus=false){
   if(index!==active){
@@ -241,12 +240,12 @@ function appendMonths(fragment,r){
  select(current);
  return jump;
 }
-function render(r,data){
+function render(r,data,panels){
  const f=document.createDocumentFragment(),p=r.annual;
  const {day,step,focus}=digest(r);
  f.append(node('p','정미년 丁未年','jw2-result-label'),node('h1',r.year+'년 신년운세'));
  appendTopics(f,r);
- const jump=appendMonths(f,r);
+ const jump=appendMonths(f,r,panels);
  const details=node('details','','jw2-result-details');
  details.append(node('summary','해석 범위와 참고 사항'));
  for(const text of [...r.limitations,'출생지역 보정은 적용하지 않으며 절입 시각은 참고 자료입니다.'])details.append(node('p',text));
@@ -269,17 +268,43 @@ function render(r,data){
  hero.after(picks);
  output.replaceChildren(f);output.hidden=false;actions.hidden=false;
 }
+// Give input and painting a turn on slower devices. Keep the complete
+// reading detached until all 12 panels are ready for local PDF export.
+function renderingBudget(){
+ let start=performance.now();
+ return async function checkpoint(){
+  if(performance.now()-start<8)return;
+  if(globalThis.scheduler?.yield)await globalThis.scheduler.yield();
+  else await new Promise(resolve=>setTimeout(resolve,0));
+  start=performance.now();
+ };
+}
 async function run(){
  if(busy||root.dataset.bootExpired==='true')return;busy=true;attempt=newAttempt();let phase='expired';void recordStage('annual','request',attempt);output.hidden=true;output.replaceChildren();actions.hidden=true;retry.hidden=true;root.setAttribute('aria-busy','true');root.dataset.finalState='loading';status.textContent='신년운세를 준비하고 있습니다.';
  try{
  const raw=JSON.parse(sessionStorage.getItem('jungwoljae_annual_input')||'null');
  if(!raw||!Number.isFinite(raw.createdAt)||Date.now()-raw.createdAt>1800000||raw.createdAt>Date.now()+60000)throw Error('expired');
  if(raw.year!==2027)throw Error('invalid year');
- phase='calculator';const data=calculateNatalInput(raw,await loadCalculator());
+ phase='calculator';
+ const calculator=await loadCalculator();
+ const checkpoint=renderingBudget();
+ const data=calculateNatalInput(raw,calculator);
+ await checkpoint();
  if(root.dataset.bootExpired==='true')return;phase='content';void recordStage('annual',data.natal.year&&data.natal.month?'calculated':'partial',attempt);
  const r=generateAnnualReport({natal:data.natal,timeKnown:data.timeKnown,year:2027,months:monthlyPeriods});
+ await checkpoint();
  if(!auditService('annual',r).valid)throw Error('invalid report');
- if(root.dataset.bootExpired==='true')return;phase='render';render(r,data);root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
+ phase='render';
+ const panels=[];
+ for(const month of r.monthly){
+  await checkpoint();
+  if(root.dataset.bootExpired==='true')return;
+  panels.push(monthPanel(month,r));
+ }
+ await checkpoint();
+ if(root.dataset.bootExpired==='true')return;
+ render(r,data,panels);
+ root.dataset.finalState='ready';void recordStage('annual','rendered',attempt);root.dataset.calculationStatus='partial';status.textContent='';
  }catch(e){void recordStage('annual','failed',attempt,phase);root.dataset.finalState='error';root.dataset.calculationStatus='failed';output.hidden=true;actions.hidden=true;retry.hidden=false;status.textContent=e.message==='expired'?'입력 정보가 만료되었습니다. 다시 입력해 주세요.':'신년운세를 불러오지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';}
  finally{busy=false;root.setAttribute('aria-busy','false');}
 }
